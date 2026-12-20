@@ -59,7 +59,10 @@ async function createEngine(): Promise<DbEngine> {
   // Zero-config embedded PostgreSQL for local development when DATABASE_URL is unset
   const dataDir = path.join(process.cwd(), ".data", "pgdata");
   fs.mkdirSync(dataDir, { recursive: true });
-  const { PGlite: PGliteCtor } = await import("@electric-sql/pglite");
+  const dynamicImport = new Function("m", "return import(m)") as (
+    m: string
+  ) => Promise<{ PGlite: new (dir: string) => PGlite }>;
+  const { PGlite: PGliteCtor } = await dynamicImport("@electric-sql/pglite");
   const client = new PGliteCtor(dataDir);
   await client.waitReady;
   return { kind: "pglite", client };
