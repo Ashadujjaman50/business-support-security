@@ -3,8 +3,9 @@ node_modules/
 /.pnp
 .pnp.*
 
-# Next.js build (commit .next minus cache & trace for Enhance Shared Hosting)
+# Next.js build (commit .next minus cache, dev & trace for Enhance Shared Hosting)
 .next/cache/
+.next/dev/
 .next/trace
 out/
 /build
