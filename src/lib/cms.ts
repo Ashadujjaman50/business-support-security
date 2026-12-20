@@ -154,6 +154,7 @@ export interface AllSiteSettings {
   };
   liveChat: {
     enabled: boolean;
+    whatsappEnabled?: boolean;
     provider: "builtin" | "tawk" | "crisp";
     tawkPropertyId: string;
     tawkWidgetId: string;
@@ -267,14 +268,16 @@ export async function getSiteSettings(): Promise<AllSiteSettings> {
       googleAdsConversionLabel: "",
       searchConsoleVerification: "",
     },
-    liveChat: (map.liveChat as AllSiteSettings["liveChat"]) ?? {
+    liveChat: {
       enabled: true,
+      whatsappEnabled: true,
       provider: "builtin",
       tawkPropertyId: "",
       tawkWidgetId: "",
       crispWebsiteId: "",
       welcomeMessage:
         "Welcome to Business Support & Security (Riyadh). Ask us anything!",
+      ...((map.liveChat as Partial<AllSiteSettings["liveChat"]>) ?? {}),
     },
   };
 }

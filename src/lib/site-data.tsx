@@ -53,6 +53,7 @@ const DEFAULT_SETTINGS: AllSiteSettings = {
   },
   liveChat: {
     enabled: true,
+    whatsappEnabled: true,
     provider: "builtin",
     tawkPropertyId: "",
     tawkWidgetId: "",
@@ -91,18 +92,24 @@ export function SiteDataProvider({
 
   useEffect(() => {
     let active = true;
-    fetch("/api/v1/public/bootstrap")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (active && json && json.settings) {
-          setData(json as PublicBootstrapData);
-        }
-      })
-      .catch(() => {
-        // Keep initial SSR data on network error
-      });
+    const fetchBootstrap = () => {
+      fetch("/api/v1/public/bootstrap", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (active && json && json.settings) {
+            setData(json as PublicBootstrapData);
+          }
+        })
+        .catch(() => {
+          // Keep initial SSR data on network error
+        });
+    };
+
+    fetchBootstrap();
+    window.addEventListener("bs-site-data-refresh", fetchBootstrap);
     return () => {
       active = false;
+      window.removeEventListener("bs-site-data-refresh", fetchBootstrap);
     };
   }, []);
 

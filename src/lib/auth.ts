@@ -82,13 +82,13 @@ export async function requireAdminSession(): Promise<AdminSession> {
   return session;
 }
 
-export function sessionCookieOptions(token: string) {
+export function sessionCookieOptions(token: string, isHttps = false) {
   return {
     name: SESSION_COOKIE_NAME,
     value: token,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   };

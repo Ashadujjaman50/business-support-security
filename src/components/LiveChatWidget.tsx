@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MessageSquare, X, Send, MessageCircle, Calendar } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
@@ -15,6 +16,7 @@ interface ChatMsg {
 }
 
 export function LiveChatWidget() {
+  const pathname = usePathname();
   const { lang } = useLanguage();
   const { settings } = useSiteData();
   const liveChat = settings.liveChat;
@@ -32,39 +34,16 @@ export function LiveChatWidget() {
     },
   ]);
 
-  if (!liveChat.enabled) return null;
-
-  // Third-party Tawk.to integration if configured in Admin
-  if (
-    liveChat.provider === "tawk" &&
-    liveChat.tawkPropertyId &&
-    liveChat.tawkWidgetId
-  ) {
-    return (
-      <Script id="tawk-to" strategy="afterInteractive">
-        {`var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-        (function(){
-          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-          s1.async=true;
-          s1.src='https://embed.tawk.to/${liveChat.tawkPropertyId}/${liveChat.tawkWidgetId}';
-          s1.charset='UTF-8';
-          s1.setAttribute('crossorigin','*');
-          s0.parentNode.insertBefore(s1,s0);
-        })();`}
-      </Script>
-    );
+  // Hide floating widgets inside Admin CMS
+  if (pathname?.startsWith("/admin")) {
+    return null;
   }
 
-  // Third-party Crisp integration if configured in Admin
-  if (liveChat.provider === "crisp" && liveChat.crispWebsiteId) {
-    return (
-      <Script id="crisp-chat" strategy="afterInteractive">
-        {`window.$crisp=[];window.CRISP_WEBSITE_ID="${liveChat.crispWebsiteId}";
-        (function(){d=document;s=d.createElement("script");
-        s.src="https://client.crisp.chat/l.js";s.async=1;
-        d.getElementsByTagName("head")[0].appendChild(s);})();`}
-      </Script>
-    );
+  const showLiveChat = Boolean(liveChat.enabled);
+  const showWhatsApp = liveChat.whatsappEnabled ?? true;
+
+  if (!showLiveChat && !showWhatsApp) {
+    return null;
   }
 
   const handleSend = async (e: React.FormEvent) => {
@@ -110,9 +89,43 @@ export function LiveChatWidget() {
     "Hello Business Support and Security, I want to inquire about Saudi Arabia company formation."
   )}`;
 
+  const isBuiltinChat = showLiveChat && liveChat.provider === "builtin";
+  const isTawk =
+    showLiveChat &&
+    liveChat.provider === "tawk" &&
+    Boolean(liveChat.tawkPropertyId) &&
+    Boolean(liveChat.tawkWidgetId);
+  const isCrisp =
+    showLiveChat &&
+    liveChat.provider === "crisp" &&
+    Boolean(liveChat.crispWebsiteId);
+
   return (
     <>
-      {open && (
+      {isTawk && (
+        <Script id="tawk-to" strategy="afterInteractive">
+          {`var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+          (function(){
+            var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+            s1.async=true;
+            s1.src='https://embed.tawk.to/${liveChat.tawkPropertyId}/${liveChat.tawkWidgetId}';
+            s1.charset='UTF-8';
+            s1.setAttribute('crossorigin','*');
+            s0.parentNode.insertBefore(s1,s0);
+          })();`}
+        </Script>
+      )}
+
+      {isCrisp && (
+        <Script id="crisp-chat" strategy="afterInteractive">
+          {`window.$crisp=[];window.CRISP_WEBSITE_ID="${liveChat.crispWebsiteId}";
+          (function(){d=document;s=d.createElement("script");
+          s.src="https://client.crisp.chat/l.js";s.async=1;
+          d.getElementsByTagName("head")[0].appendChild(s);})();`}
+        </Script>
+      )}
+
+      {isBuiltinChat && open && (
         <div className="fixed bottom-20 end-5 z-50 w-[340px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-[#E3E8F2] bg-white shadow-2xl">
           <div className="flex items-center justify-between bg-[#0B1F4D] px-4 py-3 text-white">
             <div>
@@ -179,44 +192,56 @@ export function LiveChatWidget() {
                 <Send className="h-3.5 w-3.5" />
               </button>
             </form>
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackConversion("whatsapp_click", { source: "chat_widget" })}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#25D366] py-2 text-xs font-semibold text-white hover:bg-[#1ebe5d]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>Switch to Human on WhatsApp</span>
-            </a>
+            {showWhatsApp && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackConversion("whatsapp_click", { source: "chat_widget" })
+                }
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#25D366] py-2 text-xs font-semibold text-white hover:bg-[#1ebe5d]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Switch to Human on WhatsApp</span>
+              </a>
+            )}
           </div>
         </div>
       )}
 
-      {/* Floating Live Chat + WhatsApp Pill */}
-      <div className="fixed bottom-5 end-5 z-50 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-label="Open Live Chat"
-          className="inline-flex items-center gap-2 rounded-full bg-[#0B1F4D] px-4 py-3 text-xs font-semibold text-white shadow-lg hover:bg-[#071535] transition-transform hover:scale-105 cursor-pointer"
-        >
-          <MessageSquare className="h-4 w-4 text-[#FF5C72]" />
-          <span className="hidden sm:inline">Live Chat</span>
-        </button>
+      {/* Floating Buttons (Independent Live Chat & WhatsApp) */}
+      {(isBuiltinChat || showWhatsApp) && (
+        <div className="fixed bottom-5 end-5 z-50 flex items-center gap-2">
+          {isBuiltinChat && (
+            <button
+              type="button"
+              onClick={() => setOpen((prev) => !prev)}
+              aria-label="Open Live Chat"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B1F4D] px-4 py-3 text-xs font-semibold text-white shadow-lg hover:bg-[#071535] transition-transform hover:scale-105 cursor-pointer"
+            >
+              <MessageSquare className="h-4 w-4 text-[#FF5C72]" />
+              <span className="hidden sm:inline">Live Chat</span>
+            </button>
+          )}
 
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
-          onClick={() => trackConversion("whatsapp_click", { source: "floating_button" })}
-          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(37,211,102,0.35)] hover:bg-[#1ebe5d] transition-transform hover:scale-105"
-        >
-          <MessageCircle className="h-4 w-4 fill-white text-white" />
-          <span className="hidden sm:inline">WhatsApp</span>
-        </a>
-      </div>
+          {showWhatsApp && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              onClick={() =>
+                trackConversion("whatsapp_click", { source: "floating_button" })
+              }
+              className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(37,211,102,0.35)] hover:bg-[#1ebe5d] transition-transform hover:scale-105"
+            >
+              <MessageCircle className="h-4 w-4 fill-white text-white" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
+          )}
+        </div>
+      )}
     </>
   );
 }

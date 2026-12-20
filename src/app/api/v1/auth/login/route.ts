@@ -81,7 +81,10 @@ export async function POST(req: NextRequest) {
         role: user.role,
       },
     });
-    res.cookies.set(sessionCookieOptions(token));
+    const isHttps =
+      req.headers.get("x-forwarded-proto") === "https" ||
+      req.nextUrl.protocol === "https:";
+    res.cookies.set(sessionCookieOptions(token, isHttps));
     return res;
   } catch (err) {
     console.error("Login error:", err);

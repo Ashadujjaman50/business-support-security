@@ -150,6 +150,7 @@ export function SettingsManager({
         body: JSON.stringify(settings),
       });
       if (res.ok) {
+        window.dispatchEvent(new Event("bs-site-data-refresh"));
         onNotify("Site settings & marketing pixels saved!");
         await onRefresh();
       } else {
@@ -440,10 +441,10 @@ export function SettingsManager({
         </div>
       </div>
 
-      {/* Live Chat Settings */}
+      {/* Live Chat & WhatsApp Settings */}
       <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
         <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
-          Live Chat &amp; AI Assistant Configuration
+          Live Chat &amp; Floating WhatsApp Configuration
         </h3>
         <div className="flex flex-wrap items-center gap-6">
           <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
@@ -457,7 +458,24 @@ export function SettingsManager({
                 })
               }
             />
-            <span>Enable Live Chat Widget</span>
+            <span>Enable Live Chat</span>
+          </label>
+
+          <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.liveChat.whatsappEnabled ?? true}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  liveChat: {
+                    ...settings.liveChat,
+                    whatsappEnabled: e.target.checked,
+                  },
+                })
+              }
+            />
+            <span>Enable Floating WhatsApp</span>
           </label>
 
           <select
@@ -473,7 +491,7 @@ export function SettingsManager({
             }
             className="rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
           >
-            <option value="builtin">Built-in Smart Assistant + WhatsApp</option>
+            <option value="builtin">Built-in Smart Assistant</option>
             <option value="tawk">Tawk.to Live Chat</option>
             <option value="crisp">Crisp Live Chat</option>
           </select>

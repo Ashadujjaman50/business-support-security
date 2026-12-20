@@ -343,6 +343,7 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
       },
       liveChat: {
         enabled: true,
+        whatsappEnabled: true,
         provider: "builtin", // "builtin" | "tawk" | "crisp"
         tawkPropertyId: "",
         tawkWidgetId: "",
