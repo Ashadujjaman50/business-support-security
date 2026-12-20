@@ -1,0 +1,280 @@
+import { query, queryOne } from "./db";
+
+export interface I18nText {
+  en: string;
+  hi?: string;
+  ur?: string;
+}
+
+export interface I18nArray {
+  en: string[];
+  hi?: string[];
+  ur?: string[];
+}
+
+export interface DbService {
+  id: string;
+  slug: string;
+  number_label: string;
+  category: "setup" | "tax" | "compliance";
+  sort_order: number;
+  is_published: boolean;
+  authorities: string[];
+  timeline_i18n: I18nText;
+  title_i18n: I18nText;
+  short_desc_i18n: I18nText;
+  full_desc_i18n: I18nText;
+  bullets_i18n: I18nArray;
+  seo_meta: { title?: string; description?: string };
+}
+
+export interface DbPost {
+  id: string;
+  slug: string;
+  category: string;
+  cover_image: string;
+  is_published: boolean;
+  published_at: string;
+  title_i18n: I18nText;
+  excerpt_i18n: I18nText;
+  content_i18n: I18nText;
+  seo_meta: { title?: string; description?: string };
+}
+
+export interface DbPage {
+  id: string;
+  slug: string;
+  template: string;
+  is_published: boolean;
+  title_i18n: I18nText;
+  subtitle_i18n: I18nText;
+  hero_image: string;
+  cta_label_i18n: I18nText;
+  cta_href: string;
+  sections_i18n: {
+    en?: { heading: string; body: string }[];
+    hi?: { heading: string; body: string }[];
+    ur?: { heading: string; body: string }[];
+  };
+  seo_meta: { title?: string; description?: string };
+}
+
+export interface DbFaq {
+  id: string;
+  category: string;
+  sort_order: number;
+  is_published: boolean;
+  question_i18n: I18nText;
+  answer_i18n: I18nText;
+}
+
+export interface DbTestimonial {
+  id: string;
+  client_name: string;
+  company_or_country: string;
+  rating: number;
+  avatar_url: string;
+  is_featured: boolean;
+  is_published: boolean;
+  quote_i18n: I18nText;
+}
+
+export interface DbLead {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  nationality: string;
+  service: string;
+  message: string;
+  source_page: string;
+  utm_params: Record<string, string>;
+  status: string;
+  notes: string;
+  created_at: string;
+}
+
+export interface DbAppointment {
+  id: string;
+  client_name: string;
+  phone: string;
+  email: string;
+  nationality: string;
+  service: string;
+  preferred_date: string;
+  preferred_slot: string;
+  timezone: string;
+  meeting_type: string;
+  notes: string;
+  status: string;
+  created_at: string;
+}
+
+export interface DbMediaAsset {
+  id: string;
+  filename: string;
+  url: string;
+  alt_text: string;
+  folder: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export interface AllSiteSettings {
+  contact: {
+    companyName: string;
+    phoneDisplay: string;
+    whatsappDisplay: string;
+    whatsappNumber: string;
+    email: string;
+    address: string;
+    hours: string;
+    socials: {
+      facebook: string;
+      instagram: string;
+      tiktok: string;
+      youtube: string;
+    };
+  };
+  appearance: {
+    heroImage: string;
+    advisoryImage: string;
+    logoUrl: string;
+    heroHeadlineEn: string;
+    heroSubtitleEn: string;
+  };
+  marketing: {
+    ga4Id: string;
+    gtmId: string;
+    metaPixelId: string;
+    googleAdsId: string;
+    googleAdsConversionLabel: string;
+    searchConsoleVerification: string;
+  };
+  liveChat: {
+    enabled: boolean;
+    provider: "builtin" | "tawk" | "crisp";
+    tawkPropertyId: string;
+    tawkWidgetId: string;
+    crispWebsiteId: string;
+    welcomeMessage: string;
+  };
+}
+
+export async function getPublishedServices(): Promise<DbService[]> {
+  return query<DbService>(
+    "SELECT * FROM services WHERE is_published = TRUE ORDER BY sort_order ASC, created_at ASC"
+  );
+}
+
+export async function getAllServices(): Promise<DbService[]> {
+  return query<DbService>(
+    "SELECT * FROM services ORDER BY sort_order ASC, created_at ASC"
+  );
+}
+
+export async function getPublishedPosts(): Promise<DbPost[]> {
+  return query<DbPost>(
+    "SELECT * FROM posts WHERE is_published = TRUE ORDER BY published_at DESC"
+  );
+}
+
+export async function getAllPosts(): Promise<DbPost[]> {
+  return query<DbPost>("SELECT * FROM posts ORDER BY published_at DESC");
+}
+
+export async function getPostBySlug(slug: string): Promise<DbPost | null> {
+  return queryOne<DbPost>("SELECT * FROM posts WHERE slug = $1", [slug]);
+}
+
+export async function getPublishedPages(): Promise<DbPage[]> {
+  return query<DbPage>(
+    "SELECT * FROM pages WHERE is_published = TRUE ORDER BY created_at DESC"
+  );
+}
+
+export async function getAllPages(): Promise<DbPage[]> {
+  return query<DbPage>("SELECT * FROM pages ORDER BY created_at DESC");
+}
+
+export async function getPageBySlug(slug: string): Promise<DbPage | null> {
+  return queryOne<DbPage>("SELECT * FROM pages WHERE slug = $1", [slug]);
+}
+
+export async function getPublishedFaqs(): Promise<DbFaq[]> {
+  return query<DbFaq>(
+    "SELECT * FROM faqs WHERE is_published = TRUE ORDER BY sort_order ASC, created_at ASC"
+  );
+}
+
+export async function getAllFaqs(): Promise<DbFaq[]> {
+  return query<DbFaq>(
+    "SELECT * FROM faqs ORDER BY sort_order ASC, created_at ASC"
+  );
+}
+
+export async function getPublishedTestimonials(): Promise<DbTestimonial[]> {
+  return query<DbTestimonial>(
+    "SELECT * FROM testimonials WHERE is_published = TRUE ORDER BY is_featured DESC, created_at DESC"
+  );
+}
+
+export async function getAllTestimonials(): Promise<DbTestimonial[]> {
+  return query<DbTestimonial>(
+    "SELECT * FROM testimonials ORDER BY created_at DESC"
+  );
+}
+
+export async function getSiteSettings(): Promise<AllSiteSettings> {
+  const rows = await query<{ key: string; value: unknown }>(
+    "SELECT key, value FROM site_settings"
+  );
+  const map: Record<string, unknown> = {};
+  for (const r of rows) {
+    map[r.key] = r.value;
+  }
+
+  return {
+    contact: (map.contact as AllSiteSettings["contact"]) ?? {
+      companyName: "Business Support and Security",
+      phoneDisplay: "+966 56 721 2193",
+      whatsappDisplay: "+966 55 036 6874",
+      whatsappNumber: "966550366874",
+      email: "businesssupportsecu@gmail.com",
+      address: "JPQ4+R83 Al Futah, Riyadh, Saudi Arabia",
+      hours: "Always Open · Riyadh Advisory Desk",
+      socials: {
+        facebook: "https://www.facebook.com/BusinessSupportsecu",
+        instagram: "https://www.instagram.com/businesssupportsecu",
+        tiktok: "https://www.tiktok.com/@businesssupportsecu",
+        youtube: "https://www.youtube.com/@BusinessSupportandSecurity",
+      },
+    },
+    appearance: (map.appearance as AllSiteSettings["appearance"]) ?? {
+      heroImage: "/images/hero-riyadh.jpg",
+      advisoryImage: "/images/advisory-office.jpg",
+      logoUrl: "/images/logo.jpg",
+      heroHeadlineEn: "Start Your Business in Saudi Arabia",
+      heroSubtitleEn:
+        "Your trusted partner for end-to-end company formation in Saudi Arabia.",
+    },
+    marketing: (map.marketing as AllSiteSettings["marketing"]) ?? {
+      ga4Id: "",
+      gtmId: "",
+      metaPixelId: "",
+      googleAdsId: "",
+      googleAdsConversionLabel: "",
+      searchConsoleVerification: "",
+    },
+    liveChat: (map.liveChat as AllSiteSettings["liveChat"]) ?? {
+      enabled: true,
+      provider: "builtin",
+      tawkPropertyId: "",
+      tawkWidgetId: "",
+      crispWebsiteId: "",
+      welcomeMessage:
+        "Welcome to Business Support & Security (Riyadh). Ask us anything!",
+    },
+  };
+}

@@ -1,0 +1,120 @@
+import { z } from "zod";
+
+export const i18nStringSchema = z.object({
+  en: z.string().min(1),
+  hi: z.string().optional().default(""),
+  ur: z.string().optional().default(""),
+});
+
+export const i18nStringArraySchema = z.object({
+  en: z.array(z.string()).default([]),
+  hi: z.array(z.string()).default([]),
+  ur: z.array(z.string()).default([]),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+export const serviceInputSchema = z.object({
+  slug: z
+    .string()
+    .min(2)
+    .regex(/^[a-z0-9-]+$/, "Slug must use lowercase letters, numbers, and hyphens"),
+  numberLabel: z.string().min(1).max(10).default("01"),
+  category: z.enum(["setup", "tax", "compliance"]).default("setup"),
+  sortOrder: z.number().int().min(0).default(0),
+  isPublished: z.boolean().default(true),
+  authorities: z.array(z.string()).default([]),
+  timeline: i18nStringSchema,
+  title: i18nStringSchema,
+  shortDesc: i18nStringSchema,
+  fullDesc: i18nStringSchema.optional(),
+  bullets: i18nStringArraySchema,
+});
+
+export const pageInputSchema = z.object({
+  slug: z
+    .string()
+    .min(2)
+    .regex(/^[a-z0-9-]+$/, "Slug must use lowercase letters, numbers, and hyphens"),
+  template: z.string().default("landing"),
+  isPublished: z.boolean().default(true),
+  title: i18nStringSchema,
+  subtitle: i18nStringSchema.optional().default({ en: "", hi: "", ur: "" }),
+  heroImage: z.string().default("/images/hero-riyadh.jpg"),
+  ctaLabel: i18nStringSchema.optional().default({ en: "Book Free Consultation", hi: "", ur: "" }),
+  ctaHref: z.string().default("/book"),
+  sections: z
+    .object({
+      en: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
+      hi: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
+      ur: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
+    })
+    .default({ en: [], hi: [], ur: [] }),
+});
+
+export const postInputSchema = z.object({
+  slug: z
+    .string()
+    .min(2)
+    .regex(/^[a-z0-9-]+$/, "Slug must use lowercase letters, numbers, and hyphens"),
+  category: z.string().min(2).default("Company Setup"),
+  coverImage: z.string().default("/images/hero-riyadh.jpg"),
+  isPublished: z.boolean().default(true),
+  title: i18nStringSchema,
+  excerpt: i18nStringSchema,
+  content: i18nStringSchema,
+});
+
+export const faqInputSchema = z.object({
+  category: z.string().min(1).default("General"),
+  sortOrder: z.number().int().min(0).default(0),
+  isPublished: z.boolean().default(true),
+  question: i18nStringSchema,
+  answer: i18nStringSchema,
+});
+
+export const testimonialInputSchema = z.object({
+  clientName: z.string().min(2),
+  companyOrCountry: z.string().default(""),
+  rating: z.number().int().min(1).max(5).default(5),
+  isFeatured: z.boolean().default(true),
+  isPublished: z.boolean().default(true),
+  quote: i18nStringSchema,
+});
+
+export const leadInputSchema = z.object({
+  name: z.string().min(2, "Name is required"),
+  phone: z.string().min(6, "Valid phone/WhatsApp number is required"),
+  email: z.string().email().optional().or(z.literal("")),
+  nationality: z.string().optional().default(""),
+  service: z.string().optional().default(""),
+  message: z.string().optional().default(""),
+  sourcePage: z.string().optional().default("/"),
+  utmParams: z.record(z.string(), z.string()).optional().default({}),
+});
+
+export const leadUpdateSchema = z.object({
+  status: z.enum(["NEW", "CONTACTED", "IN_PROGRESS", "QUALIFIED", "CLOSED"]),
+  notes: z.string().optional().default(""),
+});
+
+export const appointmentInputSchema = z.object({
+  clientName: z.string().min(2, "Name is required"),
+  phone: z.string().min(6, "Phone / WhatsApp is required"),
+  email: z.string().email().optional().or(z.literal("")),
+  nationality: z.string().optional().default(""),
+  service: z.string().min(2, "Please select a service"),
+  preferredDate: z.string().min(8, "Please select a preferred date"),
+  preferredSlot: z.string().min(2, "Please select a time slot"),
+  timezone: z.string().default("Asia/Riyadh (AST, UTC+3)"),
+  meetingType: z.string().default("WhatsApp Video / Call"),
+  notes: z.string().optional().default(""),
+});
+
+export const appointmentUpdateSchema = z.object({
+  status: z.enum(["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]),
+  notes: z.string().optional().default(""),
+});

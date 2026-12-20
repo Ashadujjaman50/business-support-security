@@ -1,0 +1,39 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/12zzghlqdi8c5.js"
+3:"/_next/static/chunks/1w879gwtnsn89.js"
+4:"/_next/static/chunks/25do7bog97b6m.js"
+5:"/_next/static/chunks/3u08uoqdhhzkf.js"
+6:"SiteDataProvider"
+7:I[16589,["$2","$3","$4","$5"],"$6"]
+8:"LanguageProvider"
+9:I[33499,["$2","$3","$4","$5"],"$8"]
+a:"MarketingScripts"
+b:I[42273,["$2","$3","$4","$5"],"$a"]
+c:I[2971,["$2","$3","$4","$5"],"Header"]
+d:I[39756,["$2","$3","$4","$5"],"default"]
+e:I[37457,["$2","$3","$4","$5"],"default"]
+f:I[13642,["$2","$3","$4","$5"],"Footer"]
+10:I[67098,["$2","$3","$4","$5"],"LiveChatWidget"]
+12:I[47257,["$2","$3","$4","$5"],"ClientPageRoot"]
+13:"/_next/static/chunks/3mqtuvveud13p.js"
+14:"/_next/static/chunks/1rgc95tjpd_6i.js"
+15:I[52683,["$2","$3","$4","$5","$13","$14"],"default"]
+18:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
+19:"$Sreact.suspense"
+1b:"ViewportBoundary"
+1c:I[97367,["$2","$3","$4","$5"],"$1b"]
+1e:"MetadataBoundary"
+1f:I[97367,["$2","$3","$4","$5"],"$1e"]
+21:I[68027,["$2","$3","$4","$5"],"default",1]
+:HL["/_next/static/chunks/3p_5gk9dsp1wb.css","style"]
+:HL["/_next/static/media/2537dffe910bb2e4-s.p.28efgb-r-zxeb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/a582cd8757547b1f-s.p.2oqonvbxcl6a7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+11:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"Component":"$15","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@16","$@17"]}}],[["$","script","script-0",{"src":"/_next/static/chunks/3mqtuvveud13p.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/1rgc95tjpd_6i.js","async":true,"nonce":"$undefined"}]],["$","$L18",null,{"children":["$","$19",null,{"name":"Next.MetadataOutlet","children":"$@1a"}]}]]}],"p":false,"v":null}}]]
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3p_5gk9dsp1wb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/1w879gwtnsn89.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/25do7bog97b6m.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/3u08uoqdhhzkf.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","dir":"ltr","className":"te5fxq_variable vecX4a_variable _07awWW_variable h-full antialiased","children":["$","body",null,{"className":"min-h-full flex flex-col bg-white text-[#0D1B36]","children":[["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@type\":\"ProfessionalService\",\"name\":\"Business Support and Security\",\"url\":\"http://localhost:3000\",\"telephone\":\"+966567212193\",\"email\":\"businesssupportsecu@gmail.com\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"JPQ4+R83 Al Futah\",\"addressLocality\":\"Riyadh\",\"addressCountry\":\"SA\"},\"areaServed\":\"Saudi Arabia\",\"sameAs\":[\"https://www.facebook.com/BusinessSupportsecu\",\"https://www.instagram.com/businesssupportsecu\",\"https://www.tiktok.com/@businesssupportsecu\",\"https://www.youtube.com/@BusinessSupportandSecurity\"]}"}}],["$","$L7",null,{"children":["$","$L9",null,{"children":[["$","$Lb",null,{}],["$","$Lc",null,{}],["$","main",null,{"className":"flex-1","children":["$","$Ld",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Le",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}],["$","$Lf",null,{}],["$","$L10",null,{}]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Q11"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":"$L1d"}],["$","$L1f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$19",null,{"name":"Next.Metadata","children":"$L20"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$21",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3p_5gk9dsp1wb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"xWR2npkf5YYFSfXkfrLSt"}
+16:{}
+17:"$11:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+1d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+22:I[27201,["$2","$3","$4","$5"],"IconMark"]
+1a:null
+20:[["$","title","0",{"children":"Business Support and Security | Company Formation in Saudi Arabia"}],["$","meta","1",{"name":"description","content":"Your trusted partner for company formation in Saudi Arabia. Parent Company & MISA, Name Clearance, CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad & SPL — Al Futah, Riyadh."}],["$","meta","2",{"property":"og:title","content":"Business Support and Security | Company Formation in Saudi Arabia"}],["$","meta","3",{"property":"og:description","content":"End-to-end Saudi company formation: Parent Company & MISA, Name Clearance, CR, VAT, Qiwa, Muqeem, GOSI, Mudad & SPL."}],["$","meta","4",{"property":"og:image","content":"http://localhost:3000/images/logo.jpg"}],["$","meta","5",{"property":"og:type","content":"website"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Business Support and Security | Company Formation in Saudi Arabia"}],["$","meta","8",{"name":"twitter:description","content":"End-to-end Saudi company formation: Parent Company & MISA, Name Clearance, CR, VAT, Qiwa, Muqeem, GOSI, Mudad & SPL."}],["$","meta","9",{"name":"twitter:image","content":"http://localhost:3000/images/logo.jpg"}],["$","link","10",{"rel":"icon","href":"/images/logo.jpg"}],["$","link","11",{"rel":"apple-touch-icon","href":"/images/logo.jpg"}],["$","$L22","12",{}]]

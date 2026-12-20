@@ -1,0 +1,182 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Phone,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Clock,
+  ChevronDown,
+} from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import { useSiteData } from "@/lib/site-data";
+import { trackConversion } from "@/lib/analytics";
+import { QuoteForm } from "@/components/QuoteForm";
+
+export default function ContactPage() {
+  const { lang, t } = useLanguage();
+  const { faqs: dbFaqs, settings } = useSiteData();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const contact = settings.contact;
+  const phoneHref = `tel:${(contact.phoneDisplay || "+966567212193").replace(/[^0-9+]/g, "")}`;
+  const waHref = `https://wa.me/${contact.whatsappNumber || "966550366874"}`;
+
+  const faqsList =
+    dbFaqs.length > 0
+      ? dbFaqs.map((f) => ({
+          q: f.question_i18n?.[lang] || f.question_i18n?.en || "",
+          a: f.answer_i18n?.[lang] || f.answer_i18n?.en || "",
+        }))
+      : t.contactPage.faqs;
+
+  return (
+    <div className="flex flex-col">
+      {/* Page Hero */}
+      <section className="bg-[#071535] text-white py-16 sm:py-20 border-b border-white/10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
+              {t.contactPage.heroEyebrow}
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
+              {t.contactPage.heroTitle}
+            </h1>
+            <p className="text-base text-slate-300 sm:text-lg leading-relaxed">
+              {t.contactPage.heroSubtitle}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact & Quote Form */}
+      <section className="bg-[#F6F8FB] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackConversion("whatsapp_click", { source: "contact_page" })
+                }
+                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-emerald-500 transition-colors"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <MessageCircle className="h-6 w-6" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.quoteSection.whatsappLabel}
+                  </p>
+                  <p className="text-base font-bold text-[#0B1F4D]" dir="ltr">
+                    {contact.whatsappDisplay}
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href={phoneHref}
+                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#0B1F4D] transition-colors"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
+                  <Phone className="h-6 w-6" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.quoteSection.callLabel}
+                  </p>
+                  <p className="text-base font-bold text-[#0B1F4D]" dir="ltr">
+                    {contact.phoneDisplay}
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href={`mailto:${contact.email}`}
+                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#0B1F4D] transition-colors"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0B1F4D]">
+                  <Mail className="h-6 w-6" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.quoteSection.emailLabel}
+                  </p>
+                  <p className="text-sm font-bold text-[#0B1F4D]" dir="ltr">
+                    {contact.email}
+                  </p>
+                </div>
+              </a>
+
+              <div className="rounded-xl border border-[#E3E8F2] bg-white p-5 space-y-2">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0B1F4D]">
+                    <MapPin className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {t.quoteSection.officeLabel}
+                    </p>
+                    <p className="text-sm font-bold text-[#0B1F4D]">
+                      {contact.address}
+                    </p>
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
+                      <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                      {t.quoteSection.hoursValue}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <QuoteForm sourcePage="/contact" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Accordion */}
+      <section className="bg-white py-16 sm:py-20 border-t border-[#E3E8F2]">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl text-center">
+            {t.contactPage.faqTitle}
+          </h2>
+          <div className="mt-8 space-y-3">
+            {faqsList.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#E3E8F2] bg-[#F9FBFE] overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-sm font-bold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#C81E3A] transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[#E3E8F2] bg-white px-5 py-4 text-sm leading-relaxed text-slate-600">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

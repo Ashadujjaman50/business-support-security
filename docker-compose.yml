@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_pw}
+      POSTGRES_DB: business_support
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-change_me_strong_pw}@postgres:5432/business_support
+      AUTH_SECRET: ${AUTH_SECRET:-change-this-to-a-strong-32-char-random-secret-key}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@businesssupport.sa}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
+    volumes:
+      - uploads_data:/app/public/uploads
+    ports:
+      - "3000:3000"
+
+volumes:
+  pg_data:
+  uploads_data:

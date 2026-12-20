@@ -1,0 +1,143 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  ShieldCheck,
+  Globe,
+  MapPin,
+  ArrowRight,
+  MessageCircle,
+} from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import { COMPANY } from "@/lib/translations";
+
+export default function AboutPage() {
+  const { t } = useLanguage();
+
+  return (
+    <div className="flex flex-col">
+      {/* Page Hero */}
+      <section className="bg-[#071535] text-white py-16 sm:py-20 border-b border-white/10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
+              {t.aboutPage.heroEyebrow}
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
+              {t.aboutPage.heroTitle}
+            </h1>
+            <p className="text-base text-slate-300 sm:text-lg leading-relaxed">
+              {t.aboutPage.heroSubtitle}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Story & Image Split */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <h2 className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl">
+                {t.aboutPage.missionTitle}
+              </h2>
+              <p className="text-base leading-relaxed text-slate-600">
+                {t.aboutPage.missionDesc}
+              </p>
+
+              <div className="rounded-xl border border-[#E3E8F2] bg-[#F6F8FB] p-5 space-y-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F4D]">
+                  <MapPin className="h-4 w-4 text-[#C81E3A]" />
+                  <span>{COMPANY.address}</span>
+                </div>
+                <p className="text-xs text-slate-600">
+                  {t.topbar.hours} · {COMPANY.whatsappDisplay}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E3E8F2] shadow-lg">
+                <Image
+                  src="/images/advisory-office.jpg"
+                  alt="Business Support and Security Office Riyadh"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Values */}
+      <section className="bg-[#F6F8FB] py-16 sm:py-20 border-y border-[#E3E8F2]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl">
+            {t.aboutPage.valuesTitle}
+          </h2>
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {t.aboutPage.values.map((val, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-3 shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#0B1F4D]">
+                    {val.title}
+                  </h3>
+                </div>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {val.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Multilingual Support Banner */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl bg-[#0B1F4D] p-8 sm:p-12 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div className="max-w-2xl space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                <Globe className="h-3.5 w-3.5" />
+                <span>English · हिन्दी · اردو</span>
+              </div>
+              <h2 className="text-2xl font-extrabold sm:text-3xl">
+                {t.aboutPage.multilingualTitle}
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                {t.aboutPage.multilingualDesc}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A6162E] transition-colors"
+              >
+                <span>{t.nav.cta}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+              <a
+                href={COMPANY.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-600 hover:border-emerald-600 transition-colors"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>{t.footer.chatWhatsapp}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

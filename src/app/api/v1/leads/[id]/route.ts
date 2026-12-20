@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from "next/server";
+import { query } from "@/lib/db";
+import { getAdminSession } from "@/lib/auth";
+import { leadUpdateSchema } from "@/lib/validation";
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const body = await req.json();
+  const parsed = leadUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid update payload" }, { status: 400 });
+  }
+
+  const rows = await query(
+    `UPDATE leads SET status = $1, notes = $2, updated_at = NOW()
+     WHERE id = $3 RETURNING *`,
+    [parsed.data.status, parsed.data.notes, id]
+  );
+
+  if (rows.length === 0) {
+    return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true, lead: rows[0] });
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  await query("DELETE FROM leads WHERE id = $1", [id]);
+  return NextResponse.json({ ok: true });
+}

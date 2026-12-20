@@ -1,0 +1,116 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState } from "react";
+import type {
+  AllSiteSettings,
+  DbFaq,
+  DbPage,
+  DbPost,
+  DbService,
+  DbTestimonial,
+} from "./cms";
+
+export interface PublicBootstrapData {
+  services: DbService[];
+  posts: DbPost[];
+  faqs: DbFaq[];
+  testimonials: DbTestimonial[];
+  pages: DbPage[];
+  settings: AllSiteSettings;
+}
+
+const DEFAULT_SETTINGS: AllSiteSettings = {
+  contact: {
+    companyName: "Business Support and Security",
+    phoneDisplay: "+966 56 721 2193",
+    whatsappDisplay: "+966 55 036 6874",
+    whatsappNumber: "966550366874",
+    email: "businesssupportsecu@gmail.com",
+    address: "JPQ4+R83 Al Futah, Riyadh, Saudi Arabia",
+    hours: "Always Open · Riyadh Advisory Desk",
+    socials: {
+      facebook: "https://www.facebook.com/BusinessSupportsecu",
+      instagram: "https://www.instagram.com/businesssupportsecu",
+      tiktok: "https://www.tiktok.com/@businesssupportsecu",
+      youtube: "https://www.youtube.com/@BusinessSupportandSecurity",
+    },
+  },
+  appearance: {
+    heroImage: "/images/hero-riyadh.jpg",
+    advisoryImage: "/images/advisory-office.jpg",
+    logoUrl: "/images/logo.jpg",
+    heroHeadlineEn: "Start Your Business in Saudi Arabia",
+    heroSubtitleEn:
+      "Your trusted partner for end-to-end company formation in Saudi Arabia.",
+  },
+  marketing: {
+    ga4Id: "",
+    gtmId: "",
+    metaPixelId: "",
+    googleAdsId: "",
+    googleAdsConversionLabel: "",
+    searchConsoleVerification: "",
+  },
+  liveChat: {
+    enabled: true,
+    provider: "builtin",
+    tawkPropertyId: "",
+    tawkWidgetId: "",
+    crispWebsiteId: "",
+    welcomeMessage:
+      "Welcome to Business Support & Security (Riyadh). Ask us about MISA, CR, VAT, Qiwa, or book a consultation!",
+  },
+};
+
+const SiteDataContext = createContext<PublicBootstrapData>({
+  services: [],
+  posts: [],
+  faqs: [],
+  testimonials: [],
+  pages: [],
+  settings: DEFAULT_SETTINGS,
+});
+
+export function SiteDataProvider({
+  initialData,
+  children,
+}: {
+  initialData?: PublicBootstrapData;
+  children: React.ReactNode;
+}) {
+  const [data, setData] = useState<PublicBootstrapData>(
+    initialData ?? {
+      services: [],
+      posts: [],
+      faqs: [],
+      testimonials: [],
+      pages: [],
+      settings: DEFAULT_SETTINGS,
+    }
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/public/bootstrap")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json && json.settings) {
+          setData(json as PublicBootstrapData);
+        }
+      })
+      .catch(() => {
+        // Keep initial SSR data on network error
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <SiteDataContext.Provider value={data}>{children}</SiteDataContext.Provider>
+  );
+}
+
+export function useSiteData() {
+  return useContext(SiteDataContext);
+}

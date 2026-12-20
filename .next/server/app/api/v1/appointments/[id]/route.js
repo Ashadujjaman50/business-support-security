@@ -1,0 +1,10 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/v1/appointments/[id]/route.js")
+R.c("server/chunks/[root-of-the-server]__1znr713ny15nl._.js")
+R.c("server/chunks/_1tpjhly2aqvdz._.js")
+R.c("server/chunks/[root-of-the-server]__0ep382oo3eurn._.js")
+R.c("server/chunks/src_lib_validation_ts_0ugplpvk5kc08._.js")
+R.c("server/chunks/_1h3yexletji5e._.js")
+R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
+R.c("server/chunks/1oeh_server_app_api_v1_appointments_[id]_route_actions_mjs_1sd_3up3vonb_._.js")
+R.m(22954)
+module.exports=R.m(22954).exports
