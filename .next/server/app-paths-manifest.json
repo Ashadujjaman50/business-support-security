@@ -1,9 +1,6 @@
 {
-  "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
-  "/about/page": "app/about/page.js",
-  "/admin/login/page": "app/admin/login/page.js",
-  "/admin/page": "app/admin/page.js",
+  "/_global-error/page": "app/_global-error/page.js",
   "/api/v1/appointments/[id]/route": "app/api/v1/appointments/[id]/route.js",
   "/api/v1/appointments/route": "app/api/v1/appointments/route.js",
   "/api/v1/auth/login/route": "app/api/v1/auth/login/route.js",
@@ -28,15 +25,18 @@
   "/api/v1/settings/route": "app/api/v1/settings/route.js",
   "/api/v1/testimonials/[id]/route": "app/api/v1/testimonials/[id]/route.js",
   "/api/v1/testimonials/route": "app/api/v1/testimonials/route.js",
+  "/icon.jpg/route": "app/icon.jpg/route.js",
+  "/robots.txt/route": "app/robots.txt/route.js",
+  "/sitemap.xml/route": "app/sitemap.xml/route.js",
+  "/about/page": "app/about/page.js",
+  "/admin/login/page": "app/admin/login/page.js",
   "/blog/[slug]/page": "app/blog/[slug]/page.js",
   "/blog/page": "app/blog/page.js",
   "/book/page": "app/book/page.js",
   "/contact/page": "app/contact/page.js",
-  "/icon.jpg/route": "app/icon.jpg/route.js",
   "/p/[slug]/page": "app/p/[slug]/page.js",
   "/page": "app/page.js",
   "/process/page": "app/process/page.js",
-  "/robots.txt/route": "app/robots.txt/route.js",
   "/services/page": "app/services/page.js",
-  "/sitemap.xml/route": "app/sitemap.xml/route.js"
+  "/admin/page": "app/admin/page.js"
 }
