@@ -12,10 +12,25 @@ const globalForDb = globalThis as unknown as {
   __bsDbInitPromise?: Promise<void>;
 };
 
-const SCHEMA_SQL = fs.readFileSync(
-  path.join(process.cwd(), "db", "schema.sql"),
-  "utf8"
-);
+function loadSchemaSql(): string {
+  const candidates = [
+    path.join(process.cwd(), "db", "schema.sql"),
+    path.join(__dirname, "..", "..", "db", "schema.sql"),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      return fs.readFileSync(p, "utf8");
+    }
+  }
+  throw new Error(`schema.sql not found (cwd=${process.cwd()})`);
+}
+
+function hasPgConfig(): boolean {
+  return Boolean(
+    process.env.DATABASE_URL?.trim() ||
+      (process.env.PGHOST?.trim() && process.env.PGDATABASE?.trim())
+  );
+}
 
 async function createEngine(): Promise<DbEngine> {
   const databaseUrl = process.env.DATABASE_URL?.trim();
@@ -23,6 +38,20 @@ async function createEngine(): Promise<DbEngine> {
     const pool = new Pool({
       connectionString: databaseUrl,
       max: 10,
+      connectionTimeoutMillis: 8000,
+    });
+    return { kind: "pg", pool };
+  }
+
+  if (process.env.PGHOST?.trim() && process.env.PGDATABASE?.trim()) {
+    const pool = new Pool({
+      host: process.env.PGHOST.trim(),
+      port: Number(process.env.PGPORT || 5432),
+      user: process.env.PGUSER?.trim(),
+      password: process.env.PGPASSWORD,
+      database: process.env.PGDATABASE.trim(),
+      max: 10,
+      connectionTimeoutMillis: 8000,
     });
     return { kind: "pg", pool };
   }
@@ -68,11 +97,13 @@ export async function rawQuery<T = Record<string, unknown>>(
 export async function ensureDbReady(): Promise<void> {
   if (!globalForDb.__bsDbInitPromise) {
     globalForDb.__bsDbInitPromise = (async () => {
-      await execDDL(SCHEMA_SQL);
+      const schemaSql = loadSchemaSql();
+      await execDDL(schemaSql);
       const { seedDatabaseIfEmpty } = await import("./seed");
       await seedDatabaseIfEmpty();
     })().catch((err) => {
       globalForDb.__bsDbInitPromise = undefined;
+      globalForDb.__bsDbEngine = undefined;
       throw err;
     });
   }
@@ -96,5 +127,5 @@ export async function queryOne<T = Record<string, unknown>>(
 }
 
 export function getDatabaseMode(): "postgresql" | "pglite-local" {
-  return process.env.DATABASE_URL?.trim() ? "postgresql" : "pglite-local";
+  return hasPgConfig() ? "postgresql" : "pglite-local";
 }

@@ -11,8 +11,15 @@ export async function GET() {
     });
   } catch (err) {
     console.error("Health check error:", err);
+    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { ok: false, error: "Database connection failed" },
+      {
+        ok: false,
+        database: getDatabaseMode(),
+        hasDatabaseUrl: Boolean(process.env.DATABASE_URL?.trim()),
+        hasPgHost: Boolean(process.env.PGHOST?.trim()),
+        error: message,
+      },
       { status: 500 }
     );
   }
