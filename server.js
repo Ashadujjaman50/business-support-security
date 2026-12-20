@@ -8,9 +8,16 @@ const dev = process.env.NODE_ENV === "development";
 const hostname = process.env.HOSTNAME || "0.0.0.0";
 const port = parseInt(process.env.PORT || "3000", 10);
 
-// Auto-install dependencies if node_modules/next is missing
-if (!fs.existsSync(path.join(__dirname, "node_modules", "next"))) {
-  console.log("> node_modules/next missing — running npm install...");
+const hasNext = fs.existsSync(
+  path.join(__dirname, "node_modules", "next", "package.json")
+);
+const hasPg = fs.existsSync(
+  path.join(__dirname, "node_modules", "pg", "package.json")
+);
+
+// Auto-install dependencies if node_modules/next or pg is missing/incomplete
+if (!hasNext || !hasPg) {
+  console.log("> Dependencies missing or incomplete — running npm install...");
   execSync("npm install --no-audit --no-fund", {
     stdio: "inherit",
     cwd: __dirname,
