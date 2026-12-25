@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   Plus_Jakarta_Sans,
+  Noto_Sans_Bengali,
   Noto_Sans_Devanagari,
   Noto_Sans_Arabic,
 } from "next/font/google";
@@ -16,6 +17,12 @@ const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  variable: "--font-bengali",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const notoDevanagari = Noto_Sans_Devanagari({
@@ -39,14 +46,14 @@ export const metadata: Metadata = {
   description:
     "Your trusted partner for company formation in Saudi Arabia. Parent Company & MISA, Name Clearance, CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad & SPL — Al Futah, Riyadh.",
   icons: {
-    icon: "/images/logo.jpg",
-    apple: "/images/logo.jpg",
+    icon: "/images/logo-mark.png",
+    apple: "/images/logo-mark.png",
   },
   openGraph: {
     title: "Business Support and Security | Company Formation in Saudi Arabia",
     description:
       "End-to-end Saudi company formation: Parent Company & MISA, Name Clearance, CR, VAT, Qiwa, Muqeem, GOSI, Mudad & SPL.",
-    images: ["/images/logo.jpg"],
+    images: ["/images/logo.png"],
     type: "website",
   },
 };
@@ -82,7 +89,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${plusJakarta.variable} ${notoDevanagari.variable} ${notoArabic.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${notoBengali.variable} ${notoDevanagari.variable} ${notoArabic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#0D1B36]">
         <script

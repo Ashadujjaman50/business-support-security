@@ -54,6 +54,14 @@
       "namedRegex": "^/api/v1/appointments/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/v1/chat/admin/[id]",
+      "regex": "^/api/v1/chat/admin/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/v1/chat/admin/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/v1/faqs/[id]",
       "regex": "^/api/v1/faqs/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -110,6 +118,14 @@
       "namedRegex": "^/api/v1/testimonials/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/v1/users/[id]",
+      "regex": "^/api/v1/users/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/v1/users/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/blog/[slug]",
       "regex": "^/blog/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -164,6 +180,12 @@
       "namedRegex": "^/admin/login(?:/)?$"
     },
     {
+      "page": "/api/v1/activity",
+      "regex": "^/api/v1/activity(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/activity(?:/)?$"
+    },
+    {
       "page": "/api/v1/appointments",
       "regex": "^/api/v1/appointments(?:/)?$",
       "routeKeys": {},
@@ -198,6 +220,18 @@
       "regex": "^/api/v1/chat(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/v1/chat(?:/)?$"
+    },
+    {
+      "page": "/api/v1/chat/admin",
+      "regex": "^/api/v1/chat/admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/chat/admin(?:/)?$"
+    },
+    {
+      "page": "/api/v1/chat/session",
+      "regex": "^/api/v1/chat/session(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/chat/session(?:/)?$"
     },
     {
       "page": "/api/v1/faqs",
@@ -260,6 +294,12 @@
       "namedRegex": "^/api/v1/testimonials(?:/)?$"
     },
     {
+      "page": "/api/v1/users",
+      "regex": "^/api/v1/users(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/users(?:/)?$"
+    },
+    {
       "page": "/blog",
       "regex": "^/blog(?:/)?$",
       "routeKeys": {},
@@ -278,10 +318,10 @@
       "namedRegex": "^/contact(?:/)?$"
     },
     {
-      "page": "/icon.jpg",
-      "regex": "^/icon\\.jpg(?:/)?$",
+      "page": "/icon.png",
+      "regex": "^/icon\\.png(?:/)?$",
       "routeKeys": {},
-      "namedRegex": "^/icon\\.jpg(?:/)?$"
+      "namedRegex": "^/icon\\.png(?:/)?$"
     },
     {
       "page": "/process",

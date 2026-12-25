@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth";
 import { loginSchema } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { logActivity } from "@/lib/activity";
 
 interface DbUser {
   id: string;
@@ -64,6 +65,14 @@ export async function POST(req: NextRequest) {
     await query("UPDATE users SET last_login_at = NOW() WHERE id = $1", [
       user.id,
     ]);
+
+    await logActivity(
+      { userId: user.id, name: user.name, email: user.email, role: user.role },
+      "LOGIN",
+      "auth",
+      user.id,
+      `Signed in to Admin CMS`
+    );
 
     const token = createSessionToken({
       userId: user.id,

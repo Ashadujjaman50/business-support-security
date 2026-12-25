@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS: AllSiteSettings = {
   appearance: {
     heroImage: "/images/hero-riyadh.jpg",
     advisoryImage: "/images/advisory-office.jpg",
-    logoUrl: "/images/logo.jpg",
+    logoUrl: "/images/logo-mark.png",
     heroHeadlineEn: "Start Your Business in Saudi Arabia",
     heroSubtitleEn:
       "Your trusted partner for end-to-end company formation in Saudi Arabia.",

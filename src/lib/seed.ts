@@ -31,11 +31,15 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
   );
   if (Number(svcCountRows[0]?.count ?? 0) === 0) {
     const enItems = translations.en.servicesSection.items;
+    const bnItems = translations.bn.servicesSection.items;
+    const arItems = translations.ar.servicesSection.items;
     const hiItems = translations.hi.servicesSection.items;
     const urItems = translations.ur.servicesSection.items;
 
     for (let i = 0; i < enItems.length; i++) {
       const en = enItems[i];
+      const bn = bnItems[i] ?? en;
+      const ar = arItems[i] ?? en;
       const hi = hiItems[i] ?? en;
       const ur = urItems[i] ?? en;
 
@@ -52,11 +56,11 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
           en.category,
           i + 1,
           JSON.stringify(en.authorities),
-          JSON.stringify({ en: en.timeline, hi: hi.timeline, ur: ur.timeline }),
-          JSON.stringify({ en: en.title, hi: hi.title, ur: ur.title }),
-          JSON.stringify({ en: en.shortDesc, hi: hi.shortDesc, ur: ur.shortDesc }),
-          JSON.stringify({ en: en.shortDesc, hi: hi.shortDesc, ur: ur.shortDesc }),
-          JSON.stringify({ en: en.bullets, hi: hi.bullets, ur: ur.bullets }),
+          JSON.stringify({ en: en.timeline, bn: bn.timeline, ar: ar.timeline, hi: hi.timeline, ur: ur.timeline }),
+          JSON.stringify({ en: en.title, bn: bn.title, ar: ar.title, hi: hi.title, ur: ur.title }),
+          JSON.stringify({ en: en.shortDesc, bn: bn.shortDesc, ar: ar.shortDesc, hi: hi.shortDesc, ur: ur.shortDesc }),
+          JSON.stringify({ en: en.shortDesc, bn: bn.shortDesc, ar: ar.shortDesc, hi: hi.shortDesc, ur: ur.shortDesc }),
+          JSON.stringify({ en: en.bullets, bn: bn.bullets, ar: ar.bullets, hi: hi.bullets, ur: ur.bullets }),
           JSON.stringify({
             title: `${en.title} | Business Support and Security`,
             description: en.shortDesc,
@@ -328,7 +332,7 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
       appearance: {
         heroImage: "/images/hero-riyadh.jpg",
         advisoryImage: "/images/advisory-office.jpg",
-        logoUrl: "/images/logo.jpg",
+        logoUrl: "/images/logo-mark.png",
         heroHeadlineEn: "Start Your Business in Saudi Arabia",
         heroSubtitleEn:
           "Your trusted partner for end-to-end company formation in Saudi Arabia. From Parent Company & MISA to Name Clearance, CR, VAT, Qiwa, Muqeem, GOSI, Mudad & SPL — all procedures, handled with us.",

@@ -20,7 +20,13 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as { message?: string; lang?: string };
     const message = (body.message || "").trim().toLowerCase();
-    const lang = body.lang === "hi" || body.lang === "ur" ? body.lang : "en";
+    const lang =
+      body.lang === "hi" ||
+      body.lang === "ur" ||
+      body.lang === "bn" ||
+      body.lang === "ar"
+        ? body.lang
+        : "en";
 
     if (!message) {
       return NextResponse.json(
@@ -69,9 +75,11 @@ export async function POST(req: NextRequest) {
     }
 
     const defaultReplies: Record<string, string> = {
-      en: "Our Riyadh advisory desk handles Parent Company & MISA, Name Clearance, CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad, and SPL. You can book a free consultation or message us directly on WhatsApp (+966 55 036 6874).",
-      hi: "हमारा रियाद डेस्क Parent Company व MISA से लेकर CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad और SPL तक हर प्रक्रिया संभालता है। आप फ्री कंसल्टेशन बुक कर सकते हैं या WhatsApp (+966 55 036 6874) पर बात कर सकते हैं।",
-      ur: "ہمارا ریاض ڈیسک Parent Company اور MISA سے لے کر CR، VAT/ZATCA، Qiwa، Muqeem، GOSI، Mudad اور SPL تک تمام مراحل مکمل کرتا ہے۔ آپ مفت مشاورت بک کر سکتے ہیں یا واٹس ایپ (+966 55 036 6874) پر رابطہ کر سکتے ہیں۔",
+      en: "Our Riyadh advisory desk handles Parent Company & MISA, Name Clearance, CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad, SPL, and Balady License. You can book a free consultation or message us directly on WhatsApp (+966 55 036 6874).",
+      bn: "আমাদের রিয়াদ ডেস্ক Parent Company ও MISA থেকে শুরু করে Name Clearance, CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad, SPL এবং Balady License-এর সব কাজ করে। আপনি ফ্রি কনসালটেশন নিতে পারেন বা সরাসরি WhatsApp (+966 55 036 6874)-এ মেসেজ দিতে পারেন।",
+      ar: "يتولى مكتبنا بالرياض تأسيس الشركات من الشركة الأم وMISA إلى حجز الاسم، السجل التجاري، الضريبة، قوى، مقيم، GOSI، مدد، SPL ورخصة بلدي. يمكنك طلب استشارة مجانية أو مراسلتنا على واتساب (+966 55 036 6874).",
+      hi: "हमारा रियाद डेस्क Parent Company व MISA से लेकर CR, VAT/ZATCA, Qiwa, Muqeem, GOSI, Mudad, SPL और Balady लाइसेंस संभालता है। आप फ्री कंसल्टेशन बुक कर सकते हैं या WhatsApp (+966 55 036 6874) पर बात कर सकते हैं।",
+      ur: "ہمارا ریاض ڈیسک Parent Company اور MISA سے لے کر CR، VAT/ZATCA، Qiwa، Muqeem، GOSI، Mudad، SPL اور بلدیہ لائسنس تمام مراحل مکمل کرتا ہے۔ آپ مفت مشاورت بک کر سکتے ہیں یا واٹس ایپ (+966 55 036 6874) پر رابطہ کر سکتے ہیں۔",
     };
 
     return NextResponse.json({

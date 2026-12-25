@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
+import { COMPANY } from "@/lib/translations";
 import { trackConversion } from "@/lib/analytics";
 import { QuoteForm } from "@/components/QuoteForm";
 
@@ -111,8 +112,13 @@ export default function ContactPage() {
                 </div>
               </a>
 
-              <div className="rounded-xl border border-[#E3E8F2] bg-white p-5 space-y-2">
-                <div className="flex items-start gap-4">
+              <div className="rounded-xl border border-[#E3E8F2] bg-white overflow-hidden">
+                <a
+                  href={COMPANY.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-4 p-5 hover:bg-slate-50 transition-colors"
+                >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0B1F4D]">
                     <MapPin className="h-6 w-6" />
                   </div>
@@ -120,7 +126,7 @@ export default function ContactPage() {
                     <p className="text-xs font-semibold text-slate-500">
                       {t.quoteSection.officeLabel}
                     </p>
-                    <p className="text-sm font-bold text-[#0B1F4D]">
+                    <p className="text-sm font-bold text-[#0B1F4D] hover:underline">
                       {contact.address}
                     </p>
                     <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
@@ -128,6 +134,15 @@ export default function ContactPage() {
                       {t.quoteSection.hoursValue}
                     </p>
                   </div>
+                </a>
+                <div className="aspect-[16/9] w-full border-t border-[#E3E8F2]">
+                  <iframe
+                    title="Business Support and Security Riyadh Map"
+                    src={COMPANY.mapsEmbedUrl}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-full w-full border-0"
+                  />
                 </div>
               </div>
             </div>

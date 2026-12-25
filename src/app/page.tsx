@@ -17,7 +17,6 @@ import {
   MessageCircle,
   Clock,
   XCircle,
-  Check,
   Briefcase,
   Globe2,
   TrendingUp,
@@ -27,6 +26,7 @@ import { useSiteData } from "@/lib/site-data";
 import { trackConversion } from "@/lib/analytics";
 import { QuoteForm } from "@/components/QuoteForm";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { SetupJourneyCard } from "@/components/SetupJourneyCard";
 
 const SERVICE_ICONS = [
   Building2,
@@ -74,48 +74,48 @@ export default function HomePage() {
           <img
             src={heroImage}
             alt="Riyadh Kingdom Centre Skyline"
-            className="h-full w-full object-cover object-center opacity-50"
+            className="h-full w-full object-cover object-center opacity-80"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071535]/95 via-[#0B1F4D]/88 to-[#071535]/65 rtl:bg-gradient-to-l" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#071535]/80 via-[#0B1F4D]/55 to-[#071535]/30 rtl:bg-gradient-to-l" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8 lg:py-26">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left Copy */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-100 backdrop-blur-xs">
-                <span className="h-2 w-2 rounded-full bg-[#E8475F]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0B1F4D]/40 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-100 backdrop-blur-md shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-[#FF4D6A]" />
                 <span>{t.hero.badge}</span>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.12]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.12] drop-shadow-xs">
                 {t.hero.titleStart}
                 <span className="text-[#FF5C72] underline decoration-[#C81E3A] decoration-4 underline-offset-8">
                   {t.hero.titleHighlight}
                 </span>
               </h1>
 
-              <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <p className="max-w-2xl text-base leading-relaxed text-slate-100 sm:text-lg drop-shadow-xs">
                 {t.hero.subtitle}
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
                   href="/book"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#C81E3A]/25 hover:bg-[#A6162E] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A]/90 backdrop-blur-md border border-[#FF5C72]/35 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#C81E3A]/25 hover:bg-[#A6162E] transition-colors"
                 >
                   <span>{t.hero.primaryCta}</span>
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-[#0B1F4D]/40 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-[#0B1F4D]/65 transition-colors"
                 >
                   <span>{t.hero.secondaryCta}</span>
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-xs font-medium text-slate-200 sm:text-sm">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-xs font-medium text-slate-100 sm:text-sm">
                 <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
                   {t.hero.trust1}
@@ -127,63 +127,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Column: Setup Journey Card */}
+            {/* Right Column: Animated Setup Journey Card (Transparent + Blur) */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-2xl border border-white/15 bg-[#0B1F4D]/85 p-6 shadow-2xl backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                      {t.hero.transparentBadge}
-                    </p>
-                    <h2 className="mt-0.5 text-base font-bold text-white">
-                      {t.hero.journeyTitle}
-                    </h2>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    {t.hero.journeyStatus}
-                  </span>
-                </div>
-
-                <ol className="mt-5 space-y-3.5">
-                  {t.hero.journeySteps.map((step, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <span
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                          step.done
-                            ? "bg-emerald-500 text-white"
-                            : "border border-white/25 bg-white/5 text-slate-300"
-                        }`}
-                      >
-                        {step.done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white leading-snug">
-                          {step.label}
-                        </p>
-                        <p className="text-xs text-slate-300">{step.sub}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-
-                <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C81E3A] text-white">
-                      <FileCheck2 className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-white">
-                        {t.hero.issuedTitle}
-                      </p>
-                      <p className="text-[11px] text-slate-300">
-                        {t.hero.issuedSub}
-                      </p>
-                    </div>
-                  </div>
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
-                </div>
-              </div>
+              <SetupJourneyCard />
             </div>
           </div>
         </div>
@@ -322,7 +268,7 @@ export default function HomePage() {
                   alt="Business Support and Security Riyadh Advisory"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/15 bg-[#071535]/90 p-4 text-white backdrop-blur-md">
+                <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-[#071535]/70 p-4 text-white backdrop-blur-md">
                   <p className="text-sm font-bold">{t.aboutSection.imageBadgeTitle}</p>
                   <p className="text-xs text-slate-300 mt-0.5">
                     {t.aboutSection.imageBadgeSub}

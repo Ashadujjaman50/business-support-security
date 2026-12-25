@@ -41,6 +41,16 @@ export function TestimonialsSection() {
       title: "Trusted by Founders Across Saudi Arabia",
       sub: "Verified stories from entrepreneurs who launched with Business Support and Security.",
     },
+    bn: {
+      eyebrow: "ক্লায়েন্ট রিভিউ",
+      title: "সৌদি আরব জুড়ে উদ্যোক্তাদের বিশ্বস্ত",
+      sub: "Business Support and Security-এর সাথে যাত্রা শুরু করা উদ্যোক্তাদের বাস্তব অভিজ্ঞতা।",
+    },
+    ar: {
+      eyebrow: "آراء العملاء",
+      title: "موثوق من رواد الأعمال في جميع أنحاء السعودية",
+      sub: "قصص نجاح موثقة لرواد أعمال أسسوا شركاتهم مع Business Support and Security.",
+    },
     hi: {
       eyebrow: "ग्राहक समीक्षाएं",
       title: "सऊदी अरब में उद्यमियों का भरोसा",

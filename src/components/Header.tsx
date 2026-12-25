@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,28 +11,158 @@ import {
   Menu,
   X,
   ArrowRight,
-  Globe,
   Calendar,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
-import { Lang } from "@/lib/translations";
+import { COMPANY, Lang } from "@/lib/translations";
+
+function FlagIcon({ code }: { code: Lang }) {
+  if (code === "bn") {
+    return (
+      <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] shrink-0 shadow-2xs" aria-hidden="true">
+        <rect width="24" height="16" fill="#006A4E" />
+        <circle cx="10.5" cy="8" r="4.5" fill="#F42A41" />
+      </svg>
+    );
+  }
+  if (code === "ar") {
+    return (
+      <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] shrink-0 shadow-2xs" aria-hidden="true">
+        <rect width="24" height="16" fill="#006C35" />
+        <rect x="6" y="4.5" width="12" height="2" rx="1" fill="#FFFFFF" />
+        <rect x="7.5" y="8" width="9" height="1.4" rx="0.7" fill="#FFFFFF" />
+        <path d="M6 11.2h12v1.2H6z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  if (code === "hi") {
+    return (
+      <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] shrink-0 shadow-2xs border border-slate-200/70" aria-hidden="true">
+        <rect width="24" height="5.33" y="0" fill="#FF9933" />
+        <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
+        <rect width="24" height="5.33" y="10.67" fill="#138808" />
+        <circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" strokeWidth="0.9" />
+      </svg>
+    );
+  }
+  if (code === "ur") {
+    return (
+      <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] shrink-0 shadow-2xs border border-slate-200/70" aria-hidden="true">
+        <rect width="24" height="16" fill="#01411C" />
+        <rect width="6" height="16" fill="#FFFFFF" />
+        <circle cx="15" cy="8" r="3.6" fill="#FFFFFF" />
+        <circle cx="16.2" cy="7.2" r="3" fill="#01411C" />
+        <polygon points="16.5,5.2 17,6.3 18.1,6.4 17.2,7.1 17.5,8.2 16.5,7.6 15.5,8.2 15.8,7.1 14.9,6.4 16,6.3" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  // English (UK Flag)
+  return (
+    <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] shrink-0 shadow-2xs border border-slate-200/70" aria-hidden="true">
+      <rect width="24" height="16" fill="#012169" />
+      <path d="M0 0l24 16M24 0L0 16" stroke="#FFFFFF" strokeWidth="2.8" />
+      <path d="M0 0l24 16M24 0L0 16" stroke="#C8102E" strokeWidth="1.4" />
+      <path d="M12 0v16M0 8h24" stroke="#FFFFFF" strokeWidth="4.4" />
+      <path d="M12 0v16M0 8h24" stroke="#C8102E" strokeWidth="2.4" />
+    </svg>
+  );
+}
 
 const LANG_OPTIONS: { code: Lang; label: string }[] = [
-  { code: "en", label: "EN" },
+  { code: "en", label: "English" },
+  { code: "bn", label: "বাংলা" },
+  { code: "ar", label: "العربية" },
   { code: "hi", label: "हिन्दी" },
   { code: "ur", label: "اردو" },
 ];
 
 const EXTRA_NAV: Record<Lang, { blog: string; book: string }> = {
-  en: { blog: "Insights", book: "Book Meeting" },
-  hi: { blog: "ब्लॉग", book: "मीटिंग बुक करें" },
-  ur: { blog: "بلاگ", book: "میٹنگ بک کریں" },
+  en: { blog: "Insights", book: "Free Consultation" },
+  bn: { blog: "ব্লগ", book: "ফ্রি কনসালটেশন" },
+  ar: { blog: "المقالات", book: "استشارة مجانية" },
+  hi: { blog: "ब्लॉग", book: "फ्री कंसल्टेशन" },
+  ur: { blog: "بلاگ", book: "مفت مشاورت" },
 };
 
+function LanguageDropdown() {
+  const { lang, setLang } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onOutsideClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutsideClick);
+    return () => document.removeEventListener("mousedown", onOutsideClick);
+  }, []);
+
+  const current =
+    LANG_OPTIONS.find((opt) => opt.code === lang) || LANG_OPTIONS[0];
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        className="inline-flex items-center gap-2 rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] px-3 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+      >
+        <FlagIcon code={current.code} />
+        <span>{current.label}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-slate-500 transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute end-0 mt-2 w-40 overflow-hidden rounded-xl border border-[#E3E8F2] bg-white py-1 shadow-lg z-50"
+        >
+          {LANG_OPTIONS.map((opt) => {
+            const active = opt.code === lang;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  setLang(opt.code);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#FDF2F4] text-[#C81E3A]"
+                    : "text-[#0D1B36] hover:bg-[#F6F8FB]"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <FlagIcon code={opt.code} />
+                  <span>{opt.label}</span>
+                </span>
+                {active && <Check className="h-3.5 w-3.5 text-[#C81E3A]" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Header() {
-  const { lang, setLang, t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { settings } = useSiteData();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -60,7 +190,7 @@ export function Header() {
     <header className="sticky top-0 z-40 w-full">
       {/* Top Utility Bar */}
       <div className="bg-[#071535] text-slate-200 border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-2 text-xs sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-2 md:py-0 md:h-9 text-xs leading-none sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href={phoneHref}
@@ -78,10 +208,16 @@ export function Header() {
               <Mail className="h-3.5 w-3.5 text-[#E8475F]" />
               <span>{email}</span>
             </a>
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-slate-300">
-              <MapPin className="h-3.5 w-3.5 text-[#E8475F]" />
+            <a
+              href={COMPANY.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open Riyadh Office in Google Maps"
+              className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white hover:underline underline-offset-4 transition-colors"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#E8475F] shrink-0" />
               <span>{t.topbar.location}</span>
-            </span>
+            </a>
           </div>
 
           <div className="flex items-center gap-4">
@@ -97,9 +233,9 @@ export function Header() {
         </div>
       </div>
 
-      {/* Main Navigation Bar */}
+      {/* Main Navigation Bar (Fixed Height across all languages) */}
       <div className="bg-white/95 backdrop-blur-md border-b border-[#E3E8F2] shadow-[0_1px_12px_rgba(11,31,77,0.05)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
             <BrandLogo variant="light" />
           </Link>
@@ -115,7 +251,7 @@ export function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                     active
                       ? "bg-[#FDF2F4] text-[#C81E3A]"
                       : "text-[#0D1B36] hover:bg-slate-100 hover:text-[#0B1F4D]"
@@ -127,33 +263,13 @@ export function Header() {
             })}
           </nav>
 
-          {/* Right Controls: Language Switcher + Book + Quote CTA */}
+          {/* Right Controls: Language Dropdown + Free Consultation + Quote CTA */}
           <div className="hidden lg:flex items-center gap-2.5">
-            <div
-              className="inline-flex items-center rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] p-1"
-              role="group"
-              aria-label="Language switcher"
-            >
-              <Globe className="mx-1.5 h-3.5 w-3.5 text-slate-500" />
-              {LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => setLang(opt.code)}
-                  className={`rounded-md px-2 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                    lang === opt.code
-                      ? "bg-[#0B1F4D] text-white shadow-xs"
-                      : "text-slate-600 hover:text-[#0B1F4D]"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <LanguageDropdown />
 
             <Link
               href="/book"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B1F4D]/20 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B1F4D]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 transition-colors whitespace-nowrap"
             >
               <Calendar className="h-3.5 w-3.5 text-[#C81E3A]" />
               <span>{extra.book}</span>
@@ -161,36 +277,21 @@ export function Header() {
 
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#A6162E] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C81E3A] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#A6162E] transition-colors whitespace-nowrap"
             >
               <span>{t.nav.cta}</span>
               <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Link>
           </div>
 
-          {/* Mobile Controls */}
+          {/* Mobile / Tablet Controls */}
           <div className="flex items-center gap-2 lg:hidden">
-            <div className="inline-flex items-center rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] p-0.5">
-              {LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => setLang(opt.code)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                    lang === opt.code
-                      ? "bg-[#0B1F4D] text-white"
-                      : "text-slate-600"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <LanguageDropdown />
 
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E3E8F2] text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3E8F2] text-[#0B1F4D] hover:bg-slate-50 cursor-pointer shrink-0"
               aria-label="Toggle Menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

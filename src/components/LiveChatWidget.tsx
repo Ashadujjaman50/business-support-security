@@ -1,18 +1,45 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Script from "next/script";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageSquare, X, Send, MessageCircle, Calendar } from "lucide-react";
+import {
+  MessageSquare,
+  X,
+  Send,
+  MessageCircle,
+  UserCheck,
+  Globe,
+} from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
 import { trackConversion } from "@/lib/analytics";
+import { CHAT_COPY, CHAT_LANGUAGE_OPTIONS } from "@/lib/chat-copy";
+import type { Lang } from "@/lib/translations";
 
-interface ChatMsg {
-  role: "bot" | "user";
-  text: string;
-  action?: string;
+interface ChatMessageRow {
+  id: string;
+  sender_type: "visitor" | "bot" | "agent";
+  sender_name: string;
+  message: string;
+  created_at: string;
+}
+
+interface ChatSessionRow {
+  id: string;
+  visitor_token: string;
+  lang: string;
+  selected_service: string;
+  status: string;
+  assigned_name: string;
+}
+
+const TOKEN_STORAGE_KEY = "bs_visitor_token";
+
+function toLang(val?: string): Lang {
+  return val === "bn" || val === "ar" || val === "hi" || val === "ur"
+    ? val
+    : "en";
 }
 
 export function LiveChatWidget() {
@@ -25,71 +52,174 @@ export function LiveChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [messages, setMessages] = useState<ChatMsg[]>([
-    {
-      role: "bot",
-      text:
-        liveChat.welcomeMessage ||
-        "Welcome to Business Support & Security (Riyadh). Ask us about MISA, CR, VAT, Qiwa, or book a consultation!",
-    },
-  ]);
+  const [session, setSession] = useState<ChatSessionRow | null>(null);
+  const [chosenChatLang, setChosenChatLang] = useState<Lang | null>(null);
+  const [suggestedLang, setSuggestedLang] = useState<Lang | null>(null);
+  const [messages, setMessages] = useState<ChatMessageRow[]>([]);
+  const tokenRef = useRef<string>("");
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const activeLang: Lang = session?.lang
+    ? toLang(session.lang)
+    : chosenChatLang || lang;
+  const copy = CHAT_COPY[activeLang] || CHAT_COPY.en;
+
+  const getVisitorToken = () => {
+    if (tokenRef.current) return tokenRef.current;
+    if (typeof window === "undefined") return "";
+    let stored = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+    if (!stored) {
+      stored =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? `vis_${crypto.randomUUID()}`
+          : `vis_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(TOKEN_STORAGE_KEY, stored);
+    }
+    tokenRef.current = stored;
+    return stored;
+  };
+
+  const showLiveChat = Boolean(liveChat.enabled);
+  const showWhatsApp = liveChat.whatsappEnabled ?? true;
+  const isBuiltinChat = showLiveChat && liveChat.provider === "builtin";
+
+  // Load & poll session while drawer is open
+  useEffect(() => {
+    if (!open || !isBuiltinChat || pathname?.startsWith("/admin")) {
+      return;
+    }
+
+    let cancelled = false;
+    const fetchSession = async () => {
+      const currentToken = getVisitorToken();
+      if (!currentToken) return;
+      try {
+        const res = await fetch(
+          `/api/v1/chat/session?token=${encodeURIComponent(currentToken)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        if (data.session) {
+          setSession(data.session);
+          if (data.session.lang) {
+            setChosenChatLang(toLang(data.session.lang));
+          }
+          if (
+            data.session.visitor_token &&
+            data.session.visitor_token !== currentToken
+          ) {
+            tokenRef.current = data.session.visitor_token;
+            localStorage.setItem(TOKEN_STORAGE_KEY, data.session.visitor_token);
+          }
+        }
+        if (Array.isArray(data.messages)) {
+          setMessages(data.messages);
+        }
+      } catch {
+        // Ignore transient network errors during poll
+      }
+    };
+
+    fetchSession();
+    const timer = setInterval(fetchSession, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [open, isBuiltinChat, pathname]);
+
+  // Auto-scroll to latest message
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, open, suggestedLang, chosenChatLang]);
 
   // Hide floating widgets inside Admin CMS
   if (pathname?.startsWith("/admin")) {
     return null;
   }
 
-  const showLiveChat = Boolean(liveChat.enabled);
-  const showWhatsApp = liveChat.whatsappEnabled ?? true;
-
   if (!showLiveChat && !showWhatsApp) {
     return null;
   }
+
+  const sendPayload = async (payload: {
+    initLang?: Lang;
+    confirmLang?: Lang;
+    selectedService?: string;
+    message?: string;
+  }) => {
+    if (sending) return;
+    setSending(true);
+    const currentToken = getVisitorToken();
+    try {
+      const res = await fetch("/api/v1/chat/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: currentToken,
+          lang: activeLang,
+          ...payload,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.session) {
+          setSession(data.session);
+          if (data.session.lang) {
+            setChosenChatLang(toLang(data.session.lang));
+          }
+          if (data.session.visitor_token) {
+            tokenRef.current = data.session.visitor_token;
+            localStorage.setItem(TOKEN_STORAGE_KEY, data.session.visitor_token);
+          }
+        }
+        if (Array.isArray(data.messages)) {
+          setMessages(data.messages);
+        }
+        if (data.suggestedLang) {
+          setSuggestedLang(toLang(data.suggestedLang));
+        } else if (payload.confirmLang) {
+          setSuggestedLang(null);
+        }
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleChooseInitialLanguage = async (code: Lang) => {
+    setChosenChatLang(code);
+    await sendPayload({ initLang: code });
+  };
+
+  const handleSelectService = async (serviceKey: string) => {
+    await sendPayload({ selectedService: serviceKey });
+  };
+
+  const handleConfirmSwitch = async (accept: boolean) => {
+    if (!suggestedLang) return;
+    const target = suggestedLang;
+    setSuggestedLang(null);
+    if (accept) {
+      await sendPayload({ confirmLang: target });
+    }
+  };
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = input.trim();
     if (!text || sending) return;
-
-    setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
-    setSending(true);
-
-    try {
-      const res = await fetch("/api/v1/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, lang }),
-      });
-      const data = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "bot",
-          text:
-            data.reply ||
-            "Thank you! Please message our Riyadh team on WhatsApp (+966 55 036 6874) for an immediate answer.",
-          action: data.suggestedAction,
-        },
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "bot",
-          text: "Please connect with our Riyadh desk directly on WhatsApp (+966 55 036 6874).",
-        },
-      ]);
-    } finally {
-      setSending(false);
-    }
+    await sendPayload({ message: text });
   };
 
   const whatsappHref = `https://wa.me/${waNum}?text=${encodeURIComponent(
     "Hello Business Support and Security, I want to inquire about Saudi Arabia company formation."
   )}`;
 
-  const isBuiltinChat = showLiveChat && liveChat.provider === "builtin";
   const isTawk =
     showLiveChat &&
     liveChat.provider === "tawk" &&
@@ -99,6 +229,11 @@ export function LiveChatWidget() {
     showLiveChat &&
     liveChat.provider === "crisp" &&
     Boolean(liveChat.crispWebsiteId);
+
+  const needsLanguagePick =
+    !session && !chosenChatLang && messages.length === 0;
+  const showServiceChoices =
+    !needsLanguagePick && !session?.selected_service && messages.length === 0;
 
   return (
     <>
@@ -126,53 +261,153 @@ export function LiveChatWidget() {
       )}
 
       {isBuiltinChat && open && (
-        <div className="fixed bottom-20 end-5 z-50 w-[340px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-[#E3E8F2] bg-white shadow-2xl">
+        <div className="fixed bottom-20 end-5 z-50 w-[355px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-[#E3E8F2] bg-white shadow-2xl">
           <div className="flex items-center justify-between bg-[#0B1F4D] px-4 py-3 text-white">
             <div>
               <p className="text-xs font-bold">BS Security · Riyadh Desk</p>
               <p className="text-[11px] text-emerald-300">
-                ● Live Advisory &amp; Smart Assistant
+                {session?.assigned_name
+                  ? `● Connected: ${session.assigned_name}`
+                  : "● Official Support & Live Desk"}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close Live Chat"
-              className="rounded-md p-1 hover:bg-white/10 cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              {!needsLanguagePick && (
+                <span className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                  <Globe className="h-3 w-3" />
+                  {activeLang}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close Live Chat"
+                className="rounded-md p-1 hover:bg-white/10 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="max-h-72 overflow-y-auto bg-[#F6F8FB] p-3.5 space-y-2.5">
-            {messages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`flex flex-col ${
-                  m.role === "user" ? "items-end" : "items-start"
-                }`}
-              >
+          <div
+            ref={scrollRef}
+            className="relative max-h-80 overflow-y-auto bg-[#F6F8FB] p-3.5 space-y-2.5"
+          >
+            {/* Step 1: Choose Chat Language */}
+            {needsLanguagePick ? (
+              <div className="space-y-2.5">
+                <div className="rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0D1B36]">
+                  Welcome to Business Support &amp; Security (Riyadh). Please
+                  select your preferred chat language to continue:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CHAT_LANGUAGE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      disabled={sending}
+                      onClick={() => handleChooseInitialLanguage(opt.code)}
+                      className="rounded-lg border border-[#0B1F4D]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F4D] transition-colors hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white cursor-pointer disabled:opacity-50"
+                    >
+                      {opt.native}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Step 2: Official welcome message in chosen language */}
+                <div className="flex flex-col items-start">
+                  <div className="max-w-[90%] rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0D1B36]">
+                    {copy.welcome}
+                  </div>
+                </div>
+
+                {/* Guided Service Choices */}
+                {showServiceChoices && (
+                  <div className="space-y-1.5 pt-1">
+                    <p className="text-[11px] font-semibold text-[#5A6782]">
+                      {copy.chooseServicePrompt}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {copy.services.map((srv) => (
+                        <button
+                          key={srv.key}
+                          type="button"
+                          disabled={sending}
+                          onClick={() => handleSelectService(srv.key)}
+                          className="rounded-lg border border-[#0B1F4D]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0B1F4D] transition-colors hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white cursor-pointer disabled:opacity-50"
+                        >
+                          {srv.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Persisted conversation messages */}
+            {messages.map((m) => {
+              const isVisitor = m.sender_type === "visitor";
+              const isAgent = m.sender_type === "agent";
+              return (
                 <div
-                  className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed ${
-                    m.role === "user"
-                      ? "bg-[#C81E3A] text-white"
-                      : "border border-[#E3E8F2] bg-white text-[#0D1B36]"
+                  key={m.id}
+                  className={`flex flex-col ${
+                    isVisitor ? "items-end" : "items-start"
                   }`}
                 >
-                  {m.text}
-                </div>
-                {m.action && (
-                  <Link
-                    href={m.action}
-                    onClick={() => setOpen(false)}
-                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#0B1F4D] hover:text-[#C81E3A]"
+                  {isAgent && (
+                    <span className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#0B1F4D]">
+                      <UserCheck className="h-3 w-3 text-emerald-600" />
+                      {m.sender_name || "Riyadh Advisor"}
+                    </span>
+                  )}
+                  <div
+                    className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-line ${
+                      isVisitor
+                        ? "bg-[#C81E3A] text-white"
+                        : isAgent
+                        ? "border border-emerald-200 bg-emerald-50 text-[#0D1B36]"
+                        : "border border-[#E3E8F2] bg-white text-[#0D1B36]"
+                    }`}
                   >
-                    <Calendar className="h-3 w-3" />
-                    <span>Book Free Consultation →</span>
-                  </Link>
-                )}
+                    {m.message}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Mid-chat Language Switch Confirmation Popup */}
+            {suggestedLang && (
+              <div className="rounded-xl border border-[#0B1F4D]/25 bg-white p-3 shadow-md space-y-2">
+                <div className="flex items-start gap-2">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#C81E3A]" />
+                  <p className="text-xs font-semibold text-[#0D1B36] leading-snug">
+                    {CHAT_COPY[suggestedLang].switchPrompt.question}
+                  </p>
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => handleConfirmSwitch(false)}
+                    className="rounded-lg border border-[#E3E8F2] px-2.5 py-1 text-[11px] font-semibold text-[#5A6782] hover:bg-slate-50 cursor-pointer"
+                  >
+                    {CHAT_COPY[suggestedLang].switchPrompt.no}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => handleConfirmSwitch(true)}
+                    className="rounded-lg bg-[#0B1F4D] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#071535] cursor-pointer"
+                  >
+                    {CHAT_COPY[suggestedLang].switchPrompt.yes}
+                  </button>
+                </div>
               </div>
-            ))}
+            )}
           </div>
 
           <div className="border-t border-[#E3E8F2] bg-white p-2.5 space-y-2">
@@ -181,13 +416,18 @@ export function LiveChatWidget() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about MISA, CR, VAT..."
-                className="flex-1 rounded-lg border border-[#D8E0EE] px-3 py-2 text-xs focus:border-[#0B1F4D] focus:outline-none"
+                disabled={needsLanguagePick}
+                placeholder={
+                  needsLanguagePick
+                    ? "Please select a language above first..."
+                    : copy.askContactPlaceholder
+                }
+                className="flex-1 rounded-lg border border-[#D8E0EE] px-3 py-2 text-xs focus:border-[#0B1F4D] focus:outline-none disabled:bg-slate-50"
               />
               <button
                 type="submit"
-                disabled={sending}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1F4D] text-white hover:bg-[#071535] cursor-pointer"
+                disabled={sending || needsLanguagePick}
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1F4D] text-white hover:bg-[#071535] cursor-pointer disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>
@@ -203,7 +443,7 @@ export function LiveChatWidget() {
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#25D366] py-2 text-xs font-semibold text-white hover:bg-[#1ebe5d]"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>Switch to Human on WhatsApp</span>
+                <span>WhatsApp Riyadh Desk</span>
               </a>
             )}
           </div>

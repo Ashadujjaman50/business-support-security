@@ -10,27 +10,30 @@ export function BrandLogo({ variant = "light", compact = false }: BrandLogoProps
   const isDark = variant === "dark";
 
   return (
-    <div className="inline-flex items-center gap-3 select-none">
-      {/* Official BS Logo */}
-      <div
-        className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white p-1 shadow-xs ${
-          isDark ? "border-white/20" : "border-[#0B1F4D]/12"
-        }`}
-      >
+    <div
+      dir="ltr"
+      style={{
+        fontFamily: "var(--font-jakarta), system-ui, sans-serif",
+        lineHeight: 1.15,
+      }}
+      className="inline-flex items-center gap-3 select-none shrink-0"
+    >
+      {/* Official BS Transparent Logo (no background, no border) */}
+      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center bg-transparent">
         <Image
-          src="/images/logo.jpg"
+          src="/images/logo-mark.png"
           alt="Business Support and Security Logo"
-          width={44}
-          height={44}
+          width={48}
+          height={48}
           priority
           className="h-full w-full object-contain"
         />
       </div>
 
       {!compact && (
-        <div className="flex flex-col leading-tight text-left" dir="ltr">
+        <div className="flex flex-col leading-[1.15] text-left">
           <span
-            className={`text-[15px] font-extrabold tracking-tight ${
+            className={`text-[15px] font-extrabold tracking-tight whitespace-nowrap ${
               isDark ? "text-white" : "text-[#0B1F4D]"
             }`}
           >
@@ -38,7 +41,7 @@ export function BrandLogo({ variant = "light", compact = false }: BrandLogoProps
             <span>SUPPORT</span>
           </span>
           <span
-            className={`text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
+            className={`mt-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap ${
               isDark ? "text-slate-300" : "text-slate-500"
             }`}
           >

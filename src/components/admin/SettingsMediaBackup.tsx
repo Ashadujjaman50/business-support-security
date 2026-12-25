@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Upload, Copy, Trash2, Save, Download, RotateCcw } from "lucide-react";
 import type { AllSiteSettings, DbMediaAsset } from "@/lib/cms";
+import { ImagePickerField } from "./MediaPickerModal";
 
 export function MediaManager({
   media,
@@ -130,10 +131,12 @@ export function MediaManager({
 
 export function SettingsManager({
   initialSettings,
+  media,
   onRefresh,
   onNotify,
 }: {
   initialSettings: AllSiteSettings;
+  media: DbMediaAsset[];
   onRefresh: () => Promise<void>;
   onNotify: (msg: string) => void;
 }) {
@@ -252,69 +255,51 @@ export function SettingsManager({
         </div>
       </div>
 
-      {/* Banners & Images */}
+      {/* Banners & Images (Media Browser Picker) */}
       <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
         <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
           Homepage Banners &amp; Visuals
         </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Hero Background Image URL
-            </label>
-            <input
-              dir="ltr"
-              value={settings.appearance.heroImage}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  appearance: {
-                    ...settings.appearance,
-                    heroImage: e.target.value,
-                  },
-                })
-              }
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Advisory Office Image URL
-            </label>
-            <input
-              dir="ltr"
-              value={settings.appearance.advisoryImage}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  appearance: {
-                    ...settings.appearance,
-                    advisoryImage: e.target.value,
-                  },
-                })
-              }
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Logo Image URL
-            </label>
-            <input
-              dir="ltr"
-              value={settings.appearance.logoUrl}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  appearance: {
-                    ...settings.appearance,
-                    logoUrl: e.target.value,
-                  },
-                })
-              }
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <ImagePickerField
+            label="Hero Background Image"
+            value={settings.appearance.heroImage}
+            media={media}
+            hideTitle
+            onChange={(url) =>
+              setSettings({
+                ...settings,
+                appearance: { ...settings.appearance, heroImage: url },
+              })
+            }
+            onMediaUploaded={onRefresh}
+          />
+          <ImagePickerField
+            label="Advisory Office Image"
+            value={settings.appearance.advisoryImage}
+            media={media}
+            hideTitle
+            onChange={(url) =>
+              setSettings({
+                ...settings,
+                appearance: { ...settings.appearance, advisoryImage: url },
+              })
+            }
+            onMediaUploaded={onRefresh}
+          />
+          <ImagePickerField
+            label="Logo Image"
+            value={settings.appearance.logoUrl}
+            media={media}
+            hideTitle
+            onChange={(url) =>
+              setSettings({
+                ...settings,
+                appearance: { ...settings.appearance, logoUrl: url },
+              })
+            }
+            onMediaUploaded={onRefresh}
+          />
         </div>
       </div>
 

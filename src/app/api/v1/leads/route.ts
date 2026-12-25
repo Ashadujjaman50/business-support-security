@@ -11,9 +11,13 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const leads = await query(
-    "SELECT * FROM leads ORDER BY created_at DESC"
-  );
+  const leads =
+    session.role === "SUPER_ADMIN"
+      ? await query("SELECT * FROM leads ORDER BY created_at DESC")
+      : await query(
+          "SELECT * FROM leads WHERE assigned_to = $1 ORDER BY created_at DESC",
+          [session.userId]
+        );
   return NextResponse.json({ leads });
 }
 

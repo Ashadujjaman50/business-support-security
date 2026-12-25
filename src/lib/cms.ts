@@ -2,12 +2,16 @@ import { query, queryOne } from "./db";
 
 export interface I18nText {
   en: string;
+  bn?: string;
+  ar?: string;
   hi?: string;
   ur?: string;
 }
 
 export interface I18nArray {
   en: string[];
+  bn?: string[];
+  ar?: string[];
   hi?: string[];
   ur?: string[];
 }
@@ -41,6 +45,28 @@ export interface DbPost {
   seo_meta: { title?: string; description?: string };
 }
 
+export interface LandingBlock {
+  id: string;
+  type: "hero" | "features" | "content" | "quote_form" | "faq" | "testimonials" | "cta";
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  image?: string;
+  buttonLabel?: string;
+  buttonHref?: string;
+  items?: { title: string; desc: string }[];
+}
+
+export interface DbTeamUser {
+  id: string;
+  name: string;
+  email: string;
+  role: "SUPER_ADMIN" | "MODERATOR";
+  is_active: boolean;
+  last_login_at: string | null;
+  created_at: string;
+}
+
 export interface DbPage {
   id: string;
   slug: string;
@@ -52,6 +78,7 @@ export interface DbPage {
   cta_label_i18n: I18nText;
   cta_href: string;
   sections_i18n: {
+    blocks?: LandingBlock[];
     en?: { heading: string; body: string }[];
     hi?: { heading: string; body: string }[];
     ur?: { heading: string; body: string }[];
@@ -90,6 +117,7 @@ export interface DbLead {
   source_page: string;
   utm_params: Record<string, string>;
   status: string;
+  assigned_to: string;
   notes: string;
   created_at: string;
 }

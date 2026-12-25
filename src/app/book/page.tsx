@@ -48,12 +48,28 @@ export default function BookAppointmentPage() {
 
   const copy: Record<string, { eyebrow: string; title: string; sub: string; btn: string; success: string; successSub: string }> = {
     en: {
-      eyebrow: "ONLINE APPOINTMENT BOOKING",
+      eyebrow: "FREE CONSULTATION",
       title: "Book a Free Saudi Business Setup Consultation",
       sub: "Choose your preferred date, Riyadh time slot (AST, UTC+3), and meeting format.",
-      btn: "Confirm Appointment",
-      success: "Appointment Scheduled!",
+      btn: "Confirm Free Consultation",
+      success: "Consultation Scheduled!",
       successSub: "Your slot is saved with our Riyadh advisory desk. Tap below to receive instant WhatsApp confirmation.",
+    },
+    bn: {
+      eyebrow: "ফ্রি কনসালটেশন",
+      title: "ফ্রি সৌদি বিজনেস সেটআপ কনসালটেশন নিন",
+      sub: "আপনার সুবিধাজনক তারিখ, রিয়াদ সময় (AST, UTC+3) এবং মিটিংয়ের ধরন নির্বাচন করুন।",
+      btn: "ফ্রি কনসালটেশন নিশ্চিত করুন",
+      success: "কনসালটেশন নির্ধারিত হয়েছে!",
+      successSub: "আপনার সময়টি রিয়াদ ডেস্কে সংরক্ষিত হয়েছে। তাৎক্ষণিক WhatsApp নিশ্চিতকরণের জন্য নিচে ক্লিক করুন।",
+    },
+    ar: {
+      eyebrow: "استشارة مجانية",
+      title: "احجز استشارة مجانية لتأسيس شركتك بالسعودية",
+      sub: "اختر التاريخ المناسب، التوقيت بتوقيت الرياض (AST, UTC+3)، وطريقة الاجتماع.",
+      btn: "تأكيد الاستشارة المجانية",
+      success: "تم حجز الاستشارة!",
+      successSub: "تم حفظ موعدك لدى مكتب الرياض. اضغط أدناه لتأكيد الموعد فوراً عبر واتساب.",
     },
     hi: {
       eyebrow: "ऑनलाइन अपॉइंटमेंट बुकिंग",

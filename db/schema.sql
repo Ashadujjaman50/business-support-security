@@ -97,10 +97,55 @@ CREATE TABLE IF NOT EXISTS leads (
   source_page TEXT DEFAULT '/',
   utm_params JSONB NOT NULL DEFAULT '{}'::jsonb,
   status TEXT NOT NULL DEFAULT 'NEW',
+  assigned_to TEXT DEFAULT '',
   notes TEXT DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS assigned_to TEXT DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id TEXT PRIMARY KEY,
+  actor_id TEXT NOT NULL DEFAULT '',
+  actor_name TEXT NOT NULL DEFAULT '',
+  actor_email TEXT NOT NULL DEFAULT '',
+  actor_role TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL DEFAULT '',
+  entity_id TEXT DEFAULT '',
+  details TEXT DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_logs(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id TEXT PRIMARY KEY,
+  visitor_ip TEXT NOT NULL DEFAULT '',
+  visitor_token TEXT NOT NULL UNIQUE,
+  lang TEXT NOT NULL DEFAULT 'en',
+  selected_service TEXT DEFAULT '',
+  visitor_name TEXT DEFAULT '',
+  visitor_phone TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'OPEN',
+  assigned_to TEXT DEFAULT '',
+  assigned_name TEXT DEFAULT '',
+  last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  sender_type TEXT NOT NULL,
+  sender_name TEXT DEFAULT '',
+  message TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_last ON chat_sessions(last_message_at DESC);
+CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at ASC);
 
 CREATE TABLE IF NOT EXISTS appointments (
   id TEXT PRIMARY KEY,

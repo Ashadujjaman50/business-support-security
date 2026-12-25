@@ -17,6 +17,9 @@ import {
   DatabaseBackup,
   LogOut,
   ExternalLink,
+  Users,
+  Activity,
+  MessageSquare,
 } from "lucide-react";
 import type {
   AllSiteSettings,
@@ -27,8 +30,10 @@ import type {
   DbPage,
   DbPost,
   DbService,
+  DbTeamUser,
   DbTestimonial,
 } from "@/lib/cms";
+import type { DbActivityLog } from "@/lib/activity";
 import type { AdminSession } from "@/lib/auth";
 import { ServicesManager } from "./ServicesManager";
 import {
@@ -36,11 +41,13 @@ import {
   AppointmentsManager,
 } from "./LeadsAppointmentsManagers";
 import {
-  PagesManager,
   PostsManager,
   FaqsManager,
   TestimonialsManager,
 } from "./ContentManagers";
+import { LandingPageBuilder } from "./LandingPageBuilder";
+import { TeamManager, ActivityLogPanel } from "./TeamActivityManagers";
+import { LiveChatManager, type AdminChatSession } from "./LiveChatManager";
 import {
   MediaManager,
   SettingsManager,
@@ -49,8 +56,11 @@ import {
 
 type TabId =
   | "overview"
+  | "livechat"
   | "leads"
   | "appointments"
+  | "team"
+  | "activity"
   | "services"
   | "pages"
   | "posts"
@@ -67,6 +77,7 @@ interface Props {
 
 export function AdminDashboardClient({ user, dbMode }: Props) {
   const router = useRouter();
+  const isSuperAdmin = user.role === "SUPER_ADMIN";
   const [tab, setTab] = useState<TabId>("overview");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
@@ -79,6 +90,9 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
   const [leads, setLeads] = useState<DbLead[]>([]);
   const [appointments, setAppointments] = useState<DbAppointment[]>([]);
   const [media, setMedia] = useState<DbMediaAsset[]>([]);
+  const [users, setUsers] = useState<DbTeamUser[]>([]);
+  const [logs, setLogs] = useState<DbActivityLog[]>([]);
+  const [chatSessions, setChatSessions] = useState<AdminChatSession[]>([]);
   const [settings, setSettings] = useState<AllSiteSettings | null>(null);
 
   const notify = (msg: string) => {
@@ -98,6 +112,9 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
         apptRes,
         mediaRes,
         setRes,
+        usersRes,
+        actRes,
+        chatRes,
       ] = await Promise.all([
         fetch("/api/v1/services?all=1"),
         fetch("/api/v1/pages?all=1"),
@@ -108,6 +125,9 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
         fetch("/api/v1/appointments"),
         fetch("/api/v1/media"),
         fetch("/api/v1/settings"),
+        fetch("/api/v1/users"),
+        fetch("/api/v1/activity"),
+        fetch("/api/v1/chat/admin"),
       ]);
 
       const [
@@ -120,6 +140,9 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
         apptData,
         mediaData,
         setData,
+        usersData,
+        actData,
+        chatData,
       ] = await Promise.all([
         svcRes.json(),
         pageRes.json(),
@@ -130,6 +153,9 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
         apptRes.json(),
         mediaRes.json(),
         setRes.json(),
+        usersRes.json(),
+        actRes.json(),
+        chatRes.json(),
       ]);
 
       setServices(svcData.services || []);
@@ -141,6 +167,9 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
       setAppointments(apptData.appointments || []);
       setMedia(mediaData.media || []);
       setSettings(setData.settings || null);
+      setUsers(usersData.users || []);
+      setLogs(actData.logs || []);
+      setChatSessions(chatData.sessions || []);
     } finally {
       setLoading(false);
     }
@@ -164,18 +193,76 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
     router.refresh();
   };
 
-  const navItems: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "leads", label: "Leads & Inquiries", icon: Inbox, badge: leads.filter((l) => l.status === "NEW").length },
-    { id: "appointments", label: "Appointments", icon: CalendarClock, badge: appointments.filter((a) => a.status === "PENDING").length },
-    { id: "services", label: "Services", icon: Briefcase },
-    { id: "pages", label: "Landing Pages", icon: FileText },
-    { id: "posts", label: "Blog & News", icon: Newspaper },
-    { id: "faqs", label: "FAQs", icon: HelpCircle },
-    { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote },
-    { id: "media", label: "Media & Banners", icon: ImageIcon },
-    { id: "settings", label: "Settings & Pixels", icon: Settings },
-    { id: "backup", label: "Backup & Restore", icon: DatabaseBackup },
+  type NavItem = {
+    id: TabId;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+    superOnly?: boolean;
+  };
+
+  const navGroups: { title: string; items: NavItem[] }[] = [
+    {
+      title: "CRM & Team",
+      items: [
+        { id: "overview", label: "Overview", icon: LayoutDashboard },
+        {
+          id: "livechat",
+          label: "Live Chat",
+          icon: MessageSquare,
+          badge: chatSessions.filter(
+            (c) => c.status !== "CLOSED" && !c.assigned_to
+          ).length,
+        },
+        {
+          id: "leads",
+          label: "Leads & Inquiries",
+          icon: Inbox,
+          badge: leads.filter((l) => l.status === "NEW").length,
+        },
+        {
+          id: "appointments",
+          label: "Appointments",
+          icon: CalendarClock,
+          badge: appointments.filter((a) => a.status === "PENDING").length,
+        },
+        { id: "team", label: "Team & Moderators", icon: Users, superOnly: true },
+        { id: "activity", label: "Activity Log", icon: Activity },
+      ],
+    },
+    {
+      title: "Website Content",
+      items: [
+        { id: "services", label: "Services", icon: Briefcase, superOnly: true },
+        { id: "pages", label: "Landing Pages", icon: FileText, superOnly: true },
+        { id: "posts", label: "Blog & News", icon: Newspaper, superOnly: true },
+        { id: "faqs", label: "FAQs", icon: HelpCircle, superOnly: true },
+        {
+          id: "testimonials",
+          label: "Testimonials",
+          icon: MessageSquareQuote,
+          superOnly: true,
+        },
+        { id: "media", label: "Media & Banners", icon: ImageIcon, superOnly: true },
+      ],
+    },
+    {
+      title: "System",
+      items: [
+        {
+          id: "settings",
+          label: "Settings & Pixels",
+          icon: Settings,
+          superOnly: true,
+        },
+        {
+          id: "backup",
+          label: "Backup & Restore",
+          icon: DatabaseBackup,
+          superOnly: true,
+        },
+      ],
+    },
   ];
 
   return (
@@ -188,7 +275,8 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
               BS Security — Admin CMS Dashboard
             </h1>
             <p className="text-xs text-slate-500">
-              Signed in as <strong>{user.email}</strong> ({user.role}) · DB:{" "}
+              Signed in as <strong>{user.name}</strong> ({user.email}) ·{" "}
+              <span className="font-bold text-[#C81E3A]">{user.role}</span> · DB:{" "}
               <span className="font-semibold text-emerald-700">{dbMode}</span>
             </p>
           </div>
@@ -223,38 +311,51 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-          {/* Sidebar */}
-          <aside className="lg:col-span-3 rounded-2xl border border-[#E3E8F2] bg-white p-3 space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
+          {/* Grouped Sidebar */}
+          <aside className="lg:col-span-3 rounded-2xl border border-[#E3E8F2] bg-white p-3.5 space-y-5">
+            {navGroups.map((group) => {
+              const visibleItems = group.items.filter(
+                (i) => isSuperAdmin || !i.superOnly
+              );
+              if (visibleItems.length === 0) return null;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#0B1F4D] text-white"
-                      : "text-[#0D1B36] hover:bg-[#F6F8FB]"
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    <Icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </span>
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        active
-                          ? "bg-[#C81E3A] text-white"
-                          : "bg-[#FDF2F4] text-[#C81E3A]"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
+                <div key={group.title} className="space-y-1">
+                  <p className="px-3 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                    {group.title}
+                  </p>
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTab(item.id)}
+                        className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#0B1F4D] text-white"
+                            : "text-[#0D1B36] hover:bg-[#F6F8FB]"
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Icon className="h-4 w-4" />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.badge !== undefined && item.badge > 0 && (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              active
+                                ? "bg-[#C81E3A] text-white"
+                                : "bg-[#FDF2F4] text-[#C81E3A]"
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               );
             })}
           </aside>
@@ -271,10 +372,26 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                       {[
-                        { label: "Total Leads", val: leads.length, target: "leads" as TabId },
-                        { label: "Appointments", val: appointments.length, target: "appointments" as TabId },
-                        { label: "Services", val: services.length, target: "services" as TabId },
-                        { label: "Blog Posts", val: posts.length, target: "posts" as TabId },
+                        {
+                          label: isSuperAdmin ? "Total Leads" : "My Assigned Leads",
+                          val: leads.length,
+                          target: "leads" as TabId,
+                        },
+                        {
+                          label: "Appointments",
+                          val: appointments.length,
+                          target: "appointments" as TabId,
+                        },
+                        {
+                          label: isSuperAdmin ? "Team Members" : "My Activity",
+                          val: isSuperAdmin ? users.length : logs.length,
+                          target: (isSuperAdmin ? "team" : "activity") as TabId,
+                        },
+                        {
+                          label: "Services",
+                          val: services.length,
+                          target: (isSuperAdmin ? "services" : "overview") as TabId,
+                        },
                       ].map((card) => (
                         <button
                           key={card.label}
@@ -292,21 +409,68 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                       ))}
                     </div>
 
-                    <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-3">
-                      <h2 className="text-base font-bold text-[#0B1F4D]">
-                        No-Code Management Capabilities Active
-                      </h2>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        From this dashboard you can add/edit/delete Services, publish multilingual Blog articles and FAQs, build new Landing Pages (`/p/slug`), upload Banners, respond to Quote Leads &amp; Online Appointments, configure Google Analytics 4 / GTM / Meta Pixel, and download or restore full database backups — without needing a developer.
-                      </p>
+                    {/* Recent Activity Preview */}
+                    <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-base font-bold text-[#0B1F4D]">
+                          Recent Team Activity
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => setTab("activity")}
+                          className="text-xs font-bold text-[#C81E3A] hover:underline cursor-pointer"
+                        >
+                          View All →
+                        </button>
+                      </div>
+                      {logs.length === 0 ? (
+                        <p className="text-xs text-slate-500">
+                          No activity recorded yet.
+                        </p>
+                      ) : (
+                        <ul className="divide-y divide-[#E3E8F2] text-xs">
+                          {logs.slice(0, 5).map((l) => (
+                            <li
+                              key={l.id}
+                              className="py-2.5 flex items-center justify-between gap-4"
+                            >
+                              <div>
+                                <span className="font-bold text-[#0B1F4D]">
+                                  {l.actor_name}
+                                </span>{" "}
+                                <span className="text-slate-600">
+                                  — {l.details}
+                                </span>
+                              </div>
+                              <span className="text-[11px] text-slate-400 whitespace-nowrap">
+                                {new Date(l.created_at).toLocaleString()}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   </div>
+                )}
+
+                {tab === "livechat" && (
+                  <LiveChatManager
+                    initialSessions={chatSessions}
+                    team={users}
+                    isSuperAdmin={isSuperAdmin}
+                    currentUserId={user.userId}
+                    onSessionsChange={setChatSessions}
+                  />
                 )}
 
                 {tab === "leads" && (
                   <LeadsManager
                     leads={leads}
-                    whatsappNumber={settings?.contact.whatsappNumber || "966550366874"}
+                    users={users}
+                    isSuperAdmin={isSuperAdmin}
+                    whatsappNumber={
+                      settings?.contact.whatsappNumber || "966550366874"
+                    }
                     onRefresh={loadAll}
                     onNotify={notify}
                   />
@@ -320,7 +484,18 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                   />
                 )}
 
-                {tab === "services" && (
+                {tab === "team" && isSuperAdmin && (
+                  <TeamManager
+                    users={users}
+                    currentUserId={user.userId}
+                    onRefresh={loadAll}
+                    onNotify={notify}
+                  />
+                )}
+
+                {tab === "activity" && <ActivityLogPanel logs={logs} />}
+
+                {tab === "services" && isSuperAdmin && (
                   <ServicesManager
                     services={services}
                     onRefresh={loadAll}
@@ -328,23 +503,26 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                   />
                 )}
 
-                {tab === "pages" && (
-                  <PagesManager
+                {tab === "pages" && isSuperAdmin && (
+                  <LandingPageBuilder
                     pages={pages}
+                    media={media}
                     onRefresh={loadAll}
+                    onMediaUploaded={loadAll}
                     onNotify={notify}
                   />
                 )}
 
-                {tab === "posts" && (
+                {tab === "posts" && isSuperAdmin && (
                   <PostsManager
                     posts={posts}
+                    media={media}
                     onRefresh={loadAll}
                     onNotify={notify}
                   />
                 )}
 
-                {tab === "faqs" && (
+                {tab === "faqs" && isSuperAdmin && (
                   <FaqsManager
                     faqs={faqs}
                     onRefresh={loadAll}
@@ -352,7 +530,7 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                   />
                 )}
 
-                {tab === "testimonials" && (
+                {tab === "testimonials" && isSuperAdmin && (
                   <TestimonialsManager
                     testimonials={testimonials}
                     onRefresh={loadAll}
@@ -360,7 +538,7 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                   />
                 )}
 
-                {tab === "media" && (
+                {tab === "media" && isSuperAdmin && (
                   <MediaManager
                     media={media}
                     onRefresh={loadAll}
@@ -368,15 +546,16 @@ export function AdminDashboardClient({ user, dbMode }: Props) {
                   />
                 )}
 
-                {tab === "settings" && settings && (
+                {tab === "settings" && isSuperAdmin && settings && (
                   <SettingsManager
                     initialSettings={settings}
+                    media={media}
                     onRefresh={loadAll}
                     onNotify={notify}
                   />
                 )}
 
-                {tab === "backup" && (
+                {tab === "backup" && isSuperAdmin && (
                   <BackupManager
                     dbMode={dbMode}
                     onRefresh={loadAll}

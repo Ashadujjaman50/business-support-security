@@ -34,6 +34,29 @@ export const serviceInputSchema = z.object({
   bullets: i18nStringArraySchema,
 });
 
+export const landingBlockSchema = z.object({
+  id: z.string(),
+  type: z.enum([
+    "hero",
+    "features",
+    "content",
+    "quote_form",
+    "faq",
+    "testimonials",
+    "cta",
+  ]),
+  title: z.string().optional().default(""),
+  subtitle: z.string().optional().default(""),
+  body: z.string().optional().default(""),
+  image: z.string().optional().default(""),
+  buttonLabel: z.string().optional().default(""),
+  buttonHref: z.string().optional().default(""),
+  items: z
+    .array(z.object({ title: z.string(), desc: z.string() }))
+    .optional()
+    .default([]),
+});
+
 export const pageInputSchema = z.object({
   slug: z
     .string()
@@ -44,15 +67,16 @@ export const pageInputSchema = z.object({
   title: i18nStringSchema,
   subtitle: i18nStringSchema.optional().default({ en: "", hi: "", ur: "" }),
   heroImage: z.string().default("/images/hero-riyadh.jpg"),
-  ctaLabel: i18nStringSchema.optional().default({ en: "Book Free Consultation", hi: "", ur: "" }),
+  ctaLabel: i18nStringSchema.optional().default({ en: "Free Consultation", hi: "", ur: "" }),
   ctaHref: z.string().default("/book"),
   sections: z
     .object({
-      en: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
-      hi: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
-      ur: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
+      blocks: z.array(landingBlockSchema).optional(),
+      en: z.array(z.object({ heading: z.string(), body: z.string() })).optional().default([]),
+      hi: z.array(z.object({ heading: z.string(), body: z.string() })).optional().default([]),
+      ur: z.array(z.object({ heading: z.string(), body: z.string() })).optional().default([]),
     })
-    .default({ en: [], hi: [], ur: [] }),
+    .default({ blocks: [], en: [], hi: [], ur: [] }),
 });
 
 export const postInputSchema = z.object({
@@ -99,6 +123,7 @@ export const leadInputSchema = z.object({
 export const leadUpdateSchema = z.object({
   status: z.enum(["NEW", "CONTACTED", "IN_PROGRESS", "QUALIFIED", "CLOSED"]),
   notes: z.string().optional().default(""),
+  assignedTo: z.string().optional(),
 });
 
 export const appointmentInputSchema = z.object({

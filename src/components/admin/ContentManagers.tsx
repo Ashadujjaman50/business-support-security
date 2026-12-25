@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { Plus, Pencil, Trash2, Check, X, ExternalLink } from "lucide-react";
-import type { DbFaq, DbPage, DbPost, DbTestimonial } from "@/lib/cms";
+import type { DbFaq, DbMediaAsset, DbPage, DbPost, DbTestimonial } from "@/lib/cms";
+import { ImagePickerField } from "./MediaPickerModal";
 
 export function PagesManager({
   pages,
@@ -377,10 +378,12 @@ export function PagesManager({
 
 export function PostsManager({
   posts,
+  media,
   onRefresh,
   onNotify,
 }: {
   posts: DbPost[];
+  media: DbMediaAsset[];
   onRefresh: () => Promise<void>;
   onNotify: (msg: string) => void;
 }) {
@@ -531,7 +534,7 @@ export function PostsManager({
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold mb-1">Slug *</label>
               <input
@@ -552,19 +555,15 @@ export function PostsManager({
                 className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Cover Image URL
-              </label>
-              <input
-                value={form.coverImage}
-                onChange={(e) =>
-                  setForm({ ...form, coverImage: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
           </div>
+
+          <ImagePickerField
+            label="Cover Image"
+            value={form.coverImage}
+            media={media}
+            onChange={(url) => setForm({ ...form, coverImage: url })}
+            onMediaUploaded={onRefresh}
+          />
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
