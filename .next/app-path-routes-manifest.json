@@ -16,6 +16,7 @@
   "/api/v1/facebook/conversations/[id]/route": "/api/v1/facebook/conversations/[id]",
   "/api/v1/facebook/conversations/route": "/api/v1/facebook/conversations",
   "/api/v1/facebook/integration/route": "/api/v1/facebook/integration",
+  "/api/v1/facebook/media/[filename]/route": "/api/v1/facebook/media/[filename]",
   "/api/v1/facebook/oauth/callback/route": "/api/v1/facebook/oauth/callback",
   "/api/v1/facebook/oauth/start/route": "/api/v1/facebook/oauth/start",
   "/api/v1/facebook/webhook/route": "/api/v1/facebook/webhook",

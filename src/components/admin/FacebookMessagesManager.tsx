@@ -15,6 +15,9 @@ import {
   Play,
   Pause,
   X,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
 } from "lucide-react";
 import type { DbTeamUser } from "@/lib/cms";
 
@@ -144,6 +147,186 @@ function VoiceMessagePlayer({
   );
 }
 
+function ImagePreviewModal({
+  src,
+  onClose,
+}: {
+  src: string | null;
+  onClose: () => void;
+}) {
+  const [scale, setScale] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const pinchRef = useRef<{ initialDist: number; initialScale: number } | null>(
+    null
+  );
+
+  const clampScale = (next: number) =>
+    Math.min(5, Math.max(0.5, Number(next.toFixed(2))));
+
+  const resetZoom = useCallback(() => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+  }, []);
+
+  useEffect(() => {
+    if (!src) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [src, onClose]);
+
+  if (!src) return null;
+
+  const updateScale = (next: number) => {
+    const clamped = clampScale(next);
+    setScale(clamped);
+    if (clamped <= 1) {
+      setOffset({ x: 0, y: 0 });
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-black/85 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      {/* Top toolbar */}
+      <div
+        className="flex items-center justify-between px-4 py-3 text-white"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-1.5 rounded-lg bg-white/10 px-2 py-1 backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => updateScale(scale - 0.25)}
+            title="Zoom out"
+            className="rounded p-1.5 hover:bg-white/15 cursor-pointer"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          <span className="min-w-[48px] text-center text-xs font-semibold tabular-nums">
+            {Math.round(scale * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => updateScale(scale + 0.25)}
+            title="Zoom in"
+            className="rounded p-1.5 hover:bg-white/15 cursor-pointer"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={resetZoom}
+            title="Reset zoom"
+            className="rounded p-1.5 hover:bg-white/15 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          title="Close preview"
+          className="rounded-lg bg-white/10 p-2 text-white hover:bg-white/20 cursor-pointer"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Zoomable / Pannable canvas */}
+      <div
+        className="relative flex flex-1 items-center justify-center overflow-hidden p-4 touch-none select-none"
+        onClick={onClose}
+        onWheel={(e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.2 : -0.2;
+          updateScale(scale + delta);
+        }}
+        onMouseDown={(e) => {
+          if (scale <= 1) return;
+          e.preventDefault();
+          setDragging(true);
+          dragStartRef.current = {
+            x: e.clientX - offset.x,
+            y: e.clientY - offset.y,
+          };
+        }}
+        onMouseMove={(e) => {
+          if (!dragging || scale <= 1) return;
+          setOffset({
+            x: e.clientX - dragStartRef.current.x,
+            y: e.clientY - dragStartRef.current.y,
+          });
+        }}
+        onMouseUp={() => setDragging(false)}
+        onMouseLeave={() => setDragging(false)}
+        onTouchStart={(e) => {
+          if (e.touches.length === 2) {
+            const [t1, t2] = [e.touches[0], e.touches[1]];
+            const dist = Math.hypot(
+              t1.clientX - t2.clientX,
+              t1.clientY - t2.clientY
+            );
+            pinchRef.current = { initialDist: dist, initialScale: scale };
+            setDragging(false);
+          } else if (e.touches.length === 1 && scale > 1) {
+            setDragging(true);
+            dragStartRef.current = {
+              x: e.touches[0].clientX - offset.x,
+              y: e.touches[0].clientY - offset.y,
+            };
+          }
+        }}
+        onTouchMove={(e) => {
+          if (e.touches.length === 2 && pinchRef.current) {
+            const [t1, t2] = [e.touches[0], e.touches[1]];
+            const dist = Math.hypot(
+              t1.clientX - t2.clientX,
+              t1.clientY - t2.clientY
+            );
+            const ratio = dist / (pinchRef.current.initialDist || 1);
+            updateScale(pinchRef.current.initialScale * ratio);
+          } else if (e.touches.length === 1 && dragging && scale > 1) {
+            setOffset({
+              x: e.touches[0].clientX - dragStartRef.current.x,
+              y: e.touches[0].clientY - dragStartRef.current.y,
+            });
+          }
+        }}
+        onTouchEnd={() => {
+          pinchRef.current = null;
+          setDragging(false);
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt="Preview"
+          draggable={false}
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            if (scale > 1) resetZoom();
+            else updateScale(2);
+          }}
+          style={{
+            transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
+            transition: dragging ? "none" : "transform 0.12s ease-out",
+          }}
+          className={`max-h-[85vh] max-w-[92vw] rounded-lg object-contain shadow-2xl ${
+            scale > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+          }`}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function FacebookMessagesManager({
   team,
   isSuperAdmin,
@@ -164,7 +347,11 @@ export function FacebookMessagesManager({
   const [errorMsg, setErrorMsg] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const [previewImageSrc, setPreviewImageSrc] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const shouldScrollToBottomRef = useRef(true);
+  const prevSelectedIdRef = useRef<string>("");
+  const prevLastMsgIdRef = useRef<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordChunksRef = useRef<Blob[]>([]);
@@ -236,8 +423,26 @@ export function FacebookMessagesManager({
   }, [selectedId, fetchConversations, fetchMessages]);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    const el = scrollRef.current;
+    if (!el) return;
+    const lastMsgId = messages[messages.length - 1]?.id || "";
+    const convChanged = prevSelectedIdRef.current !== selectedId;
+    const hasNewMessage =
+      lastMsgId !== "" && lastMsgId !== prevLastMsgIdRef.current;
+
+    if (convChanged) {
+      prevSelectedIdRef.current = selectedId;
+      prevLastMsgIdRef.current = lastMsgId;
+      shouldScrollToBottomRef.current = true;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+
+    if (hasNewMessage) {
+      prevLastMsgIdRef.current = lastMsgId;
+      if (shouldScrollToBottomRef.current) {
+        el.scrollTop = el.scrollHeight;
+      }
     }
   }, [messages, selectedId]);
 
@@ -263,6 +468,7 @@ export function FacebookMessagesManager({
         setErrorMsg(data.error || "Failed to send Facebook reply.");
       } else {
         setReplyText("");
+        shouldScrollToBottomRef.current = true;
         if (Array.isArray(data.messages)) {
           setMessages(data.messages);
         }
@@ -288,6 +494,7 @@ export function FacebookMessagesManager({
       if (!res.ok) {
         setErrorMsg(data.error || "Failed to send attachment.");
       } else {
+        shouldScrollToBottomRef.current = true;
         if (Array.isArray(data.messages)) {
           setMessages(data.messages);
         }
@@ -315,7 +522,29 @@ export function FacebookMessagesManager({
   const startVoiceRecording = async () => {
     if (recording || sending) return;
     setErrorMsg("");
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setErrorMsg("Microphone recording requires HTTPS or a supported browser.");
+      return;
+    }
+
     try {
+      if (navigator.permissions?.query) {
+        try {
+          const permStatus = await navigator.permissions.query({
+            name: "microphone" as PermissionName,
+          });
+          if (permStatus.state === "denied") {
+            setErrorMsg(
+              "Microphone access denied. Click the lock/site-settings icon in your browser address bar to allow Microphone access."
+            );
+            return;
+          }
+        } catch {
+          // Some browsers do not support querying microphone permission; proceed to getUserMedia
+        }
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mimeType = MediaRecorder.isTypeSupported("audio/webm")
         ? "audio/webm"
@@ -350,8 +579,20 @@ export function FacebookMessagesManager({
       recordTimerRef.current = setInterval(() => {
         setRecordSeconds((s) => s + 1);
       }, 1000);
-    } catch {
-      setErrorMsg("Microphone access denied or unavailable in browser.");
+    } catch (err) {
+      const errName =
+        err instanceof DOMException
+          ? err.name
+          : (err as { name?: string } | null)?.name || "";
+      if (errName === "NotAllowedError" || errName === "PermissionDeniedError") {
+        setErrorMsg(
+          "Microphone permission was denied. Please allow microphone access to record voice messages."
+        );
+      } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
+        setErrorMsg("No microphone device found.");
+      } else {
+        setErrorMsg("Microphone access denied or unavailable in browser.");
+      }
     }
   };
 
@@ -554,10 +795,20 @@ export function FacebookMessagesManager({
 
               <div
                 ref={scrollRef}
+                onScroll={() => {
+                  const el = scrollRef.current;
+                  if (!el) return;
+                  const distanceFromBottom =
+                    el.scrollHeight - el.scrollTop - el.clientHeight;
+                  shouldScrollToBottomRef.current = distanceFromBottom < 80;
+                }}
                 className="flex-1 overflow-y-auto bg-[#F8FAFC] p-4 space-y-3"
               >
                 {messages.map((m) => {
                   const isVisitor = m.sender_type === "visitor";
+                  const attachmentSrc = m.attachment_url?.startsWith("/uploads/fb/")
+                    ? m.attachment_url.replace("/uploads/fb/", "/api/v1/facebook/media/")
+                    : m.attachment_url;
                   return (
                     <div
                       key={m.id}
@@ -575,40 +826,39 @@ export function FacebookMessagesManager({
                             : "bg-[#1877F2] text-white"
                         }`}
                       >
-                        {m.attachment_url && m.attachment_type === "image" && (
-                          <a
-                            href={m.attachment_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block"
+                        {attachmentSrc && m.attachment_type === "image" && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewImageSrc(attachmentSrc)}
+                            className="block cursor-zoom-in text-left"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={m.attachment_url}
+                              src={attachmentSrc}
                               alt="Facebook attachment"
-                              className="max-h-56 w-auto rounded-lg object-cover"
+                              className="max-h-56 w-auto rounded-lg object-cover transition hover:opacity-95"
                             />
-                          </a>
+                          </button>
                         )}
-                        {m.attachment_url && m.attachment_type === "audio" && (
+                        {attachmentSrc && m.attachment_type === "audio" && (
                           <VoiceMessagePlayer
-                            src={m.attachment_url}
+                            src={attachmentSrc}
                             isAgent={!isVisitor}
                           />
                         )}
-                        {m.attachment_url && m.attachment_type === "video" && (
+                        {attachmentSrc && m.attachment_type === "video" && (
                           <video
-                            src={m.attachment_url}
+                            src={attachmentSrc}
                             controls
                             className="max-h-56 rounded-lg"
                           />
                         )}
-                        {m.attachment_url &&
+                        {attachmentSrc &&
                           m.attachment_type !== "image" &&
                           m.attachment_type !== "audio" &&
                           m.attachment_type !== "video" && (
                             <a
-                              href={m.attachment_url}
+                              href={attachmentSrc}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="block underline font-semibold"
@@ -723,6 +973,14 @@ export function FacebookMessagesManager({
           )}
         </div>
       </div>
+
+      {previewImageSrc && (
+        <ImagePreviewModal
+          key={previewImageSrc}
+          src={previewImageSrc}
+          onClose={() => setPreviewImageSrc(null)}
+        />
+      )}
     </div>
   );
 }

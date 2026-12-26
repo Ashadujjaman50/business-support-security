@@ -440,6 +440,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/v1/facebook/media/[filename]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/v1/facebook/media/[filename]">> = Specific
+  const handler = {} as typeof import("../../src/app/api/v1/facebook/media/[filename]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/v1/facebook/oauth/callback/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/v1/facebook/oauth/callback">> = Specific

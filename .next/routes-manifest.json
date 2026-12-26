@@ -94,6 +94,14 @@
       "namedRegex": "^/api/v1/facebook/conversations/(?<nxtPid>[^/]+?)/attachment(?:/)?$"
     },
     {
+      "page": "/api/v1/facebook/media/[filename]",
+      "regex": "^/api/v1/facebook/media/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPfilename": "nxtPfilename"
+      },
+      "namedRegex": "^/api/v1/facebook/media/(?<nxtPfilename>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/v1/faqs/[id]",
       "regex": "^/api/v1/faqs/([^/]+?)(?:/)?$",
       "routeKeys": {

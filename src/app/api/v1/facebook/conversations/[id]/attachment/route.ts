@@ -110,7 +110,7 @@ export async function POST(
   const uploadDir = path.join(process.cwd(), "public", "uploads", "fb");
   await fs.mkdir(uploadDir, { recursive: true });
   await fs.writeFile(path.join(uploadDir, savedName), buffer);
-  const localUrl = `/uploads/fb/${savedName}`;
+  const localUrl = `/api/v1/facebook/media/${savedName}`;
 
   const attachmentType = detectAttachmentType(file.type || "", file.name || "");
   const sendRes = await sendFacebookMessengerAttachment(
