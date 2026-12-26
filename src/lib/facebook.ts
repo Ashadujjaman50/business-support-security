@@ -23,6 +23,30 @@ export function isFacebookMessengerEnabled(): boolean {
   return process.env.FACEBOOK_MESSENGER_ENABLED === "true";
 }
 
+export function getPublicOrigin(req: {
+  headers: { get(name: string): string | null };
+  nextUrl: { origin: string; protocol: string; host: string };
+}): string {
+  const host =
+    req.headers.get("x-forwarded-host") ||
+    req.headers.get("host") ||
+    req.nextUrl.host;
+  if (
+    host &&
+    !host.startsWith("0.0.0.0") &&
+    !host.startsWith("127.0.0.1")
+  ) {
+    const isLocal = host.startsWith("localhost");
+    const proto =
+      req.headers.get("x-forwarded-proto") ||
+      (isLocal ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || req.nextUrl.origin
+  );
+}
+
 export function isFacebookOAuthConfigured(): boolean {
   return Boolean(
     process.env.FACEBOOK_APP_ID?.trim() &&

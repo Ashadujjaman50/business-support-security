@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
+import { getPublicOrigin } from "@/lib/facebook";
 
 export async function GET(req: NextRequest) {
   const session = await getAdminSession();
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   const appId = process.env.FACEBOOK_APP_ID?.trim() || "";
   const appSecret = process.env.FACEBOOK_APP_SECRET?.trim() || "";
-  const redirectUri = `${req.nextUrl.origin}/api/v1/facebook/oauth/callback`;
+  const redirectUri = `${getPublicOrigin(req)}/api/v1/facebook/oauth/callback`;
 
   try {
     const tokenRes = await fetch(
