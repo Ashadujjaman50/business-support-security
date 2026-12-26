@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
 import type { DbService } from "@/lib/cms";
+import { useConfirm } from "./ConfirmModal";
 
 interface Props {
   services: DbService[];
@@ -36,6 +37,7 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const { askConfirm, confirmModal } = useConfirm();
 
   const openNew = () => {
     setEditingId(null);
@@ -139,7 +141,12 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Delete service "${title}"?`)) return;
+    const ok = await askConfirm({
+      title: "Delete Service",
+      message: `Are you sure you want to delete service "${title}"?`,
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
     const res = await fetch(`/api/v1/services/${id}`, { method: "DELETE" });
     if (res.ok) {
       onNotify("Service deleted.");
@@ -149,6 +156,7 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
 
   return (
     <div className="space-y-6">
+      {confirmModal}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-[#0B1F4D]">

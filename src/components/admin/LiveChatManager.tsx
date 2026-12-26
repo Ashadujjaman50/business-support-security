@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Clock,
   Lock,
+  Star,
 } from "lucide-react";
 import type { DbTeamUser } from "@/lib/cms";
 
@@ -24,6 +25,7 @@ export interface AdminChatSession {
   status: string;
   assigned_to: string;
   assigned_name: string;
+  rating?: number;
   last_message_at: string;
   created_at: string;
   last_message?: string;
@@ -304,6 +306,12 @@ export function LiveChatManager({
                           ? `Booked: ${s.assigned_name}`
                           : "UNASSIGNED"}
                       </span>
+                      {Boolean(s.rating && s.rating > 0) && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-600">
+                          <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" />
+                          {s.rating}/5
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -357,10 +365,10 @@ export function LiveChatManager({
                     >
                       <option value="">Unassigned (First Reply Claims)</option>
                       {team
-                        .filter((u) => u.active)
+                        .filter((u) => u.is_active)
                         .map((u) => (
                           <option key={u.id} value={u.id}>
-                            {u.name} ({u.role})
+                            Assign: {u.name} ({u.role})
                           </option>
                         ))}
                     </select>
@@ -438,7 +446,15 @@ export function LiveChatManager({
                     {errorMsg}
                   </p>
                 )}
-                {isLockedToOther ? (
+                {activeSession.status === "CLOSED" ? (
+                  <div className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600">
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      This chat is closed. Click <strong>Reopen Chat</strong>{" "}
+                      above to re-enable replies.
+                    </span>
+                  </div>
+                ) : isLockedToOther ? (
                   <div className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600">
                     <Lock className="h-3.5 w-3.5" />
                     <span>

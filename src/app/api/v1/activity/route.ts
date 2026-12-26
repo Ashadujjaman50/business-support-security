@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -8,7 +8,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (session.role === "SUPER_ADMIN") {
+  if (isAdminOrSuper(session.role)) {
     const logs = await query(
       "SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 150"
     );

@@ -46,6 +46,22 @@
   },
   "dynamicRoutes": [
     {
+      "page": "/admin/pages/edit/[id]",
+      "regex": "^/admin/pages/edit/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/admin/pages/edit/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/admin/[tab]",
+      "regex": "^/admin/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtab": "nxtPtab"
+      },
+      "namedRegex": "^/admin/(?<nxtPtab>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/v1/appointments/[id]",
       "regex": "^/api/v1/appointments/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -60,6 +76,14 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/api/v1/chat/admin/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/v1/facebook/conversations/[id]",
+      "regex": "^/api/v1/facebook/conversations/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/v1/facebook/conversations/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
       "page": "/api/v1/faqs/[id]",
@@ -180,6 +204,12 @@
       "namedRegex": "^/admin/login(?:/)?$"
     },
     {
+      "page": "/admin/pages/create",
+      "regex": "^/admin/pages/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/pages/create(?:/)?$"
+    },
+    {
       "page": "/api/v1/activity",
       "regex": "^/api/v1/activity(?:/)?$",
       "routeKeys": {},
@@ -232,6 +262,36 @@
       "regex": "^/api/v1/chat/session(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/v1/chat/session(?:/)?$"
+    },
+    {
+      "page": "/api/v1/facebook/conversations",
+      "regex": "^/api/v1/facebook/conversations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/facebook/conversations(?:/)?$"
+    },
+    {
+      "page": "/api/v1/facebook/integration",
+      "regex": "^/api/v1/facebook/integration(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/facebook/integration(?:/)?$"
+    },
+    {
+      "page": "/api/v1/facebook/oauth/callback",
+      "regex": "^/api/v1/facebook/oauth/callback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/facebook/oauth/callback(?:/)?$"
+    },
+    {
+      "page": "/api/v1/facebook/oauth/start",
+      "regex": "^/api/v1/facebook/oauth/start(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/facebook/oauth/start(?:/)?$"
+    },
+    {
+      "page": "/api/v1/facebook/webhook",
+      "regex": "^/api/v1/facebook/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/facebook/webhook(?:/)?$"
     },
     {
       "page": "/api/v1/faqs",

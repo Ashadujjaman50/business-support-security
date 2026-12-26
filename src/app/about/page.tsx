@@ -8,10 +8,10 @@ import {
   Globe,
   MapPin,
   ArrowRight,
-  MessageCircle,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { COMPANY } from "@/lib/translations";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export default function AboutPage() {
   const { t } = useLanguage();
@@ -131,7 +131,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-600 hover:border-emerald-600 transition-colors"
               >
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
                 <span>{t.footer.chatWhatsapp}</span>
               </a>
             </div>

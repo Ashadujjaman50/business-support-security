@@ -3,9 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Calendar, MessageCircle } from "lucide-react";
+import { ArrowLeft, Calendar } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export default function BlogPostDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -92,7 +93,7 @@ export default function BlogPostDetailPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-white"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
+              <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp</span>
             </a>
           </div>

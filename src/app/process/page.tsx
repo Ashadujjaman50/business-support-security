@@ -6,10 +6,10 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
-  MessageCircle,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { COMPANY } from "@/lib/translations";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export default function ProcessPage() {
   const { t } = useLanguage();
@@ -110,7 +110,7 @@ export default function ProcessPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-[#0B1F4D]/20 bg-white px-6 py-3.5 text-sm font-semibold text-[#0B1F4D] hover:bg-slate-50 transition-colors"
             >
-              <MessageCircle className="h-4 w-4 text-emerald-600" />
+              <WhatsAppIcon className="h-4 w-4" />
               <span>{t.footer.chatWhatsapp}</span>
             </a>
           </div>

@@ -12,6 +12,12 @@
   "/api/v1/chat/admin/route": "/api/v1/chat/admin",
   "/api/v1/chat/route": "/api/v1/chat",
   "/api/v1/chat/session/route": "/api/v1/chat/session",
+  "/api/v1/facebook/conversations/[id]/route": "/api/v1/facebook/conversations/[id]",
+  "/api/v1/facebook/conversations/route": "/api/v1/facebook/conversations",
+  "/api/v1/facebook/integration/route": "/api/v1/facebook/integration",
+  "/api/v1/facebook/oauth/callback/route": "/api/v1/facebook/oauth/callback",
+  "/api/v1/facebook/oauth/start/route": "/api/v1/facebook/oauth/start",
+  "/api/v1/facebook/webhook/route": "/api/v1/facebook/webhook",
   "/api/v1/faqs/[id]/route": "/api/v1/faqs/[id]",
   "/api/v1/faqs/route": "/api/v1/faqs",
   "/api/v1/health/route": "/api/v1/health",
@@ -44,5 +50,8 @@
   "/page": "/",
   "/process/page": "/process",
   "/services/page": "/services",
-  "/admin/page": "/admin"
+  "/admin/[tab]/page": "/admin/[tab]",
+  "/admin/page": "/admin",
+  "/admin/pages/create/page": "/admin/pages/create",
+  "/admin/pages/edit/[id]/page": "/admin/pages/edit/[id]"
 }

@@ -6,6 +6,12 @@ export const i18nStringSchema = z.object({
   ur: z.string().optional().default(""),
 });
 
+export const optionalI18nStringSchema = z.object({
+  en: z.string().optional().default(""),
+  hi: z.string().optional().default(""),
+  ur: z.string().optional().default(""),
+});
+
 export const i18nStringArraySchema = z.object({
   en: z.array(z.string()).default([]),
   hi: z.array(z.string()).default([]),
@@ -65,9 +71,9 @@ export const pageInputSchema = z.object({
   template: z.string().default("landing"),
   isPublished: z.boolean().default(true),
   title: i18nStringSchema,
-  subtitle: i18nStringSchema.optional().default({ en: "", hi: "", ur: "" }),
+  subtitle: optionalI18nStringSchema.optional().default({ en: "", hi: "", ur: "" }),
   heroImage: z.string().default("/images/hero-riyadh.jpg"),
-  ctaLabel: i18nStringSchema.optional().default({ en: "Free Consultation", hi: "", ur: "" }),
+  ctaLabel: optionalI18nStringSchema.optional().default({ en: "Free Consultation", hi: "", ur: "" }),
   ctaHref: z.string().default("/book"),
   sections: z
     .object({
@@ -142,4 +148,5 @@ export const appointmentInputSchema = z.object({
 export const appointmentUpdateSchema = z.object({
   status: z.enum(["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]),
   notes: z.string().optional().default(""),
+  assignedTo: z.string().optional(),
 });

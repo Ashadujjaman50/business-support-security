@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, Clock, CheckCircle2, MessageCircle, Video } from "lucide-react";
+import { Calendar, Clock, CheckCircle2, Video } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
 import { trackConversion } from "@/lib/analytics";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 const TIME_SLOTS = [
   "10:00 AM AST",
@@ -172,7 +173,7 @@ export default function BookAppointmentPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1ebe5d]"
               >
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
                 <span>Confirm on WhatsApp</span>
               </a>
             </div>

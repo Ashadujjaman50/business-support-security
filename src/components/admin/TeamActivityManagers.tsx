@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Plus, Trash2, Shield, UserCheck, UserX, Activity, X } from "lucide-react";
 import type { DbTeamUser } from "@/lib/cms";
 import type { DbActivityLog } from "@/lib/activity";
+import { useConfirm } from "./ConfirmModal";
 
 export function TeamManager({
   users,
@@ -20,8 +21,11 @@ export function TeamManager({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"MODERATOR" | "SUPER_ADMIN">("MODERATOR");
+  const [role, setRole] = useState<"MODERATOR" | "ADMIN" | "SUPER_ADMIN">(
+    "MODERATOR"
+  );
   const [saving, setSaving] = useState(false);
+  const { askConfirm, confirmModal } = useConfirm();
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +69,12 @@ export function TeamManager({
   };
 
   const handleDelete = async (u: DbTeamUser) => {
-    if (!confirm(`Remove team member "${u.name}"?`)) return;
+    const ok = await askConfirm({
+      title: "Remove Team Member",
+      message: `Are you sure you want to remove "${u.name}"?`,
+      confirmLabel: "Remove",
+    });
+    if (!ok) return;
     const res = await fetch(`/api/v1/users/${u.id}`, { method: "DELETE" });
     if (res.ok) {
       onNotify("Team member removed.");
@@ -75,6 +84,7 @@ export function TeamManager({
 
   return (
     <div className="space-y-5">
+      {confirmModal}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-[#0B1F4D]">
@@ -157,11 +167,14 @@ export function TeamManager({
               <select
                 value={role}
                 onChange={(e) =>
-                  setRole(e.target.value as "MODERATOR" | "SUPER_ADMIN")
+                  setRole(
+                    e.target.value as "MODERATOR" | "ADMIN" | "SUPER_ADMIN"
+                  )
                 }
                 className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
               >
                 <option value="MODERATOR">MODERATOR (Assigned Leads)</option>
+                <option value="ADMIN">ADMIN (All except Team &amp; Moderators)</option>
                 <option value="SUPER_ADMIN">SUPER ADMIN (Full Access)</option>
               </select>
             </div>
@@ -207,6 +220,8 @@ export function TeamManager({
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                         u.role === "SUPER_ADMIN"
                           ? "bg-[#0B1F4D] text-white"
+                          : u.role === "ADMIN"
+                          ? "bg-blue-50 text-[#0B1F4D] border border-blue-200"
                           : "bg-[#FDF2F4] text-[#C81E3A]"
                       }`}
                     >
@@ -284,41 +299,60 @@ export function ActivityLogPanel({ logs }: { logs: DbActivityLog[] }) {
           No activity recorded yet.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E3E8F2] bg-white">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#E3E8F2] bg-[#F6F8FB] text-[#0B1F4D]">
-                  <th className="px-4 py-3 font-bold">Date &amp; Time</th>
-                  <th className="px-4 py-3 font-bold">Team Member</th>
-                  <th className="px-4 py-3 font-bold">Action</th>
-                  <th className="px-4 py-3 font-bold">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E3E8F2]">
-                {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#F9FBFE]">
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
-                      {new Date(log.created_at).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-bold text-[#0B1F4D]">{log.actor_name}</p>
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white">
+          <table className="w-full table-fixed border-collapse text-left text-xs">
+            <thead className="sticky top-[73px] z-20 bg-[#F6F8FB] shadow-[0_1px_0_#E3E8F2]">
+              <tr className="border-b border-[#E3E8F2] text-[#0B1F4D]">
+                <th className="w-[100px] rounded-tl-2xl px-3.5 py-3 font-bold">
+                  Date &amp; Time
+                </th>
+                <th className="w-[225px] px-3.5 py-3 font-bold">
+                  Team Member
+                </th>
+                <th className="w-[155px] px-3.5 py-3 font-bold">Action</th>
+                <th className="rounded-tr-2xl px-3.5 py-3 font-bold">Details</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E3E8F2]">
+              {logs.map((log) => {
+                const dt = new Date(log.created_at);
+                return (
+                  <tr key={log.id} className="hover:bg-[#F9FBFE] align-top">
+                    <td className="px-3.5 py-3 whitespace-nowrap">
+                      <p className="font-semibold text-[#0D1B36]">
+                        {dt.toLocaleDateString()}
+                      </p>
                       <p className="text-[11px] text-slate-400">
-                        {log.actor_email} · {log.actor_role}
+                        {dt.toLocaleTimeString()}
                       </p>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[10px] font-bold text-[#C81E3A]">
-                        <Activity className="h-3 w-3" />
+                    <td className="px-3.5 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-bold text-[#0B1F4D]">
+                          {log.actor_name}
+                        </p>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0B1F4D]">
+                          {log.actor_role}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-400" title={log.actor_email}>
+                        {log.actor_email}
+                      </p>
+                    </td>
+                    <td className="px-3.5 py-3">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[10px] font-bold text-[#C81E3A] whitespace-nowrap">
+                        <Activity className="h-3 w-3 shrink-0" />
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{log.details}</td>
+                    <td className="px-3.5 py-3 text-slate-700 break-words">
+                      {log.details}
+                    </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

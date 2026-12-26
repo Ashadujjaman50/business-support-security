@@ -131,9 +131,14 @@ CREATE TABLE IF NOT EXISTS chat_sessions (
   status TEXT NOT NULL DEFAULT 'OPEN',
   assigned_to TEXT DEFAULT '',
   assigned_name TEXT DEFAULT '',
+  rating INTEGER NOT NULL DEFAULT 0,
+  rating_note TEXT DEFAULT '',
   last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE chat_sessions ADD COLUMN IF NOT EXISTS rating INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chat_sessions ADD COLUMN IF NOT EXISTS rating_note TEXT DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS chat_messages (
   id TEXT PRIMARY KEY,
@@ -146,6 +151,33 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 
 CREATE INDEX IF NOT EXISTS idx_chat_sessions_last ON chat_sessions(last_message_at DESC);
 CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at ASC);
+
+CREATE TABLE IF NOT EXISTS fb_conversations (
+  id TEXT PRIMARY KEY,
+  page_id TEXT NOT NULL,
+  page_name TEXT DEFAULT '',
+  sender_psid TEXT NOT NULL,
+  sender_name TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'OPEN',
+  assigned_to TEXT DEFAULT '',
+  assigned_name TEXT DEFAULT '',
+  last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(page_id, sender_psid)
+);
+
+CREATE TABLE IF NOT EXISTS fb_messages (
+  id TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL,
+  mid TEXT DEFAULT '',
+  sender_type TEXT NOT NULL,
+  sender_name TEXT DEFAULT '',
+  message TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fb_conv_last ON fb_conversations(last_message_at DESC);
+CREATE INDEX IF NOT EXISTS idx_fb_msg_conv ON fb_messages(conversation_id, created_at ASC);
 
 CREATE TABLE IF NOT EXISTS appointments (
   id TEXT PRIMARY KEY,
@@ -160,9 +192,12 @@ CREATE TABLE IF NOT EXISTS appointments (
   meeting_type TEXT NOT NULL DEFAULT 'WhatsApp Video / Call',
   notes TEXT DEFAULT '',
   status TEXT NOT NULL DEFAULT 'PENDING',
+  assigned_to TEXT DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS assigned_to TEXT DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS site_settings (
   key TEXT PRIMARY KEY,

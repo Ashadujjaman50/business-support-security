@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Clock,
-  MessageCircle,
   ArrowRight,
   Building2,
   FileCheck2,
@@ -17,6 +16,7 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
 import { trackConversion } from "@/lib/analytics";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 type CategoryFilter = "all" | "setup" | "tax" | "compliance";
 
@@ -176,7 +176,7 @@ export default function ServicesPage() {
                         }
                         className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1ebe5d] transition-colors"
                       >
-                        <MessageCircle className="h-4 w-4" />
+                        <WhatsAppIcon className="h-4 w-4" />
                         <span>{t.servicesSection.inquireWhatsapp}</span>
                       </a>
                       <Link

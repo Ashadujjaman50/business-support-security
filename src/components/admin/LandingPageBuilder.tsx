@@ -11,6 +11,7 @@ import {
   GripVertical,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
   LayoutTemplate,
   Sparkles,
   FileText,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import type { DbMediaAsset, DbPage, LandingBlock } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
+import { useConfirm } from "./ConfirmModal";
 
 const BLOCK_PALETTE: {
   type: LandingBlock["type"];
@@ -158,74 +160,213 @@ function createDefaultBlock(type: LandingBlock["type"]): LandingBlock {
   }
 }
 
+function buildInitialBlocks(p?: DbPage | null): LandingBlock[] {
+  if (!p) {
+    return [
+      createDefaultBlock("hero"),
+      createDefaultBlock("features"),
+      createDefaultBlock("quote_form"),
+    ];
+  }
+  if (p.sections_i18n?.blocks && p.sections_i18n.blocks.length > 0) {
+    return p.sections_i18n.blocks;
+  }
+  return [
+    {
+      id: "blk-hero-init",
+      type: "hero",
+      title: p.title_i18n?.en || "",
+      subtitle: p.subtitle_i18n?.en || "",
+      image: p.hero_image || "/images/hero-riyadh.jpg",
+      buttonLabel: p.cta_label_i18n?.en || "Free Consultation",
+      buttonHref: p.cta_href || "/book",
+    },
+    ...(p.sections_i18n?.en || []).map((s, idx) => ({
+      id: `blk-sec-${idx}`,
+      type: "content" as const,
+      title: s.heading,
+      body: s.body,
+      image: "/images/advisory-office.jpg",
+    })),
+    createDefaultBlock("quote_form"),
+  ];
+}
+
 export function LandingPageBuilder({
   pages,
   media,
+  pageAction = null,
+  editPageId = null,
+  onNavigateAction,
   onRefresh,
   onMediaUploaded,
   onNotify,
 }: {
   pages: DbPage[];
   media: DbMediaAsset[];
+  pageAction?: "create" | "edit" | null;
+  editPageId?: string | null;
+  onNavigateAction?: (action: "create" | "edit" | null, id?: string) => void;
   onRefresh: () => Promise<void>;
   onMediaUploaded: () => Promise<void>;
   onNotify: (msg: string) => void;
 }) {
-  const [showBuilder, setShowBuilder] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [slug, setSlug] = useState("");
-  const [titleEn, setTitleEn] = useState("");
-  const [isPublished, setIsPublished] = useState(true);
-  const [blocks, setBlocks] = useState<LandingBlock[]>([]);
+  const { askConfirm, confirmModal } = useConfirm();
+  const editingPage =
+    pageAction === "edit" && editPageId
+      ? pages.find((p) => p.id === editPageId) || null
+      : null;
+
+  const handleDelete = async (id: string) => {
+    const ok = await askConfirm({
+      title: "Delete Landing Page",
+      message: "Are you sure you want to delete this landing page?",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/v1/pages/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      onNotify("Landing page deleted.");
+      await onRefresh();
+    }
+  };
+
+  if (pageAction === "create" || pageAction === "edit") {
+    if (pageAction === "edit" && !editingPage) {
+      return (
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-8 text-center space-y-3">
+          <p className="text-sm font-semibold text-slate-600">
+            Landing page not found or still loading...
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigateAction?.(null)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E8F2] px-4 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Landing Pages</span>
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <LandingPageEditor
+        key={pageAction === "edit" ? `edit-${editingPage?.id}` : "create"}
+        initialPage={editingPage}
+        media={media}
+        onCancel={() => onNavigateAction?.(null)}
+        onSaved={async () => {
+          await onRefresh();
+          onNavigateAction?.(null);
+        }}
+        onMediaUploaded={onMediaUploaded}
+        onNotify={onNotify}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {confirmModal}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-extrabold text-[#0B1F4D]">
+            Commercial Landing Page Builder (/p/[slug])
+          </h2>
+          <p className="text-xs text-slate-500">
+            Drag &amp; drop sections (Hero, Features, Quote Form, FAQ, Testimonials, CTA) in any order.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigateAction?.("create")}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          <span>New Landing Page</span>
+        </button>
+      </div>
+
+      {/* Existing Pages List */}
+      <div className="space-y-3">
+        {pages.map((p) => (
+          <div
+            key={p.id}
+            className="rounded-2xl border border-[#E3E8F2] bg-white p-5 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-[#0B1F4D]">
+                  {p.title_i18n?.en}
+                </h3>
+                <span className="rounded-full bg-[#F6F8FB] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                  {p.sections_i18n?.blocks?.length
+                    ? `${p.sections_i18n.blocks.length} modular blocks`
+                    : "Standard"}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">/p/{p.slug}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={`/p/${p.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E3E8F2] px-3 py-1.5 text-xs font-semibold text-[#0B1F4D]"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>View</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => onNavigateAction?.("edit", p.id)}
+                className="inline-flex items-center gap-1 rounded-md border border-[#E3E8F2] px-3 py-1.5 text-xs font-semibold text-[#0B1F4D] cursor-pointer"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>Edit Builder</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(p.id)}
+                className="rounded-md border border-rose-200 p-1.5 text-rose-600 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LandingPageEditor({
+  initialPage,
+  media,
+  onCancel,
+  onSaved,
+  onMediaUploaded,
+  onNotify,
+}: {
+  initialPage: DbPage | null;
+  media: DbMediaAsset[];
+  onCancel: () => void;
+  onSaved: () => Promise<void>;
+  onMediaUploaded: () => Promise<void>;
+  onNotify: (msg: string) => void;
+}) {
+  const editingId = initialPage?.id || null;
+  const [slug, setSlug] = useState(initialPage?.slug || "");
+  const [titleEn, setTitleEn] = useState(initialPage?.title_i18n?.en || "");
+  const [isPublished, setIsPublished] = useState(
+    initialPage ? initialPage.is_published : true
+  );
+  const [blocks, setBlocks] = useState<LandingBlock[]>(() =>
+    buildInitialBlocks(initialPage)
+  );
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const openNew = () => {
-    setEditingId(null);
-    setSlug("");
-    setTitleEn("");
-    setIsPublished(true);
-    setBlocks([
-      createDefaultBlock("hero"),
-      createDefaultBlock("features"),
-      createDefaultBlock("quote_form"),
-    ]);
-    setShowBuilder(true);
-  };
-
-  const openEdit = (p: DbPage) => {
-    setEditingId(p.id);
-    setSlug(p.slug);
-    setTitleEn(p.title_i18n?.en || "");
-    setIsPublished(p.is_published);
-
-    if (p.sections_i18n?.blocks && p.sections_i18n.blocks.length > 0) {
-      setBlocks(p.sections_i18n.blocks);
-    } else {
-      // Convert legacy page to modular blocks
-      const converted: LandingBlock[] = [
-        {
-          id: "blk-hero-init",
-          type: "hero",
-          title: p.title_i18n?.en || "",
-          subtitle: p.subtitle_i18n?.en || "",
-          image: p.hero_image || "/images/hero-riyadh.jpg",
-          buttonLabel: p.cta_label_i18n?.en || "Free Consultation",
-          buttonHref: p.cta_href || "/book",
-        },
-        ...(p.sections_i18n?.en || []).map((s, idx) => ({
-          id: `blk-sec-${idx}`,
-          type: "content" as const,
-          title: s.heading,
-          body: s.body,
-          image: "/images/advisory-office.jpg",
-        })),
-        createDefaultBlock("quote_form"),
-      ];
-      setBlocks(converted);
-    }
-    setShowBuilder(true);
-  };
 
   const addBlock = (type: LandingBlock["type"]) => {
     setBlocks((prev) => [...prev, createDefaultBlock(type)]);
@@ -294,29 +435,19 @@ export function LandingPageBuilder({
         onNotify(
           editingId ? "Landing page updated!" : "Landing page created!"
         );
-        setShowBuilder(false);
-        await onRefresh();
+        await onSaved();
       }
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this landing page?")) return;
-    const res = await fetch(`/api/v1/pages/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      onNotify("Landing page deleted.");
-      await onRefresh();
-    }
-  };
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-[#0B1F4D]">
-            Commercial Landing Page Builder (/p/[slug])
+            {editingId ? "Edit Landing Page" : "Create Commercial Landing Page"}
           </h2>
           <p className="text-xs text-slate-500">
             Drag &amp; drop sections (Hero, Features, Quote Form, FAQ, Testimonials, CTA) in any order.
@@ -324,31 +455,30 @@ export function LandingPageBuilder({
         </div>
         <button
           type="button"
-          onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] cursor-pointer"
+          onClick={onCancel}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E8F2] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
         >
-          <Plus className="h-4 w-4" />
-          <span>New Landing Page</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Landing Pages</span>
         </button>
       </div>
 
-      {showBuilder && (
-        <form
-          onSubmit={handleSave}
-          className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-6 shadow-xs"
-        >
-          <div className="flex items-center justify-between border-b border-[#E3E8F2] pb-3">
-            <h3 className="text-base font-extrabold text-[#0B1F4D]">
-              {editingId ? "Edit Landing Page" : "Build Commercial Landing Page"}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setShowBuilder(false)}
-              className="text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+      <form
+        onSubmit={handleSave}
+        className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-6 shadow-xs"
+      >
+        <div className="flex items-center justify-between border-b border-[#E3E8F2] pb-3">
+          <h3 className="text-base font-extrabold text-[#0B1F4D]">
+            {editingId ? "Page Builder Settings" : "New Page Builder Settings"}
+          </h3>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-slate-400 hover:text-slate-600 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
           {/* Page Meta */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -661,7 +791,7 @@ export function LandingPageBuilder({
           <div className="flex justify-end gap-2 border-t border-[#E3E8F2] pt-4">
             <button
               type="button"
-              onClick={() => setShowBuilder(false)}
+              onClick={onCancel}
               className="rounded-lg border border-[#E3E8F2] px-4 py-2.5 text-xs font-semibold cursor-pointer"
             >
               Cancel
@@ -675,58 +805,7 @@ export function LandingPageBuilder({
               <span>{saving ? "Saving..." : "Save & Publish Page"}</span>
             </button>
           </div>
-        </form>
-      )}
-
-      {/* Existing Pages List */}
-      <div className="space-y-3">
-        {pages.map((p) => (
-          <div
-            key={p.id}
-            className="rounded-2xl border border-[#E3E8F2] bg-white p-5 flex flex-wrap items-center justify-between gap-4"
-          >
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#0B1F4D]">
-                  {p.title_i18n?.en}
-                </h3>
-                <span className="rounded-full bg-[#F6F8FB] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                  {p.sections_i18n?.blocks?.length
-                    ? `${p.sections_i18n.blocks.length} modular blocks`
-                    : "Standard"}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">/p/{p.slug}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={`/p/${p.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-md border border-[#E3E8F2] px-3 py-1.5 text-xs font-semibold text-[#0B1F4D]"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>View</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => openEdit(p)}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E3E8F2] px-3 py-1.5 text-xs font-semibold text-[#0B1F4D] cursor-pointer"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span>Edit Builder</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(p.id)}
-                className="rounded-md border border-rose-200 p-1.5 text-rose-600 cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+      </form>
     </div>
   );
 }

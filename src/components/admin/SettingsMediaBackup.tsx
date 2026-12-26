@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { Upload, Copy, Trash2, Save, Download, RotateCcw } from "lucide-react";
 import type { AllSiteSettings, DbMediaAsset } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
+import { useConfirm } from "./ConfirmModal";
+import { FacebookIntegrationCard } from "./FacebookIntegrationCard";
 
 export function MediaManager({
   media,
@@ -15,6 +17,7 @@ export function MediaManager({
   onNotify: (msg: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const { askConfirm, confirmModal } = useConfirm();
   const [altText, setAltText] = useState("");
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,7 +45,12 @@ export function MediaManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Remove this media entry?")) return;
+    const ok = await askConfirm({
+      title: "Remove Media",
+      message: "Are you sure you want to remove this media entry?",
+      confirmLabel: "Remove",
+    });
+    if (!ok) return;
     await fetch(`/api/v1/media/${id}`, { method: "DELETE" });
     onNotify("Media deleted.");
     await onRefresh();
@@ -50,6 +58,7 @@ export function MediaManager({
 
   return (
     <div className="space-y-5">
+      {confirmModal}
       <div>
         <h2 className="text-xl font-extrabold text-[#0B1F4D]">
           Media, Images &amp; Banners Library
@@ -132,16 +141,35 @@ export function MediaManager({
 export function SettingsManager({
   initialSettings,
   media,
+  fbMessengerEnabled = false,
   onRefresh,
   onNotify,
 }: {
   initialSettings: AllSiteSettings;
   media: DbMediaAsset[];
+  fbMessengerEnabled?: boolean;
   onRefresh: () => Promise<void>;
   onNotify: (msg: string) => void;
 }) {
   const [settings, setSettings] = useState<AllSiteSettings>(initialSettings);
+  const [activeTab, setActiveTab] = useState<
+    "contact" | "social" | "visuals" | "seo" | "chat" | "facebook"
+  >("contact");
   const [saving, setSaving] = useState(false);
+
+  const tabs: {
+    id: "contact" | "social" | "visuals" | "seo" | "chat" | "facebook";
+    label: string;
+  }[] = [
+    { id: "contact", label: "Contact & Office" },
+    { id: "social", label: "Social & Footer" },
+    { id: "visuals", label: "Banners & Visuals" },
+    { id: "seo", label: "SEO & Pixels" },
+    { id: "chat", label: "Live Chat & WhatsApp" },
+    ...(fbMessengerEnabled
+      ? [{ id: "facebook" as const, label: "Facebook Integration" }]
+      : []),
+  ];
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,7 +182,7 @@ export function SettingsManager({
       });
       if (res.ok) {
         window.dispatchEvent(new Event("bs-site-data-refresh"));
-        onNotify("Site settings & marketing pixels saved!");
+        onNotify("Site settings saved!");
         await onRefresh();
       } else {
         onNotify("Failed to save settings.");
@@ -164,374 +192,539 @@ export function SettingsManager({
     }
   };
 
+  const tabSaveFooter = (
+    <div className="flex justify-end border-t border-[#E3E8F2] pt-4">
+      <button
+        type="submit"
+        disabled={saving}
+        className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] cursor-pointer disabled:opacity-50"
+      >
+        <Save className="h-4 w-4" />
+        <span>{saving ? "Saving..." : "Save Changes"}</span>
+      </button>
+    </div>
+  );
+
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-extrabold text-[#0B1F4D]">
-            Site Content, Banners, SEO &amp; Marketing Tags
-          </h2>
-          <p className="text-xs text-slate-500">
-            Update contact info, hero banners, GA4, GTM, Meta Pixel, Search Console, and Live Chat without coding.
-          </p>
-        </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] cursor-pointer"
-        >
-          <Save className="h-4 w-4" />
-          <span>{saving ? "Saving..." : "Save All Settings"}</span>
-        </button>
+    <form onSubmit={handleSave} className="space-y-5">
+      <div>
+        <h2 className="text-xl font-extrabold text-[#0B1F4D]">
+          Site Content, Banners, SEO &amp; Marketing Tags
+        </h2>
+        <p className="text-xs text-slate-500">
+          Update contact info, hero banners, GA4, GTM, Meta Pixel, Search Console, and Live Chat without coding.
+        </p>
       </div>
 
-      {/* Contact & Office */}
-      <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
-        <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
-          Business Contact &amp; Office Info
-        </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold mb-1">Phone</label>
-            <input
-              dir="ltr"
-              value={settings.contact.phoneDisplay}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  contact: { ...settings.contact, phoneDisplay: e.target.value },
-                })
-              }
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
+      {/* Category Tabs */}
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-[#E3E8F2] bg-white p-2">
+        {tabs.map((t) => {
+          const isActive = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                isActive
+                  ? "bg-[#0B1F4D] text-white"
+                  : "text-[#0D1B36] hover:bg-[#F6F8FB]"
+              }`}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab 1: Contact & Office */}
+      {activeTab === "contact" && (
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5">
+          <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
+            Business Contact &amp; Office Info
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Phone</label>
+              <input
+                dir="ltr"
+                value={settings.contact.phoneDisplay}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: { ...settings.contact, phoneDisplay: e.target.value },
+                  })
+                }
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                WhatsApp Display
+              </label>
+              <input
+                dir="ltr"
+                value={settings.contact.whatsappDisplay}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: {
+                      ...settings.contact,
+                      whatsappDisplay: e.target.value,
+                      whatsappNumber: e.target.value.replace(/[^0-9]/g, ""),
+                    },
+                  })
+                }
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Email</label>
+              <input
+                dir="ltr"
+                value={settings.contact.email}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: { ...settings.contact, email: e.target.value },
+                  })
+                }
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Address</label>
+              <input
+                value={settings.contact.address}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: { ...settings.contact, address: e.target.value },
+                  })
+                }
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
           </div>
+          {tabSaveFooter}
+        </div>
+      )}
+
+      {/* Tab 2: Social Media & Footer Copyright */}
+      {activeTab === "social" && (
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5">
+          <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
+            Social Media Links &amp; Footer Copyright
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Facebook URL
+              </label>
+              <input
+                dir="ltr"
+                value={settings.contact.socials?.facebook || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: {
+                      ...settings.contact,
+                      socials: {
+                        ...settings.contact.socials,
+                        facebook: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="https://www.facebook.com/..."
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Instagram URL
+              </label>
+              <input
+                dir="ltr"
+                value={settings.contact.socials?.instagram || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: {
+                      ...settings.contact,
+                      socials: {
+                        ...settings.contact.socials,
+                        instagram: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="https://www.instagram.com/..."
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                TikTok URL
+              </label>
+              <input
+                dir="ltr"
+                value={settings.contact.socials?.tiktok || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: {
+                      ...settings.contact,
+                      socials: {
+                        ...settings.contact.socials,
+                        tiktok: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="https://www.tiktok.com/@..."
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                YouTube URL
+              </label>
+              <input
+                dir="ltr"
+                value={settings.contact.socials?.youtube || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    contact: {
+                      ...settings.contact,
+                      socials: {
+                        ...settings.contact.socials,
+                        youtube: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="https://www.youtube.com/@..."
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold mb-1">
-              WhatsApp Display
+              Footer Copyright Text
             </label>
             <input
-              dir="ltr"
-              value={settings.contact.whatsappDisplay}
+              value={settings.contact.copyrightText || ""}
               onChange={(e) =>
                 setSettings({
                   ...settings,
                   contact: {
                     ...settings.contact,
-                    whatsappDisplay: e.target.value,
-                    whatsappNumber: e.target.value.replace(/[^0-9]/g, ""),
+                    copyrightText: e.target.value,
                   },
                 })
               }
+              placeholder="© 2026 Business Support and Security. All rights reserved."
               className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Email</label>
-            <input
-              dir="ltr"
-              value={settings.contact.email}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  contact: { ...settings.contact, email: e.target.value },
-                })
-              }
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Address</label>
-            <input
-              value={settings.contact.address}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  contact: { ...settings.contact, address: e.target.value },
-                })
-              }
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
+          {tabSaveFooter}
         </div>
-      </div>
+      )}
 
-      {/* Banners & Images (Media Browser Picker) */}
-      <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
-        <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
-          Homepage Banners &amp; Visuals
-        </h3>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <ImagePickerField
-            label="Hero Background Image"
-            value={settings.appearance.heroImage}
-            media={media}
-            hideTitle
-            onChange={(url) =>
-              setSettings({
-                ...settings,
-                appearance: { ...settings.appearance, heroImage: url },
-              })
-            }
-            onMediaUploaded={onRefresh}
-          />
-          <ImagePickerField
-            label="Advisory Office Image"
-            value={settings.appearance.advisoryImage}
-            media={media}
-            hideTitle
-            onChange={(url) =>
-              setSettings({
-                ...settings,
-                appearance: { ...settings.appearance, advisoryImage: url },
-              })
-            }
-            onMediaUploaded={onRefresh}
-          />
-          <ImagePickerField
-            label="Logo Image"
-            value={settings.appearance.logoUrl}
-            media={media}
-            hideTitle
-            onChange={(url) =>
-              setSettings({
-                ...settings,
-                appearance: { ...settings.appearance, logoUrl: url },
-              })
-            }
-            onMediaUploaded={onRefresh}
-          />
+      {/* Tab 3: Banners & Images */}
+      {activeTab === "visuals" && (
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5">
+          <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
+            Homepage Banners &amp; Visuals
+          </h3>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <ImagePickerField
+              label="Hero Background Image"
+              value={settings.appearance.heroImage}
+              media={media}
+              hideTitle
+              onChange={(url) =>
+                setSettings({
+                  ...settings,
+                  appearance: { ...settings.appearance, heroImage: url },
+                })
+              }
+              onMediaUploaded={onRefresh}
+            />
+            <ImagePickerField
+              label="Advisory Office Image"
+              value={settings.appearance.advisoryImage}
+              media={media}
+              hideTitle
+              onChange={(url) =>
+                setSettings({
+                  ...settings,
+                  appearance: { ...settings.appearance, advisoryImage: url },
+                })
+              }
+              onMediaUploaded={onRefresh}
+            />
+            <ImagePickerField
+              label="Logo Image"
+              value={settings.appearance.logoUrl}
+              media={media}
+              hideTitle
+              onChange={(url) =>
+                setSettings({
+                  ...settings,
+                  appearance: { ...settings.appearance, logoUrl: url },
+                })
+              }
+              onMediaUploaded={onRefresh}
+            />
+          </div>
+          {tabSaveFooter}
         </div>
-      </div>
+      )}
 
-      {/* SEO & Digital Marketing Pixels */}
-      <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
-        <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
-          SEO, Google Analytics 4, GTM, Meta Pixel &amp; Conversion Tracking
-        </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Google Analytics 4 (G-XXXXXXXXXX)
-            </label>
-            <input
-              dir="ltr"
-              value={settings.marketing.ga4Id}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  marketing: { ...settings.marketing, ga4Id: e.target.value },
-                })
-              }
-              placeholder="G-XXXXXXXXXX"
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
+      {/* Tab 3: SEO & Digital Marketing Pixels */}
+      {activeTab === "seo" && (
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5">
+          <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
+            SEO, Google Analytics 4, GTM, Meta Pixel &amp; Conversion Tracking
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Google Analytics 4 (G-XXXXXXXXXX)
+              </label>
+              <input
+                dir="ltr"
+                value={settings.marketing.ga4Id}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    marketing: { ...settings.marketing, ga4Id: e.target.value },
+                  })
+                }
+                placeholder="G-XXXXXXXXXX"
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Google Tag Manager (GTM-XXXXXXX)
+              </label>
+              <input
+                dir="ltr"
+                value={settings.marketing.gtmId}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    marketing: { ...settings.marketing, gtmId: e.target.value },
+                  })
+                }
+                placeholder="GTM-XXXXXXX"
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Meta Pixel ID
+              </label>
+              <input
+                dir="ltr"
+                value={settings.marketing.metaPixelId}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    marketing: {
+                      ...settings.marketing,
+                      metaPixelId: e.target.value,
+                    },
+                  })
+                }
+                placeholder="123456789012345"
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Google Ads ID (AW-XXXXXXXXX)
+              </label>
+              <input
+                dir="ltr"
+                value={settings.marketing.googleAdsId}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    marketing: {
+                      ...settings.marketing,
+                      googleAdsId: e.target.value,
+                    },
+                  })
+                }
+                placeholder="AW-XXXXXXXXX"
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Google Ads Conversion Label
+              </label>
+              <input
+                dir="ltr"
+                value={settings.marketing.googleAdsConversionLabel}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    marketing: {
+                      ...settings.marketing,
+                      googleAdsConversionLabel: e.target.value,
+                    },
+                  })
+                }
+                placeholder="AbCdEfGhIjKlMn"
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Google Search Console Verification Token
+              </label>
+              <input
+                dir="ltr"
+                value={settings.marketing.searchConsoleVerification}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    marketing: {
+                      ...settings.marketing,
+                      searchConsoleVerification: e.target.value,
+                    },
+                  })
+                }
+                placeholder="google-site-verification content"
+                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
           </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Google Tag Manager (GTM-XXXXXXX)
-            </label>
-            <input
-              dir="ltr"
-              value={settings.marketing.gtmId}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  marketing: { ...settings.marketing, gtmId: e.target.value },
-                })
-              }
-              placeholder="GTM-XXXXXXX"
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Meta Pixel ID
-            </label>
-            <input
-              dir="ltr"
-              value={settings.marketing.metaPixelId}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  marketing: {
-                    ...settings.marketing,
-                    metaPixelId: e.target.value,
-                  },
-                })
-              }
-              placeholder="123456789012345"
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Google Ads ID (AW-XXXXXXXXX)
-            </label>
-            <input
-              dir="ltr"
-              value={settings.marketing.googleAdsId}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  marketing: {
-                    ...settings.marketing,
-                    googleAdsId: e.target.value,
-                  },
-                })
-              }
-              placeholder="AW-XXXXXXXXX"
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Google Ads Conversion Label
-            </label>
-            <input
-              dir="ltr"
-              value={settings.marketing.googleAdsConversionLabel}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  marketing: {
-                    ...settings.marketing,
-                    googleAdsConversionLabel: e.target.value,
-                  },
-                })
-              }
-              placeholder="AbCdEfGhIjKlMn"
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Google Search Console Verification Token
-            </label>
-            <input
-              dir="ltr"
-              value={settings.marketing.searchConsoleVerification}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  marketing: {
-                    ...settings.marketing,
-                    searchConsoleVerification: e.target.value,
-                  },
-                })
-              }
-              placeholder="google-site-verification content"
-              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
-          </div>
+          {tabSaveFooter}
         </div>
-      </div>
+      )}
 
-      {/* Live Chat & WhatsApp Settings */}
-      <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4">
-        <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
-          Live Chat &amp; Floating WhatsApp Configuration
-        </h3>
-        <div className="flex flex-wrap items-center gap-6">
-          <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
-            <input
-              type="checkbox"
-              checked={settings.liveChat.enabled}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  liveChat: { ...settings.liveChat, enabled: e.target.checked },
-                })
-              }
-            />
-            <span>Enable Live Chat</span>
-          </label>
+      {/* Tab 4: Live Chat & WhatsApp Settings */}
+      {activeTab === "chat" && (
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5">
+          <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
+            Live Chat &amp; Floating WhatsApp Configuration
+          </h3>
+          <div className="flex flex-wrap items-center gap-6">
+            <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.liveChat.enabled}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    liveChat: { ...settings.liveChat, enabled: e.target.checked },
+                  })
+                }
+              />
+              <span>Enable Live Chat</span>
+            </label>
 
-          <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
-            <input
-              type="checkbox"
-              checked={settings.liveChat.whatsappEnabled ?? true}
+            <label className="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.liveChat.whatsappEnabled ?? true}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    liveChat: {
+                      ...settings.liveChat,
+                      whatsappEnabled: e.target.checked,
+                    },
+                  })
+                }
+              />
+              <span>Enable Floating WhatsApp</span>
+            </label>
+
+            <select
+              value={settings.liveChat.provider}
               onChange={(e) =>
                 setSettings({
                   ...settings,
                   liveChat: {
                     ...settings.liveChat,
-                    whatsappEnabled: e.target.checked,
-                  },
-                })
-              }
-            />
-            <span>Enable Floating WhatsApp</span>
-          </label>
-
-          <select
-            value={settings.liveChat.provider}
-            onChange={(e) =>
-              setSettings({
-                ...settings,
-                liveChat: {
-                  ...settings.liveChat,
-                  provider: e.target.value as "builtin" | "tawk" | "crisp",
-                },
-              })
-            }
-            className="rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-          >
-            <option value="builtin">Built-in Smart Assistant</option>
-            <option value="tawk">Tawk.to Live Chat</option>
-            <option value="crisp">Crisp Live Chat</option>
-          </select>
-        </div>
-
-        {settings.liveChat.provider === "tawk" && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <input
-              placeholder="Tawk Property ID"
-              value={settings.liveChat.tawkPropertyId}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  liveChat: {
-                    ...settings.liveChat,
-                    tawkPropertyId: e.target.value,
+                    provider: e.target.value as "builtin" | "tawk" | "crisp",
                   },
                 })
               }
               className="rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-            />
+            >
+              <option value="builtin">Built-in Smart Assistant</option>
+              <option value="tawk">Tawk.to Live Chat</option>
+              <option value="crisp">Crisp Live Chat</option>
+            </select>
+          </div>
+
+          {settings.liveChat.provider === "tawk" && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <input
+                placeholder="Tawk Property ID"
+                value={settings.liveChat.tawkPropertyId}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    liveChat: {
+                      ...settings.liveChat,
+                      tawkPropertyId: e.target.value,
+                    },
+                  })
+                }
+                className="rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+              <input
+                placeholder="Tawk Widget ID"
+                value={settings.liveChat.tawkWidgetId}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    liveChat: {
+                      ...settings.liveChat,
+                      tawkWidgetId: e.target.value,
+                    },
+                  })
+                }
+                className="rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              />
+            </div>
+          )}
+
+          {settings.liveChat.provider === "crisp" && (
             <input
-              placeholder="Tawk Widget ID"
-              value={settings.liveChat.tawkWidgetId}
+              placeholder="Crisp Website ID"
+              value={settings.liveChat.crispWebsiteId}
               onChange={(e) =>
                 setSettings({
                   ...settings,
                   liveChat: {
                     ...settings.liveChat,
-                    tawkWidgetId: e.target.value,
+                    crispWebsiteId: e.target.value,
                   },
                 })
               }
-              className="rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
             />
-          </div>
-        )}
+          )}
+          {tabSaveFooter}
+        </div>
+      )}
 
-        {settings.liveChat.provider === "crisp" && (
-          <input
-            placeholder="Crisp Website ID"
-            value={settings.liveChat.crispWebsiteId}
-            onChange={(e) =>
-              setSettings({
-                ...settings,
-                liveChat: {
-                  ...settings.liveChat,
-                  crispWebsiteId: e.target.value,
-                },
-              })
-            }
-            className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-          />
-        )}
-      </div>
+      {/* Tab 6: Facebook Messenger Integration (.env controlled) */}
+      {activeTab === "facebook" && fbMessengerEnabled && (
+        <FacebookIntegrationCard onNotify={onNotify} />
+      )}
     </form>
   );
 }

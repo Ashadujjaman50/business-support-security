@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { query, queryOne } from "@/lib/db";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 
 export async function GET(
@@ -24,7 +24,7 @@ export async function GET(
   }
 
   if (
-    session.role !== "SUPER_ADMIN" &&
+    !isAdminOrSuper(session.role) &&
     chatSession.assigned_to &&
     chatSession.assigned_to !== session.userId
   ) {
@@ -55,6 +55,7 @@ export async function POST(
   const chatSession = await queryOne<{
     id: string;
     visitor_ip: string;
+    status: string;
     assigned_to: string;
     assigned_name: string;
   }>("SELECT * FROM chat_sessions WHERE id = $1", [id]);
@@ -63,9 +64,16 @@ export async function POST(
     return NextResponse.json({ error: "Chat session not found" }, { status: 404 });
   }
 
+  if (chatSession.status === "CLOSED") {
+    return NextResponse.json(
+      { error: "This chat is closed. Reopen it first to reply." },
+      { status: 400 }
+    );
+  }
+
   // Only unassigned chats or chats assigned to this moderator (or Super Admin) can be replied to
   if (
-    session.role !== "SUPER_ADMIN" &&
+    !isAdminOrSuper(session.role) &&
     chatSession.assigned_to &&
     chatSession.assigned_to !== session.userId
   ) {
@@ -152,7 +160,7 @@ export async function PATCH(
   };
 
   let assignedName = "";
-  if (body.assignedTo && session.role === "SUPER_ADMIN") {
+  if (body.assignedTo && isAdminOrSuper(session.role)) {
     const targetUser = await queryOne<{ name: string }>(
       "SELECT name FROM users WHERE id = $1",
       [body.assignedTo]
@@ -160,7 +168,7 @@ export async function PATCH(
     assignedName = targetUser?.name || "";
   }
 
-  if (session.role === "SUPER_ADMIN" && body.assignedTo !== undefined) {
+  if (isAdminOrSuper(session.role) && body.assignedTo !== undefined) {
     await query(
       `UPDATE chat_sessions
        SET assigned_to = $1, assigned_name = $2, status = $3

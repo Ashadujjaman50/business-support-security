@@ -25,11 +25,8 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
     );
   }
 
-  // 2. Seed Services (all 6 core services in EN, HI, UR)
-  const svcCountRows = await rawQuery<{ count: string | number }>(
-    "SELECT COUNT(*) AS count FROM services"
-  );
-  if (Number(svcCountRows[0]?.count ?? 0) === 0) {
+  // 2. Seed & Repair Core Services (all 6 core services in EN, BN, AR, HI, UR)
+  {
     const enItems = translations.en.servicesSection.items;
     const bnItems = translations.bn.servicesSection.items;
     const arItems = translations.ar.servicesSection.items;
@@ -43,62 +40,148 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
       const hi = hiItems[i] ?? en;
       const ur = urItems[i] ?? en;
 
-      await rawQuery(
-        `INSERT INTO services (
-          id, slug, number_label, category, sort_order, is_published,
-          authorities, timeline_i18n, title_i18n, short_desc_i18n, full_desc_i18n, bullets_i18n, seo_meta
-        ) VALUES ($1, $2, $3, $4, $5, TRUE, $6::jsonb, $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb, $11::jsonb, $12::jsonb)
-        ON CONFLICT (slug) DO NOTHING`,
-        [
-          en.id,
-          en.id,
-          en.number,
-          en.category,
-          i + 1,
-          JSON.stringify(en.authorities),
-          JSON.stringify({ en: en.timeline, bn: bn.timeline, ar: ar.timeline, hi: hi.timeline, ur: ur.timeline }),
-          JSON.stringify({ en: en.title, bn: bn.title, ar: ar.title, hi: hi.title, ur: ur.title }),
-          JSON.stringify({ en: en.shortDesc, bn: bn.shortDesc, ar: ar.shortDesc, hi: hi.shortDesc, ur: ur.shortDesc }),
-          JSON.stringify({ en: en.shortDesc, bn: bn.shortDesc, ar: ar.shortDesc, hi: hi.shortDesc, ur: ur.shortDesc }),
-          JSON.stringify({ en: en.bullets, bn: bn.bullets, ar: ar.bullets, hi: hi.bullets, ur: ur.bullets }),
-          JSON.stringify({
-            title: `${en.title} | Business Support and Security`,
-            description: en.shortDesc,
-          }),
-        ]
-      );
+      const timelineJson = JSON.stringify({
+        en: en.timeline,
+        bn: bn.timeline,
+        ar: ar.timeline,
+        hi: hi.timeline,
+        ur: ur.timeline,
+      });
+      const titleJson = JSON.stringify({
+        en: en.title,
+        bn: bn.title,
+        ar: ar.title,
+        hi: hi.title,
+        ur: ur.title,
+      });
+      const shortDescJson = JSON.stringify({
+        en: en.shortDesc,
+        bn: bn.shortDesc,
+        ar: ar.shortDesc,
+        hi: hi.shortDesc,
+        ur: ur.shortDesc,
+      });
+      const bulletsJson = JSON.stringify({
+        en: en.bullets,
+        bn: bn.bullets,
+        ar: ar.bullets,
+        hi: hi.bullets,
+        ur: ur.bullets,
+      });
+
+      const existingSvc = await rawQuery<{
+        id: string;
+        title_i18n: Record<string, string>;
+        short_desc_i18n: Record<string, string>;
+      }>("SELECT id, title_i18n, short_desc_i18n FROM services WHERE slug = $1", [
+        en.id,
+      ]);
+
+      if (existingSvc.length === 0) {
+        await rawQuery(
+          `INSERT INTO services (
+            id, slug, number_label, category, sort_order, is_published,
+            authorities, timeline_i18n, title_i18n, short_desc_i18n, full_desc_i18n, bullets_i18n, seo_meta
+          ) VALUES ($1, $2, $3, $4, $5, TRUE, $6::jsonb, $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb, $11::jsonb, $12::jsonb)
+          ON CONFLICT (slug) DO NOTHING`,
+          [
+            en.id,
+            en.id,
+            en.number,
+            en.category,
+            i + 1,
+            JSON.stringify(en.authorities),
+            timelineJson,
+            titleJson,
+            shortDescJson,
+            shortDescJson,
+            bulletsJson,
+            JSON.stringify({
+              title: `${en.title} | Business Support and Security`,
+              description: en.shortDesc,
+            }),
+          ]
+        );
+      } else {
+        const rowStr = JSON.stringify(existingSvc[0]);
+        const hasMojibake = /à¤|à¦|à§|â€“|Ø§|Ù„/.test(rowStr);
+        const missingLangs =
+          !existingSvc[0].title_i18n?.bn || !existingSvc[0].title_i18n?.ar;
+        if (hasMojibake || missingLangs) {
+          await rawQuery(
+            `UPDATE services
+             SET timeline_i18n = $1::jsonb,
+                 title_i18n = $2::jsonb,
+                 short_desc_i18n = $3::jsonb,
+                 full_desc_i18n = $4::jsonb,
+                 bullets_i18n = $5::jsonb,
+                 updated_at = NOW()
+             WHERE id = $6`,
+            [
+              timelineJson,
+              titleJson,
+              shortDescJson,
+              shortDescJson,
+              bulletsJson,
+              existingSvc[0].id,
+            ]
+          );
+        }
+      }
     }
   }
 
-  // 3. Seed FAQs
-  const faqCountRows = await rawQuery<{ count: string | number }>(
-    "SELECT COUNT(*) AS count FROM faqs"
-  );
-  if (Number(faqCountRows[0]?.count ?? 0) === 0) {
+  // 3. Seed & Repair FAQs (EN, BN, AR, HI, UR)
+  {
     const enFaqs = translations.en.contactPage.faqs;
+    const bnFaqs = translations.bn.contactPage.faqs;
+    const arFaqs = translations.ar.contactPage.faqs;
     const hiFaqs = translations.hi.contactPage.faqs;
     const urFaqs = translations.ur.contactPage.faqs;
 
     for (let i = 0; i < enFaqs.length; i++) {
-      await rawQuery(
-        `INSERT INTO faqs (id, category, sort_order, is_published, question_i18n, answer_i18n)
-         VALUES ($1, $2, $3, TRUE, $4::jsonb, $5::jsonb)`,
-        [
-          `faq-${i + 1}`,
-          i < 2 ? "Licensing & MISA" : "Setup & Compliance",
-          i + 1,
-          JSON.stringify({
-            en: enFaqs[i].q,
-            hi: hiFaqs[i]?.q ?? enFaqs[i].q,
-            ur: urFaqs[i]?.q ?? enFaqs[i].q,
-          }),
-          JSON.stringify({
-            en: enFaqs[i].a,
-            hi: hiFaqs[i]?.a ?? enFaqs[i].a,
-            ur: urFaqs[i]?.a ?? enFaqs[i].a,
-          }),
-        ]
-      );
+      const faqId = `faq-${i + 1}`;
+      const qJson = JSON.stringify({
+        en: enFaqs[i].q,
+        bn: bnFaqs[i]?.q ?? enFaqs[i].q,
+        ar: arFaqs[i]?.q ?? enFaqs[i].q,
+        hi: hiFaqs[i]?.q ?? enFaqs[i].q,
+        ur: urFaqs[i]?.q ?? enFaqs[i].q,
+      });
+      const aJson = JSON.stringify({
+        en: enFaqs[i].a,
+        bn: bnFaqs[i]?.a ?? enFaqs[i].a,
+        ar: arFaqs[i]?.a ?? enFaqs[i].a,
+        hi: hiFaqs[i]?.a ?? enFaqs[i].a,
+        ur: urFaqs[i]?.a ?? enFaqs[i].a,
+      });
+
+      const existingFaq = await rawQuery<{
+        id: string;
+        question_i18n: Record<string, string>;
+      }>("SELECT id, question_i18n FROM faqs WHERE id = $1", [faqId]);
+
+      if (existingFaq.length === 0) {
+        await rawQuery(
+          `INSERT INTO faqs (id, category, sort_order, is_published, question_i18n, answer_i18n)
+           VALUES ($1, $2, $3, TRUE, $4::jsonb, $5::jsonb)`,
+          [
+            faqId,
+            i < 2 ? "Licensing & MISA" : "Setup & Compliance",
+            i + 1,
+            qJson,
+            aJson,
+          ]
+        );
+      } else if (
+        !existingFaq[0].question_i18n?.bn ||
+        !existingFaq[0].question_i18n?.ar
+      ) {
+        await rawQuery(
+          `UPDATE faqs SET question_i18n = $1::jsonb, answer_i18n = $2::jsonb, updated_at = NOW() WHERE id = $3`,
+          [qJson, aJson, faqId]
+        );
+      }
     }
   }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -8,8 +8,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const sessions =
-    session.role === "SUPER_ADMIN"
+  const sessions = isAdminOrSuper(session.role)
       ? await query(
           `SELECT s.*,
             (SELECT message FROM chat_messages m WHERE m.session_id = s.id ORDER BY m.created_at DESC LIMIT 1) AS last_message

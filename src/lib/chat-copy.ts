@@ -39,6 +39,12 @@ export interface ChatCopy {
     no: string;
     switchedNotice: string;
   };
+  closedAlert: {
+    title: string;
+    ratePrompt: string;
+    thanks: string;
+    startNewBtn: string;
+  };
 }
 
 export const CHAT_COPY: Record<Lang, ChatCopy> = {
@@ -65,6 +71,12 @@ export const CHAT_COPY: Record<Lang, ChatCopy> = {
       no: "No, keep current",
       switchedNotice: "Chat language switched to English. How can we assist you?",
     },
+    closedAlert: {
+      title: "This chat has been closed.",
+      ratePrompt: "Please rate your experience:",
+      thanks: "Thank you for your feedback!",
+      startNewBtn: "Start New Chat",
+    },
   },
   bn: {
     welcome:
@@ -88,6 +100,12 @@ export const CHAT_COPY: Record<Lang, ChatCopy> = {
       yes: "হ্যাঁ, বাংলায় পরিবর্তন করুন",
       no: "না, আগের ভাষাই থাকুক",
       switchedNotice: "চ্যাটের ভাষা বাংলায় পরিবর্তন করা হয়েছে। কীভাবে সাহায্য করতে পারি?",
+    },
+    closedAlert: {
+      title: "এই চ্যাটটি ক্লোজ করা হয়েছে।",
+      ratePrompt: "অনুগ্রহ করে আমাদের সার্ভিস রেটিং দিন:",
+      thanks: "আপনার মূল্যবান মতামতের জন্য ধন্যবাদ!",
+      startNewBtn: "নতুন চ্যাট শুরু করুন",
     },
   },
   ar: {
@@ -113,6 +131,12 @@ export const CHAT_COPY: Record<Lang, ChatCopy> = {
       no: "لا، الإبقاء على الحالية",
       switchedNotice: "تم تغيير لغة المحادثة إلى العربية. كيف يمكننا مساعدتك؟",
     },
+    closedAlert: {
+      title: "تم إغلاق هذه المحادثة.",
+      ratePrompt: "يرجى تقييم تجربتك معنا:",
+      thanks: "شكراً لك على تقييمك!",
+      startNewBtn: "بدء محادثة جديدة",
+    },
   },
   hi: {
     welcome:
@@ -137,6 +161,12 @@ export const CHAT_COPY: Record<Lang, ChatCopy> = {
       no: "नहीं, यही रहने दें",
       switchedNotice: "चैट की भाषा हिन्दी में बदल दी गई है। हम आपकी क्या मदद कर सकते हैं?",
     },
+    closedAlert: {
+      title: "यह चैट बंद कर दी गई है।",
+      ratePrompt: "कृपया अपने अनुभव को रेट करें:",
+      thanks: "आपकी प्रतिक्रिया के लिए धन्यवाद!",
+      startNewBtn: "नई चैट शुरू करें",
+    },
   },
   ur: {
     welcome:
@@ -160,6 +190,12 @@ export const CHAT_COPY: Record<Lang, ChatCopy> = {
       yes: "ہاں، اردو میں تبدیل کریں",
       no: "نہیں، موجودہ زبان رکھیں",
       switchedNotice: "چیٹ کی زبان اردو میں تبدیل کر دی گئی ہے۔ ہم آپ کی کیا مدد کر سکتے ہیں؟",
+    },
+    closedAlert: {
+      title: "یہ چیٹ بند کر دی گئی ہے۔",
+      ratePrompt: "براہِ کرم اپنے تجربے کی درجہ بندی کریں:",
+      thanks: "آپ کی رائے کا شکریہ!",
+      startNewBtn: "نئی چیٹ شروع کریں",
     },
   },
 };

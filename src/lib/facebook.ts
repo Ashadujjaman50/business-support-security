@@ -1,0 +1,92 @@
+import { query, queryOne } from "./db";
+
+export interface FacebookIntegrationConfig {
+  connected: boolean;
+  pageId: string;
+  pageName: string;
+  pageCategory?: string;
+  pageAccessToken: string;
+  autoReplyEnabled: boolean;
+  connectedAt?: string;
+}
+
+const DEFAULT_FB_CONFIG: FacebookIntegrationConfig = {
+  connected: false,
+  pageId: "",
+  pageName: "",
+  pageCategory: "",
+  pageAccessToken: "",
+  autoReplyEnabled: true,
+};
+
+export function isFacebookMessengerEnabled(): boolean {
+  return process.env.FACEBOOK_MESSENGER_ENABLED === "true";
+}
+
+export function isFacebookOAuthConfigured(): boolean {
+  return Boolean(
+    process.env.FACEBOOK_APP_ID?.trim() &&
+      process.env.FACEBOOK_APP_SECRET?.trim()
+  );
+}
+
+export async function getFacebookIntegration(): Promise<FacebookIntegrationConfig> {
+  const row = await queryOne<{ value: FacebookIntegrationConfig }>(
+    "SELECT value FROM site_settings WHERE key = 'facebook'"
+  );
+  return { ...DEFAULT_FB_CONFIG, ...(row?.value || {}) };
+}
+
+export async function saveFacebookIntegration(
+  cfg: FacebookIntegrationConfig
+): Promise<void> {
+  await query(
+    `INSERT INTO site_settings (key, value, updated_at)
+     VALUES ('facebook', $1::jsonb, NOW())
+     ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
+    [JSON.stringify(cfg)]
+  );
+}
+
+export async function sendFacebookMessengerText(
+  recipientPsid: string,
+  text: string,
+  pageAccessToken: string
+): Promise<{ ok: boolean; messageId?: string; error?: string }> {
+  if (!pageAccessToken || pageAccessToken.startsWith("demo_")) {
+    return { ok: true, messageId: `local_${Date.now()}` };
+  }
+
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(
+        pageAccessToken
+      )}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipient: { id: recipientPsid },
+          messaging_type: "RESPONSE",
+          message: { text },
+        }),
+      }
+    );
+    const data = (await res.json()) as {
+      message_id?: string;
+      error?: { message?: string };
+    };
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data.error?.message || "Facebook Graph API error",
+      };
+    }
+    return { ok: true, messageId: data.message_id };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}

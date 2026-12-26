@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
 import { leadInputSchema } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { dispatchOutboundWebhook } from "@/lib/webhooks";
@@ -11,8 +11,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const leads =
-    session.role === "SUPER_ADMIN"
+  const leads = isAdminOrSuper(session.role)
       ? await query("SELECT * FROM leads ORDER BY created_at DESC")
       : await query(
           "SELECT * FROM leads WHERE assigned_to = $1 ORDER BY created_at DESC",

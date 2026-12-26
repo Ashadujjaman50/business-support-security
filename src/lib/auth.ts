@@ -12,6 +12,10 @@ export interface AdminSession {
   exp: number;
 }
 
+export function isAdminOrSuper(role?: string): boolean {
+  return role === "SUPER_ADMIN" || role === "ADMIN";
+}
+
 function getSecret(): string {
   return (
     process.env.AUTH_SECRET?.trim() ||

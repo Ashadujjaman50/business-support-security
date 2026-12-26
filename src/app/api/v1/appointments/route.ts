@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
 import { appointmentInputSchema } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { dispatchOutboundWebhook } from "@/lib/webhooks";
@@ -11,9 +11,14 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const appointments = await query(
-    "SELECT * FROM appointments ORDER BY preferred_date ASC, created_at DESC"
-  );
+  const appointments = isAdminOrSuper(session.role)
+    ? await query(
+        "SELECT * FROM appointments ORDER BY preferred_date ASC, created_at DESC"
+      )
+    : await query(
+        "SELECT * FROM appointments WHERE assigned_to = $1 ORDER BY preferred_date ASC, created_at DESC",
+        [session.userId]
+      );
   return NextResponse.json({ appointments });
 }
 

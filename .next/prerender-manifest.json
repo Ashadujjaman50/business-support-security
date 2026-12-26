@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 94934,
+      "htmlSize": 94463,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -62,7 +62,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 34043,
+      "htmlSize": 33834,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 42681,
+      "htmlSize": 42210,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -146,7 +146,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 34571,
+      "htmlSize": 34362,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -174,7 +174,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 40023,
+      "htmlSize": 39814,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -202,7 +202,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 45999,
+      "htmlSize": 45528,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -262,7 +262,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 44592,
+      "htmlSize": 44104,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -322,7 +322,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 65774,
+      "htmlSize": 63993,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -350,8 +350,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "644521843f5db389463206f088ec674b",
-    "previewModeSigningKey": "3c88f00b0552813b70e8a320aea40b2422bea52eae3d10ce7ec97e35ced97be5",
-    "previewModeEncryptionKey": "8da0790bf9dd36c8af03edd445eb9c7373469dd4617c1721f73bc50a3c4ceffb"
+    "previewModeId": "dc068badd5d82c8f69cdad202810a4a6",
+    "previewModeSigningKey": "e1ed5e967fb5af45fc6019184b85a08a2c3b392dbc8e74753fbedbe8c1c2e1ee",
+    "previewModeEncryptionKey": "ba162dbce9917499292046f28cc4aec2a18ef59166fd461c8eee22ae02b4926c"
   }
 }

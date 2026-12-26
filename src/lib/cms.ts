@@ -61,7 +61,7 @@ export interface DbTeamUser {
   id: string;
   name: string;
   email: string;
-  role: "SUPER_ADMIN" | "MODERATOR";
+  role: "SUPER_ADMIN" | "ADMIN" | "MODERATOR";
   is_active: boolean;
   last_login_at: string | null;
   created_at: string;
@@ -135,6 +135,7 @@ export interface DbAppointment {
   meeting_type: string;
   notes: string;
   status: string;
+  assigned_to: string;
   created_at: string;
 }
 
@@ -158,6 +159,7 @@ export interface AllSiteSettings {
     email: string;
     address: string;
     hours: string;
+    copyrightText?: string;
     socials: {
       facebook: string;
       instagram: string;

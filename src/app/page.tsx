@@ -14,7 +14,6 @@ import {
   MapPin,
   Phone,
   Mail,
-  MessageCircle,
   Clock,
   XCircle,
   Briefcase,
@@ -27,6 +26,7 @@ import { trackConversion } from "@/lib/analytics";
 import { QuoteForm } from "@/components/QuoteForm";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { SetupJourneyCard } from "@/components/SetupJourneyCard";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 const SERVICE_ICONS = [
   Building2,
@@ -490,7 +490,7 @@ export default function HomePage() {
                   className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-4 hover:border-emerald-500 transition-colors"
                 >
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                    <MessageCircle className="h-5 w-5" />
+                    <WhatsAppIcon className="h-6 w-6" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">

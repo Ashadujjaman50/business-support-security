@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Plus, Pencil, Trash2, Check, X, ExternalLink } from "lucide-react";
 import type { DbFaq, DbMediaAsset, DbPage, DbPost, DbTestimonial } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
+import { useConfirm } from "./ConfirmModal";
 
 export function PagesManager({
   pages,
@@ -16,6 +17,7 @@ export function PagesManager({
 }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { askConfirm, confirmModal } = useConfirm();
   const [form, setForm] = useState({
     slug: "",
     isPublished: true,
@@ -124,7 +126,12 @@ export function PagesManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this landing page?")) return;
+    const ok = await askConfirm({
+      title: "Delete Landing Page",
+      message: "Are you sure you want to delete this landing page?",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
     const res = await fetch(`/api/v1/pages/${id}`, { method: "DELETE" });
     if (res.ok) {
       onNotify("Page deleted.");
@@ -134,6 +141,7 @@ export function PagesManager({
 
   return (
     <div className="space-y-5">
+      {confirmModal}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-[#0B1F4D]">
@@ -389,6 +397,7 @@ export function PostsManager({
 }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { askConfirm, confirmModal } = useConfirm();
   const [form, setForm] = useState({
     slug: "",
     category: "Licensing",
@@ -488,7 +497,12 @@ export function PostsManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this blog post?")) return;
+    const ok = await askConfirm({
+      title: "Delete Article",
+      message: "Are you sure you want to delete this blog post?",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
     const res = await fetch(`/api/v1/posts/${id}`, { method: "DELETE" });
     if (res.ok) {
       onNotify("Article deleted.");
@@ -498,6 +512,7 @@ export function PostsManager({
 
   return (
     <div className="space-y-5">
+      {confirmModal}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-[#0B1F4D]">
@@ -769,6 +784,7 @@ export function FaqsManager({
 }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { askConfirm, confirmModal } = useConfirm();
   const [form, setForm] = useState({
     category: "General",
     sortOrder: 1,
@@ -846,7 +862,12 @@ export function FaqsManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this FAQ?")) return;
+    const ok = await askConfirm({
+      title: "Delete FAQ",
+      message: "Are you sure you want to delete this FAQ?",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
     await fetch(`/api/v1/faqs/${id}`, { method: "DELETE" });
     onNotify("FAQ deleted.");
     await onRefresh();
@@ -854,6 +875,7 @@ export function FaqsManager({
 
   return (
     <div className="space-y-5">
+      {confirmModal}
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-extrabold text-[#0B1F4D]">
           FAQ Manager ({faqs.length})
@@ -1010,6 +1032,7 @@ export function TestimonialsManager({
 }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { askConfirm, confirmModal } = useConfirm();
   const [form, setForm] = useState({
     clientName: "",
     companyOrCountry: "",
@@ -1075,7 +1098,12 @@ export function TestimonialsManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this review?")) return;
+    const ok = await askConfirm({
+      title: "Delete Review",
+      message: "Are you sure you want to delete this client review?",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
     await fetch(`/api/v1/testimonials/${id}`, { method: "DELETE" });
     onNotify("Review deleted.");
     await onRefresh();
@@ -1083,6 +1111,7 @@ export function TestimonialsManager({
 
   return (
     <div className="space-y-5">
+      {confirmModal}
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-extrabold text-[#0B1F4D]">
           Testimonials &amp; Client Reviews ({testimonials.length})

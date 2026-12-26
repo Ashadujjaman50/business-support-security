@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, MessageCircle, Send } from "lucide-react";
+import { CheckCircle2, Send } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
 import { trackConversion } from "@/lib/analytics";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
   const { lang, t } = useLanguage();
@@ -119,7 +120,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
             }
             className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#25D366] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1ebe5d] transition-colors"
           >
-            <MessageCircle className="h-4 w-4" />
+            <WhatsAppIcon className="h-4 w-4" />
             <span>{t.quoteSection.openWhatsappBtn}</span>
           </a>
           <button

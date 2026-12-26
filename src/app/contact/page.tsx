@@ -5,7 +5,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  MessageCircle,
   Clock,
   ChevronDown,
 } from "lucide-react";
@@ -14,6 +13,7 @@ import { useSiteData } from "@/lib/site-data";
 import { COMPANY } from "@/lib/translations";
 import { trackConversion } from "@/lib/analytics";
 import { QuoteForm } from "@/components/QuoteForm";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export default function ContactPage() {
   const { lang, t } = useLanguage();
@@ -66,7 +66,7 @@ export default function ContactPage() {
                 className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-emerald-500 transition-colors"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <MessageCircle className="h-6 w-6" />
+                  <WhatsAppIcon className="h-6 w-6" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-slate-500">

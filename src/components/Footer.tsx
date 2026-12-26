@@ -67,11 +67,11 @@ export function Footer() {
     { key: "instagram", label: "Instagram", href: c.socials.instagram },
     { key: "tiktok", label: "TikTok", href: c.socials.tiktok },
     { key: "youtube", label: "YouTube", href: c.socials.youtube },
-  ];
+  ].filter((item) => Boolean(item.href?.trim()));
 
   return (
     <footer className="bg-[#071535] text-slate-300 border-t border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12 items-stretch">
           {/* Column 1: Brand, Contact & Social Icons */}
           <div className="lg:col-span-3 space-y-5">
@@ -235,7 +235,7 @@ export function Footer() {
 
         {/* Bottom Copyright Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
-          <p>© 2026 {t.footer.rights}</p>
+          <p>{c.copyrightText?.trim() || `© 2026 ${t.footer.rights}`}</p>
           <div className="flex items-center gap-4">
             <a
               href={COMPANY.mapsUrl}

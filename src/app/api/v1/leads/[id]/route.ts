@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { query, queryOne } from "@/lib/db";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isAdminOrSuper } from "@/lib/auth";
 import { leadUpdateSchema } from "@/lib/validation";
 import { logActivity } from "@/lib/activity";
 
@@ -26,7 +26,7 @@ export async function PATCH(
   }
 
   if (
-    session.role !== "SUPER_ADMIN" &&
+    !isAdminOrSuper(session.role) &&
     existing.assigned_to !== session.userId
   ) {
     return NextResponse.json(
@@ -42,7 +42,7 @@ export async function PATCH(
   }
 
   const nextAssignedTo =
-    session.role === "SUPER_ADMIN" && parsed.data.assignedTo !== undefined
+    isAdminOrSuper(session.role) && parsed.data.assignedTo !== undefined
       ? parsed.data.assignedTo
       : existing.assigned_to || "";
 
@@ -81,7 +81,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const session = await getAdminSession();
-  if (!session || session.role !== "SUPER_ADMIN") {
+  if (!session || !isAdminOrSuper(session.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

@@ -6,7 +6,7 @@ import { logActivity } from "@/lib/activity";
 
 const updateUserSchema = z.object({
   isActive: z.boolean().optional(),
-  role: z.enum(["SUPER_ADMIN", "MODERATOR"]).optional(),
+  role: z.enum(["SUPER_ADMIN", "ADMIN", "MODERATOR"]).optional(),
 });
 
 export async function PATCH(

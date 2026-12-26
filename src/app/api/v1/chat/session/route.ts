@@ -80,6 +80,9 @@ export async function POST(req: NextRequest) {
       lang?: string;
       initLang?: string;
       confirmLang?: string;
+      reopen?: boolean;
+      rating?: number;
+      ratingNote?: string;
       selectedService?: string;
       message?: string;
       visitorName?: string;
@@ -127,15 +130,62 @@ export async function POST(req: NextRequest) {
     }
     const copy = CHAT_COPY[activeLang] || CHAT_COPY.en;
 
-    const nextService = body.selectedService?.trim() || session.selected_service;
+    // Handle star rating submission on closed chat
+    if (typeof body.rating === "number" && body.rating >= 1 && body.rating <= 5) {
+      const ratingVal = Math.round(body.rating);
+      await query(
+        `UPDATE chat_sessions SET rating = $1, rating_note = $2, last_message_at = NOW() WHERE id = $3`,
+        [ratingVal, (body.ratingNote || "").trim(), session.id]
+      );
+      await query(
+        `INSERT INTO chat_messages (id, session_id, sender_type, sender_name, message)
+         VALUES ($1, $2, 'bot', 'BS Security Assistant', $3)`,
+        [
+          crypto.randomUUID(),
+          session.id,
+          `★ Visitor rated this chat ${ratingVal}/5.`,
+        ]
+      );
+      const updatedSession = await queryOne<ChatSessionRow>(
+        "SELECT * FROM chat_sessions WHERE id = $1",
+        [session.id]
+      );
+      const messages = await query(
+        "SELECT * FROM chat_messages WHERE session_id = $1 ORDER BY created_at ASC",
+        [session.id]
+      );
+      return NextResponse.json({ ok: true, session: updatedSession, messages });
+    }
+
+    // Reopen closed chat when visitor chooses to start a new chat (keeping message history)
+    const nextStatus =
+      body.reopen || session.status === "CLOSED"
+        ? session.assigned_to
+          ? "ASSIGNED"
+          : "OPEN"
+        : session.status;
+
+    const nextService = body.reopen
+      ? ""
+      : body.selectedService?.trim() || session.selected_service;
     const nextName = body.visitorName?.trim() || session.visitor_name;
     const nextPhone = body.visitorPhone?.trim() || session.visitor_phone;
 
     await query(
       `UPDATE chat_sessions
-       SET lang = $1, selected_service = $2, visitor_name = $3, visitor_phone = $4, visitor_ip = $5, last_message_at = NOW()
-       WHERE id = $6`,
-      [activeLang, nextService, nextName, nextPhone, ip, session.id]
+       SET lang = $1, selected_service = $2, visitor_name = $3, visitor_phone = $4, visitor_ip = $5,
+           status = $6, rating = CASE WHEN $7 THEN 0 ELSE rating END, last_message_at = NOW()
+       WHERE id = $8`,
+      [
+        activeLang,
+        nextService,
+        nextName,
+        nextPhone,
+        ip,
+        nextStatus,
+        Boolean(body.reopen),
+        session.id,
+      ]
     );
 
     // Handle explicit language switch confirmation ("Yes" in popup)
