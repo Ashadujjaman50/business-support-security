@@ -31,6 +31,8 @@ interface FbMessageRow {
   sender_type: "visitor" | "agent";
   sender_name: string;
   message: string;
+  attachment_type?: string;
+  attachment_url?: string;
   created_at: string;
 }
 
@@ -359,13 +361,40 @@ export function FacebookMessagesManager({
                         {m.sender_name || (isVisitor ? "Facebook User" : "Advisor")}
                       </span>
                       <div
-                        className={`max-w-[78%] rounded-xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-line ${
+                        className={`max-w-[78%] rounded-xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-line space-y-2 ${
                           isVisitor
                             ? "border border-[#E3E8F2] bg-white text-[#0D1B36]"
                             : "bg-[#1877F2] text-white"
                         }`}
                       >
-                        {m.message}
+                        {m.attachment_url && m.attachment_type === "image" && (
+                          <a
+                            href={m.attachment_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={m.attachment_url}
+                              alt="Facebook attachment"
+                              className="max-h-56 w-auto rounded-lg object-cover"
+                            />
+                          </a>
+                        )}
+                        {m.attachment_url && m.attachment_type !== "image" && (
+                          <a
+                            href={m.attachment_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block underline font-semibold"
+                          >
+                            Open {m.attachment_type || "Attachment"} ↗
+                          </a>
+                        )}
+                        {!(m.attachment_url && (m.message === "📷 Image" || m.message.startsWith("📎 "))) && (
+                          <span>{m.message}</span>
+                        )}
                       </div>
                     </div>
                   );

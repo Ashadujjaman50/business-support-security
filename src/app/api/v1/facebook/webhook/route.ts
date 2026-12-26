@@ -21,10 +21,20 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ error: "Verification failed" }, { status: 403 });
 }
 
+interface FbAttachment {
+  type?: string;
+  payload?: { url?: string };
+}
+
 interface FbMessagingEvent {
   sender?: { id?: string };
   recipient?: { id?: string };
-  message?: { mid?: string; text?: string; is_echo?: boolean };
+  message?: {
+    mid?: string;
+    text?: string;
+    is_echo?: boolean;
+    attachments?: FbAttachment[];
+  };
   postback?: { title?: string; payload?: string };
 }
 
@@ -52,14 +62,24 @@ export async function POST(req: NextRequest) {
       for (const ev of events) {
         if (ev.message?.is_echo) continue;
         const senderPsid = ev.sender?.id;
-        const text = (
+        const firstAttachment = ev.message?.attachments?.[0];
+        const attachmentType = firstAttachment?.type || "";
+        const attachmentUrl = firstAttachment?.payload?.url || "";
+        const rawText = (
           ev.message?.text ||
           ev.postback?.title ||
           ev.postback?.payload ||
           ""
         ).trim();
+        const text =
+          rawText ||
+          (attachmentUrl
+            ? attachmentType === "image"
+              ? "📷 Image"
+              : `📎 ${attachmentType || "Attachment"}`
+            : "");
 
-        if (!senderPsid || !text) continue;
+        if (!senderPsid || (!text && !attachmentUrl)) continue;
 
         let conv = await queryOne<{
           id: string;
@@ -141,14 +161,16 @@ export async function POST(req: NextRequest) {
         }
 
         await query(
-          `INSERT INTO fb_messages (id, conversation_id, mid, sender_type, sender_name, message)
-           VALUES ($1, $2, $3, 'visitor', $4, $5)`,
+          `INSERT INTO fb_messages (id, conversation_id, mid, sender_type, sender_name, message, attachment_type, attachment_url)
+           VALUES ($1, $2, $3, 'visitor', $4, $5, $6, $7)`,
           [
             crypto.randomUUID(),
             conv.id,
             ev.message?.mid || "",
             senderName || conv.sender_name || `FB User (${senderPsid.slice(-6)})`,
             text,
+            attachmentType,
+            attachmentUrl,
           ]
         );
       }

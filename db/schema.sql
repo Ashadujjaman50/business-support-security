@@ -173,8 +173,13 @@ CREATE TABLE IF NOT EXISTS fb_messages (
   sender_type TEXT NOT NULL,
   sender_name TEXT DEFAULT '',
   message TEXT NOT NULL,
+  attachment_type TEXT DEFAULT '',
+  attachment_url TEXT DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE fb_messages ADD COLUMN IF NOT EXISTS attachment_type TEXT DEFAULT '';
+ALTER TABLE fb_messages ADD COLUMN IF NOT EXISTS attachment_url TEXT DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_fb_conv_last ON fb_conversations(last_message_at DESC);
 CREATE INDEX IF NOT EXISTS idx_fb_msg_conv ON fb_messages(conversation_id, created_at ASC);
