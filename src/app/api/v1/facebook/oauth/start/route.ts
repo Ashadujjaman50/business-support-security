@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
 
   const origin = getPublicOrigin(req);
   const redirectUri = `${origin}/api/v1/facebook/oauth/callback`;
-  const scope = "pages_show_list,pages_messaging,pages_manage_metadata";
+  const scope =
+    "pages_show_list,pages_messaging,pages_manage_metadata,pages_read_engagement";
   const oauthUrl = `https://www.facebook.com/v21.0/dialog/oauth?client_id=${encodeURIComponent(
     appId
   )}&redirect_uri=${encodeURIComponent(
