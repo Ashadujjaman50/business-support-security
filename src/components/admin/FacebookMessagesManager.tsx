@@ -23,6 +23,7 @@ export interface FbConversationRow {
   assigned_name: string;
   last_message_at: string;
   last_message?: string;
+  last_sender_type?: string;
 }
 
 interface FbMessageRow {
@@ -113,7 +114,7 @@ export function FacebookMessagesManager({
     const timer = setInterval(() => {
       fetchConversations();
       fetchMessages(selectedId);
-    }, 5000);
+    }, 2500);
     return () => {
       cancelled = true;
       clearInterval(timer);

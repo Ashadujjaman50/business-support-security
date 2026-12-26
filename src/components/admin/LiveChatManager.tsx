@@ -29,6 +29,7 @@ export interface AdminChatSession {
   last_message_at: string;
   created_at: string;
   last_message?: string;
+  last_sender_type?: string;
 }
 
 interface AdminChatMessage {
@@ -134,14 +135,14 @@ export function LiveChatManager({
     setErrorMsg("");
   };
 
-  // Live 5s polling for sessions & active thread
+  // Live 2.5s polling for sessions & active thread
   useEffect(() => {
     const timer = setInterval(() => {
       fetchSessions();
       if (selectedId) {
         fetchMessages(selectedId);
       }
-    }, 5000);
+    }, 2500);
     return () => clearInterval(timer);
   }, [selectedId, fetchSessions, fetchMessages]);
 

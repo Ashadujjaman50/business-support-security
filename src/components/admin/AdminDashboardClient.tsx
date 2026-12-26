@@ -264,6 +264,35 @@ export function AdminDashboardClient({
     };
   }, [loadAll]);
 
+  // Live 3s background polling for Live Chat & Facebook sidebar count badges
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const [chatRes, fbRes] = await Promise.all([
+          fetch("/api/v1/chat/admin", { cache: "no-store" }),
+          fbMessengerEnabled
+            ? fetch("/api/v1/facebook/conversations", { cache: "no-store" })
+            : Promise.resolve(null),
+        ]);
+        if (chatRes.ok) {
+          const chatData = await chatRes.json();
+          if (Array.isArray(chatData.sessions)) {
+            setChatSessions(chatData.sessions);
+          }
+        }
+        if (fbRes && fbRes.ok) {
+          const fbData = await fbRes.json();
+          if (Array.isArray(fbData.conversations)) {
+            setFbConversations(fbData.conversations);
+          }
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [fbMessengerEnabled]);
+
   const selectTab = useCallback((nextTab: TabId) => {
     setTab(nextTab);
     setPageAction(null);
@@ -344,7 +373,9 @@ export function AdminDashboardClient({
           label: "Live Chat",
           icon: MessageSquare,
           badge: chatSessions.filter(
-            (c) => c.status !== "CLOSED" && !c.assigned_to
+            (c) =>
+              c.status !== "CLOSED" &&
+              (!c.assigned_to || c.last_sender_type === "visitor")
           ).length,
         },
         ...(fbMessengerEnabled
@@ -354,7 +385,9 @@ export function AdminDashboardClient({
                 label: "Facebook Messages",
                 icon: MessagesSquare,
                 badge: fbConversations.filter(
-                  (c) => c.status !== "CLOSED" && !c.assigned_to
+                  (c) =>
+                    c.status !== "CLOSED" &&
+                    (!c.assigned_to || c.last_sender_type === "visitor")
                 ).length,
               },
             ]
