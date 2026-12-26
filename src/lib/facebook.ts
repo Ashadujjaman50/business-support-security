@@ -117,3 +117,61 @@ export async function sendFacebookMessengerText(
     };
   }
 }
+
+export async function sendFacebookMessengerAttachment(
+  recipientPsid: string,
+  attachmentType: "image" | "audio" | "video" | "file",
+  fileBuffer: Buffer,
+  filename: string,
+  mimeType: string,
+  pageAccessToken: string,
+  pageId?: string
+): Promise<{ ok: boolean; messageId?: string; error?: string }> {
+  if (!pageAccessToken || pageAccessToken.startsWith("demo_")) {
+    return { ok: true, messageId: `local_att_${Date.now()}` };
+  }
+
+  const endpoint = pageId
+    ? `https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/messages`
+    : "https://graph.facebook.com/v21.0/me/messages";
+
+  try {
+    const form = new FormData();
+    form.append("recipient", JSON.stringify({ id: recipientPsid }));
+    form.append("messaging_type", "RESPONSE");
+    form.append(
+      "message",
+      JSON.stringify({
+        attachment: {
+          type: attachmentType,
+          payload: { is_reusable: true },
+        },
+      })
+    );
+    const blob = new Blob([new Uint8Array(fileBuffer)], {
+      type: mimeType || "application/octet-stream",
+    });
+    form.append("filedata", blob, filename);
+
+    const res = await fetch(
+      `${endpoint}?access_token=${encodeURIComponent(pageAccessToken)}`,
+      { method: "POST", body: form }
+    );
+    const data = (await res.json()) as {
+      message_id?: string;
+      error?: { message?: string };
+    };
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data.error?.message || "Facebook attachment upload failed",
+      };
+    }
+    return { ok: true, messageId: data.message_id };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}

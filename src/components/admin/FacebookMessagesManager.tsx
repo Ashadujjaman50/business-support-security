@@ -9,6 +9,12 @@ import {
   Clock,
   Lock,
   MessageSquare,
+  Paperclip,
+  Mic,
+  Square,
+  Play,
+  Pause,
+  X,
 } from "lucide-react";
 import type { DbTeamUser } from "@/lib/cms";
 
@@ -37,6 +43,107 @@ interface FbMessageRow {
   created_at: string;
 }
 
+const WAVE_BARS = [4, 8, 13, 18, 11, 20, 15, 22, 16, 12, 19, 10, 14, 7];
+
+function formatDuration(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+function VoiceMessagePlayer({
+  src,
+  isAgent,
+}: {
+  src: string;
+  isAgent: boolean;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+
+  const togglePlay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+    } else {
+      void audio.play();
+    }
+  };
+
+  const progressRatio = duration > 0 ? currentTime / duration : 0;
+
+  return (
+    <div
+      className={`flex items-center gap-2.5 rounded-full px-3 py-1.5 min-w-[205px] ${
+        isAgent
+          ? "bg-[#1877F2] text-white"
+          : "bg-[#F1F5F9] text-[#0D1B36]"
+      }`}
+    >
+      <audio
+        ref={audioRef}
+        src={src}
+        preload="metadata"
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => {
+          setPlaying(false);
+          setCurrentTime(0);
+        }}
+      />
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? "Pause voice message" : "Play voice message"}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-105 ${
+          isAgent
+            ? "bg-white text-[#1877F2]"
+            : "bg-[#1877F2] text-white"
+        }`}
+      >
+        {playing ? (
+          <Pause className="h-3.5 w-3.5 fill-current" />
+        ) : (
+          <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+        )}
+      </button>
+
+      <div className="flex flex-1 items-center gap-[2.5px] h-6">
+        {WAVE_BARS.map((h, idx) => {
+          const active = idx / WAVE_BARS.length <= progressRatio;
+          return (
+            <span
+              key={idx}
+              style={{ height: `${h}px` }}
+              className={`w-[3px] rounded-full transition-colors ${
+                isAgent
+                  ? active
+                    ? "bg-white"
+                    : "bg-white/45"
+                  : active
+                  ? "bg-[#1877F2]"
+                  : "bg-[#1877F2]/35"
+              }`}
+            />
+          );
+        })}
+      </div>
+
+      <span className="text-[11px] font-bold tabular-nums shrink-0">
+        {playing
+          ? formatDuration(currentTime)
+          : formatDuration(duration)}
+      </span>
+    </div>
+  );
+}
+
 export function FacebookMessagesManager({
   team,
   isSuperAdmin,
@@ -55,7 +162,14 @@ export function FacebookMessagesManager({
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordChunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cancelRecordRef = useRef(false);
 
   const fetchConversations = useCallback(async () => {
     try {
@@ -156,6 +270,99 @@ export function FacebookMessagesManager({
       }
     } finally {
       setSending(false);
+    }
+  };
+
+  const uploadAttachmentFile = async (file: File) => {
+    if (!selectedId || sending) return;
+    setSending(true);
+    setErrorMsg("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/v1/facebook/conversations/${selectedId}/attachment`,
+        { method: "POST", body: fd }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Failed to send attachment.");
+      } else {
+        if (Array.isArray(data.messages)) {
+          setMessages(data.messages);
+        }
+        await fetchConversations();
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    await uploadAttachmentFile(file);
+  };
+
+  const stopRecordingTimer = () => {
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+  };
+
+  const startVoiceRecording = async () => {
+    if (recording || sending) return;
+    setErrorMsg("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/ogg";
+      const recorder = new MediaRecorder(stream, { mimeType });
+      recordChunksRef.current = [];
+      cancelRecordRef.current = false;
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) recordChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        stopRecordingTimer();
+        setRecording(false);
+        setRecordSeconds(0);
+        if (cancelRecordRef.current) return;
+        const blob = new Blob(recordChunksRef.current, { type: mimeType });
+        if (blob.size === 0) return;
+        const ext = mimeType.includes("ogg") ? "ogg" : "webm";
+        const voiceFile = new File([blob], `voice-${Date.now()}.${ext}`, {
+          type: mimeType,
+        });
+        await uploadAttachmentFile(voiceFile);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+      setRecordSeconds(0);
+      recordTimerRef.current = setInterval(() => {
+        setRecordSeconds((s) => s + 1);
+      }, 1000);
+    } catch {
+      setErrorMsg("Microphone access denied or unavailable in browser.");
+    }
+  };
+
+  const finishVoiceRecording = (cancel: boolean) => {
+    cancelRecordRef.current = cancel;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    } else {
+      stopRecordingTimer();
+      setRecording(false);
+      setRecordSeconds(0);
     }
   };
 
@@ -383,19 +590,38 @@ export function FacebookMessagesManager({
                             />
                           </a>
                         )}
-                        {m.attachment_url && m.attachment_type !== "image" && (
-                          <a
-                            href={m.attachment_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block underline font-semibold"
-                          >
-                            Open {m.attachment_type || "Attachment"} ↗
-                          </a>
+                        {m.attachment_url && m.attachment_type === "audio" && (
+                          <VoiceMessagePlayer
+                            src={m.attachment_url}
+                            isAgent={!isVisitor}
+                          />
                         )}
-                        {!(m.attachment_url && (m.message === "📷 Image" || m.message.startsWith("📎 "))) && (
-                          <span>{m.message}</span>
+                        {m.attachment_url && m.attachment_type === "video" && (
+                          <video
+                            src={m.attachment_url}
+                            controls
+                            className="max-h-56 rounded-lg"
+                          />
                         )}
+                        {m.attachment_url &&
+                          m.attachment_type !== "image" &&
+                          m.attachment_type !== "audio" &&
+                          m.attachment_type !== "video" && (
+                            <a
+                              href={m.attachment_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block underline font-semibold"
+                            >
+                              {m.message || "Download Attachment"} ↗
+                            </a>
+                          )}
+                        {!(
+                          m.attachment_url &&
+                          (m.message === "📷 Image" ||
+                            m.message === "🎤 Voice message" ||
+                            m.message.startsWith("📎 "))
+                        ) && <span>{m.message}</span>}
                       </div>
                     </div>
                   );
@@ -423,8 +649,58 @@ export function FacebookMessagesManager({
                       Booked with <strong>{activeConv.assigned_name}</strong>.
                     </span>
                   </div>
+                ) : recording ? (
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#C81E3A]">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#C81E3A] animate-pulse" />
+                      <span>Recording voice... {formatDuration(recordSeconds)}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => finishVoiceRecording(true)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E3E8F2] bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        <span>Cancel</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => finishVoiceRecording(false)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#1877F2] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1465d8] cursor-pointer"
+                      >
+                        <Square className="h-3 w-3 fill-white" />
+                        <span>Send Voice</span>
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   <form onSubmit={handleReply} className="flex items-center gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={sending}
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Attach image, audio, video, or document"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D8E0EE] bg-white text-[#0B1F4D] hover:bg-[#F6F8FB] cursor-pointer disabled:opacity-50"
+                    >
+                      <Paperclip className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sending}
+                      onClick={startVoiceRecording}
+                      title="Record voice message"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D8E0EE] bg-white text-[#1877F2] hover:bg-[#1877F2]/10 cursor-pointer disabled:opacity-50"
+                    >
+                      <Mic className="h-4 w-4" />
+                    </button>
                     <input
                       type="text"
                       value={replyText}

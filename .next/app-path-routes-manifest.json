@@ -12,6 +12,7 @@
   "/api/v1/chat/admin/route": "/api/v1/chat/admin",
   "/api/v1/chat/route": "/api/v1/chat",
   "/api/v1/chat/session/route": "/api/v1/chat/session",
+  "/api/v1/facebook/conversations/[id]/attachment/route": "/api/v1/facebook/conversations/[id]/attachment",
   "/api/v1/facebook/conversations/[id]/route": "/api/v1/facebook/conversations/[id]",
   "/api/v1/facebook/conversations/route": "/api/v1/facebook/conversations",
   "/api/v1/facebook/integration/route": "/api/v1/facebook/integration",
