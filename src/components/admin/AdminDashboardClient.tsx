@@ -675,7 +675,7 @@ export function AdminDashboardClient({
           </aside>
 
           {/* Main Content Panel */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 min-w-0">
             {loading ? (
               <div className="rounded-2xl border border-[#E3E8F2] bg-white p-12 text-center text-sm text-slate-500">
                 Loading CMS workspace...

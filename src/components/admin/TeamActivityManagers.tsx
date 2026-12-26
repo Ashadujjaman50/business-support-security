@@ -299,34 +299,15 @@ export function ActivityLogPanel({ logs }: { logs: DbActivityLog[] }) {
           No activity recorded yet.
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#E3E8F2] bg-white">
-          <table className="w-full table-fixed border-collapse text-left text-xs">
-            <thead className="sticky top-[73px] z-20 bg-[#F6F8FB] shadow-[0_1px_0_#E3E8F2]">
-              <tr className="border-b border-[#E3E8F2] text-[#0B1F4D]">
-                <th className="w-[100px] rounded-tl-2xl px-3.5 py-3 font-bold">
-                  Date &amp; Time
-                </th>
-                <th className="w-[225px] px-3.5 py-3 font-bold">
-                  Team Member
-                </th>
-                <th className="w-[155px] px-3.5 py-3 font-bold">Action</th>
-                <th className="rounded-tr-2xl px-3.5 py-3 font-bold">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E3E8F2]">
-              {logs.map((log) => {
-                const dt = new Date(log.created_at);
-                return (
-                  <tr key={log.id} className="hover:bg-[#F9FBFE] align-top">
-                    <td className="px-3.5 py-3 whitespace-nowrap">
-                      <p className="font-semibold text-[#0D1B36]">
-                        {dt.toLocaleDateString()}
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        {dt.toLocaleTimeString()}
-                      </p>
-                    </td>
-                    <td className="px-3.5 py-3">
+        <>
+          {/* Mobile Card List */}
+          <div className="divide-y divide-[#E3E8F2] rounded-2xl border border-[#E3E8F2] bg-white md:hidden">
+            {logs.map((log) => {
+              const dt = new Date(log.created_at);
+              return (
+                <div key={log.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="font-bold text-[#0B1F4D]">
                           {log.actor_name}
@@ -335,25 +316,90 @@ export function ActivityLogPanel({ logs }: { logs: DbActivityLog[] }) {
                           {log.actor_role}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-400" title={log.actor_email}>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-400">
                         {log.actor_email}
                       </p>
-                    </td>
-                    <td className="px-3.5 py-3">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[10px] font-bold text-[#C81E3A] whitespace-nowrap">
-                        <Activity className="h-3 w-3 shrink-0" />
-                        {log.action}
-                      </span>
-                    </td>
-                    <td className="px-3.5 py-3 text-slate-700 break-words">
-                      {log.details}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-semibold text-[#0D1B36]">
+                        {dt.toLocaleDateString()}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {dt.toLocaleTimeString()}
+                      </p>
+                    </div>
+                  </div>
+                  <div>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[10px] font-bold text-[#C81E3A]">
+                      <Activity className="h-3 w-3 shrink-0" />
+                      {log.action}
+                    </span>
+                  </div>
+                  <p className="text-slate-700 leading-relaxed break-words">
+                    {log.details}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop / Tablet Table */}
+          <div className="hidden md:block rounded-2xl border border-[#E3E8F2] bg-white">
+            <table className="w-full table-fixed border-collapse text-left text-xs">
+              <thead className="sticky top-[73px] z-20 bg-[#F6F8FB] shadow-[0_1px_0_#E3E8F2]">
+                <tr className="border-b border-[#E3E8F2] text-[#0B1F4D]">
+                  <th className="w-[100px] rounded-tl-2xl px-3.5 py-3 font-bold">
+                    Date &amp; Time
+                  </th>
+                  <th className="w-[225px] px-3.5 py-3 font-bold">
+                    Team Member
+                  </th>
+                  <th className="w-[155px] px-3.5 py-3 font-bold">Action</th>
+                  <th className="rounded-tr-2xl px-3.5 py-3 font-bold">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E3E8F2]">
+                {logs.map((log) => {
+                  const dt = new Date(log.created_at);
+                  return (
+                    <tr key={log.id} className="hover:bg-[#F9FBFE] align-top">
+                      <td className="px-3.5 py-3 whitespace-nowrap">
+                        <p className="font-semibold text-[#0D1B36]">
+                          {dt.toLocaleDateString()}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          {dt.toLocaleTimeString()}
+                        </p>
+                      </td>
+                      <td className="px-3.5 py-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="font-bold text-[#0B1F4D]">
+                            {log.actor_name}
+                          </p>
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0B1F4D]">
+                            {log.actor_role}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-400" title={log.actor_email}>
+                          {log.actor_email}
+                        </p>
+                      </td>
+                      <td className="px-3.5 py-3">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[10px] font-bold text-[#C81E3A] whitespace-nowrap">
+                          <Activity className="h-3 w-3 shrink-0" />
+                          {log.action}
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-3 text-slate-700 break-words">
+                        {log.details}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );
