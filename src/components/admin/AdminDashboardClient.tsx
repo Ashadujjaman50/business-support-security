@@ -25,6 +25,7 @@ import {
   AlertCircle,
   AlertTriangle,
   X,
+  Menu,
 } from "lucide-react";
 import type {
   AllSiteSettings,
@@ -124,6 +125,7 @@ export function AdminDashboardClient({
   const hasAdminAccess =
     user.role === "SUPER_ADMIN" || user.role === "ADMIN";
   const [tab, setTab] = useState<TabId>(() => normalizeTab(initialTab));
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pageAction, setPageAction] = useState<"create" | "edit" | null>(
     initialPageAction
   );
@@ -295,6 +297,7 @@ export function AdminDashboardClient({
 
   const selectTab = useCallback((nextTab: TabId) => {
     setTab(nextTab);
+    setMobileNavOpen(false);
     setPageAction(null);
     setEditPageId(null);
     if (typeof window !== "undefined") {
@@ -447,45 +450,145 @@ export function AdminDashboardClient({
     <div className="min-h-screen flex flex-col bg-[#F6F8FB]" dir="ltr">
       {/* Admin Top Bar (Sticky) */}
       <div className="sticky top-0 z-40 border-b border-[#E3E8F2] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div>
-            <h1 className="text-lg font-extrabold text-[#0B1F4D]">
-              BS Security — Admin CMS Dashboard
-            </h1>
-            <p className="text-xs text-slate-500">
-              Signed in as <strong>{user.name}</strong> ({user.email}) ·{" "}
-              <span className="font-bold text-[#C81E3A]">{user.role}</span>
-              {isSuperAdmin && (
-                <>
-                  {" "}
-                  · DB:{" "}
-                  <span className="font-semibold text-emerald-700">
-                    {dbMode}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6 sm:py-3.5 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open admin menu"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E3E8F2] bg-white text-[#0B1F4D] hover:bg-slate-50 lg:hidden cursor-pointer"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-extrabold text-[#0B1F4D] sm:text-lg">
+                <span className="sm:hidden">BS Security Admin</span>
+                <span className="hidden sm:inline">
+                  BS Security — Admin CMS Dashboard
+                </span>
+              </h1>
+              <p className="truncate text-[11px] text-slate-500 sm:text-xs">
+                <span className="hidden sm:inline">Signed in as </span>
+                <strong>{user.name}</strong>
+                <span className="hidden md:inline"> ({user.email})</span> ·{" "}
+                <span className="font-bold text-[#C81E3A]">{user.role}</span>
+                {isSuperAdmin && (
+                  <span className="hidden sm:inline">
+                    {" "}
+                    · DB:{" "}
+                    <span className="font-semibold text-emerald-700">
+                      {dbMode}
+                    </span>
                   </span>
-                </>
-              )}
-            </p>
+                )}
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E8F2] px-3.5 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50"
+              title="View Website"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E8F2] px-2.5 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 sm:px-3.5"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              <span>View Website</span>
+              <span className="hidden sm:inline">View Website</span>
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F4D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#071535] cursor-pointer"
+              title="Sign Out"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F4D] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#071535] cursor-pointer sm:px-3.5"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </div>
       </div>
+
+      {/* Mobile Slide-Out Navigation Drawer */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="fixed inset-0 bg-[#0B1F4D]/40 backdrop-blur-xs"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E3E8F2] px-4 py-3.5">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold text-[#0B1F4D]">
+                  BS Security Admin
+                </p>
+                <p className="truncate text-[11px] text-slate-500">
+                  {user.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                aria-label="Close menu"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
+              {navGroups.map((group) => {
+                const visibleItems = group.items.filter((i) => {
+                  if (i.superOnly) return isSuperAdmin;
+                  if (i.adminOnly) return hasAdminAccess;
+                  return true;
+                });
+                if (visibleItems.length === 0) return null;
+                return (
+                  <div key={group.title} className="space-y-1">
+                    <p className="px-3 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                      {group.title}
+                    </p>
+                    {visibleItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = tab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => selectTab(item.id)}
+                          className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#0B1F4D] text-white"
+                              : "text-[#0D1B36] hover:bg-[#F6F8FB]"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Icon className="h-4 w-4" />
+                            <span>{item.label}</span>
+                          </span>
+                          {item.badge !== undefined && item.badge > 0 && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                active
+                                  ? "bg-[#C81E3A] text-white"
+                                  : "bg-[#FDF2F4] text-[#C81E3A]"
+                              }`}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Floating Top-Right Toast Notification */}
       {toast && (
@@ -520,8 +623,8 @@ export function AdminDashboardClient({
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-          {/* Grouped Sidebar (Sticky) */}
-          <aside className="lg:col-span-3 lg:sticky lg:top-24 rounded-2xl border border-[#E3E8F2] bg-white p-3.5 space-y-5">
+          {/* Grouped Sidebar (Desktop Sticky) */}
+          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 rounded-2xl border border-[#E3E8F2] bg-white p-3.5 space-y-5">
             {navGroups.map((group) => {
               const visibleItems = group.items.filter((i) => {
                 if (i.superOnly) return isSuperAdmin;

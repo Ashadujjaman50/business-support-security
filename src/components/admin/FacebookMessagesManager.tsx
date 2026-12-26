@@ -925,7 +925,7 @@ export function FacebookMessagesManager({
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleReply} className="flex items-center gap-2">
+                  <form onSubmit={handleReply} className="flex items-center gap-1.5 sm:gap-2">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -956,15 +956,16 @@ export function FacebookMessagesManager({
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       placeholder="Reply to Facebook Messenger..."
-                      className="flex-1 rounded-lg border border-[#D8E0EE] px-3 py-2 text-xs focus:border-[#1877F2] focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-[#D8E0EE] px-2.5 sm:px-3 py-2 text-xs focus:border-[#1877F2] focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={sending || !replyText.trim()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1877F2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1465d8] cursor-pointer disabled:opacity-50"
+                      aria-label="Send message"
+                      className="inline-flex h-8 sm:h-auto shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1877F2] px-2.5 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-[#1465d8] cursor-pointer disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" />
-                      <span>Send</span>
+                      <span className="hidden sm:inline">Send</span>
                     </button>
                   </form>
                 )}
