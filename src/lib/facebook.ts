@@ -75,17 +75,20 @@ export async function saveFacebookIntegration(
 export async function sendFacebookMessengerText(
   recipientPsid: string,
   text: string,
-  pageAccessToken: string
+  pageAccessToken: string,
+  pageId?: string
 ): Promise<{ ok: boolean; messageId?: string; error?: string }> {
   if (!pageAccessToken || pageAccessToken.startsWith("demo_")) {
     return { ok: true, messageId: `local_${Date.now()}` };
   }
 
+  const endpoint = pageId
+    ? `https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/messages`
+    : "https://graph.facebook.com/v21.0/me/messages";
+
   try {
     const res = await fetch(
-      `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(
-        pageAccessToken
-      )}`,
+      `${endpoint}?access_token=${encodeURIComponent(pageAccessToken)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

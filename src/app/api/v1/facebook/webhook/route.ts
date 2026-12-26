@@ -72,8 +72,10 @@ export async function POST(req: NextRequest) {
         );
 
         let senderName = conv?.sender_name || "";
+        const needsNameLookup =
+          !senderName || senderName.startsWith("FB User (");
         if (
-          !senderName &&
+          needsNameLookup &&
           fbCfg.pageAccessToken &&
           !fbCfg.pageAccessToken.startsWith("demo_")
         ) {
@@ -94,7 +96,7 @@ export async function POST(req: NextRequest) {
               senderName =
                 prof.name ||
                 [prof.first_name, prof.last_name].filter(Boolean).join(" ") ||
-                "";
+                senderName;
             }
           } catch {
             // ignore profile fetch error

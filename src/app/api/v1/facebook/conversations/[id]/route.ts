@@ -115,7 +115,8 @@ export async function POST(
   const sendRes = await sendFacebookMessengerText(
     conv.sender_psid,
     text,
-    fbCfg.pageAccessToken
+    fbCfg.pageAccessToken,
+    conv.page_id || fbCfg.pageId
   );
   if (!sendRes.ok) {
     return NextResponse.json(
