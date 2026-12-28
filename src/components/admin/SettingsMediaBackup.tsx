@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Upload, Copy, Trash2, Save, Download, RotateCcw, Move, X, Sparkles } from "lucide-react";
+import { Upload, Copy, Trash2, Save, Download, RotateCcw, Move, X, Sparkles, Pencil, Check } from "lucide-react";
 import type { AllSiteSettings, DbMediaAsset } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
 import { useConfirm } from "./ConfirmModal";
@@ -379,6 +379,40 @@ export function MediaManager({
   const [uploading, setUploading] = useState(false);
   const { askConfirm, confirmModal } = useConfirm();
   const [altText, setAltText] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [savingRename, setSavingRename] = useState(false);
+
+  const startRename = (m: DbMediaAsset) => {
+    setRenamingId(m.id);
+    setRenameValue(m.filename);
+  };
+
+  const handleRenameSave = async (id: string) => {
+    const trimmed = renameValue.trim();
+    if (!trimmed) {
+      onNotify("Image name cannot be empty.");
+      return;
+    }
+    setSavingRename(true);
+    try {
+      const res = await fetch(`/api/v1/media/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onNotify(data.error || "Failed to rename image.");
+      } else {
+        setRenamingId(null);
+        onNotify("Image renamed!");
+        await onRefresh();
+      }
+    } finally {
+      setSavingRename(false);
+    }
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -464,9 +498,56 @@ export function MediaManager({
               />
             </div>
             <div className="p-4 space-y-2">
-              <p className="text-xs font-bold text-[#0B1F4D] truncate">
-                {m.filename}
-              </p>
+              {renamingId === m.id ? (
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={renameValue}
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleRenameSave(m.id);
+                      } else if (e.key === "Escape") {
+                        setRenamingId(null);
+                      }
+                    }}
+                    autoFocus
+                    className="min-w-0 flex-1 rounded-md border border-[#0B1F4D]/35 px-2 py-1 text-xs font-semibold text-[#0B1F4D] focus:outline-none focus:border-[#0B1F4D]"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingRename}
+                    onClick={() => handleRenameSave(m.id)}
+                    title="Save name"
+                    className="rounded-md bg-[#0B1F4D] p-1.5 text-white hover:bg-[#071535] cursor-pointer disabled:opacity-50"
+                  >
+                    <Check className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRenamingId(null)}
+                    title="Cancel"
+                    className="rounded-md border border-[#E3E8F2] p-1.5 text-slate-500 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 flex-1 text-xs font-bold text-[#0B1F4D] truncate">
+                    {m.filename}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => startRename(m)}
+                    title="Rename image"
+                    className="shrink-0 rounded-md border border-[#E3E8F2] p-1 text-slate-500 hover:bg-slate-50 hover:text-[#0B1F4D] cursor-pointer"
+                  >
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
               <p className="text-[11px] text-slate-500 truncate" dir="ltr">
                 {m.url}
               </p>
