@@ -157,6 +157,7 @@ interface ImagePickerFieldProps {
   onChange: (url: string) => void;
   onMediaUploaded?: () => Promise<void>;
   hideTitle?: boolean;
+  hint?: string;
 }
 
 export function ImagePickerField({
@@ -166,6 +167,7 @@ export function ImagePickerField({
   onChange,
   onMediaUploaded,
   hideTitle = false,
+  hint,
 }: ImagePickerFieldProps) {
   const [open, setOpen] = useState(false);
   const matched = media.find((m) => m.url === value);
@@ -175,9 +177,16 @@ export function ImagePickerField({
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold text-[#0D1B36]">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label className="block text-xs font-semibold text-[#0D1B36]">
+          {label}
+        </label>
+        {hint && (
+          <span className="text-[10.5px] font-semibold text-slate-400">
+            {hint}
+          </span>
+        )}
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#D8E0EE] bg-[#F9FBFE] p-2.5">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E3E8F2] bg-white flex items-center justify-center">

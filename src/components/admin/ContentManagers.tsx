@@ -655,6 +655,7 @@ export function PostsManager({
 
           <ImagePickerField
             label="Cover Image"
+            hint="1200 × 675 px (16:9)"
             value={form.coverImage}
             media={media}
             onChange={(url) => setForm({ ...form, coverImage: url })}

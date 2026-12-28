@@ -893,6 +893,7 @@ export function SettingsManager({
               <div className="space-y-2">
                 <ImagePickerField
                   label="Home Page Header Banner"
+                  hint="1920 × 900 px"
                   value={settings.appearance.heroImage}
                   media={media}
                   hideTitle
@@ -938,6 +939,7 @@ export function SettingsManager({
               </div>
               <ImagePickerField
                 label="Advisory Office Image"
+                hint="1200 × 900 px"
                 value={settings.appearance.advisoryImage}
                 media={media}
                 hideTitle
@@ -951,6 +953,7 @@ export function SettingsManager({
               />
               <ImagePickerField
                 label="Logo Image"
+                hint="512 × 512 px (PNG)"
                 value={settings.appearance.logoUrl}
                 media={media}
                 hideTitle
@@ -1017,6 +1020,7 @@ export function SettingsManager({
                 <div key={item.key} className="space-y-2">
                   <ImagePickerField
                     label={item.label}
+                    hint="1920 × 520 px"
                     value={settings.appearance[item.key] || item.fallbackImg}
                     media={media}
                     hideTitle
