@@ -115,7 +115,7 @@ export function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:border-[#ed1c28] hover:bg-[#ed1c28] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white transition-colors"
                 >
                   <SocialIcon name={s.key} />
                   <span>{s.label}</span>
@@ -195,7 +195,7 @@ export function Footer() {
               </div>
               <Link
                 href="/book"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ed1c28] to-[#E12D4B] px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#ed1c28]/30 hover:brightness-110 transition-all"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#C81E3A] to-[#E12D4B] px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#C81E3A]/30 hover:brightness-110 transition-all"
               >
                 <span>{t.footer.requestConsult}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />

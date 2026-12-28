@@ -54,6 +54,14 @@
       "namedRegex": "^/admin/pages/edit/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/admin/services/edit/[id]",
+      "regex": "^/admin/services/edit/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/admin/services/edit/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/admin/[tab]",
       "regex": "^/admin/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -116,6 +124,14 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/api/v1/leads/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/v1/media/file/[...path]",
+      "regex": "^/api/v1/media/file/(.+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPpath": "nxtPpath"
+      },
+      "namedRegex": "^/api/v1/media/file/(?<nxtPpath>.+?)(?:/)?$"
     },
     {
       "page": "/api/v1/media/[id]",
@@ -224,6 +240,12 @@
       "regex": "^/admin/pages/create(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/admin/pages/create(?:/)?$"
+    },
+    {
+      "page": "/admin/services/create",
+      "regex": "^/admin/services/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/services/create(?:/)?$"
     },
     {
       "page": "/api/v1/activity",
@@ -368,6 +390,12 @@
       "regex": "^/api/v1/testimonials(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/v1/testimonials(?:/)?$"
+    },
+    {
+      "page": "/api/v1/translate",
+      "regex": "^/api/v1/translate(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/translate(?:/)?$"
     },
     {
       "page": "/api/v1/users",

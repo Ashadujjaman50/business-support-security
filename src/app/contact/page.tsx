@@ -95,7 +95,7 @@ export default function ContactPage() {
                 href={phoneHref}
                 className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#004894] transition-colors"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
                   <Phone className="h-6 w-6" />
                 </div>
                 <div>
@@ -189,7 +189,7 @@ export default function ContactPage() {
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#ed1c28] transition-transform ${
+                      className={`h-4 w-4 shrink-0 text-[#C81E3A] transition-transform ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />

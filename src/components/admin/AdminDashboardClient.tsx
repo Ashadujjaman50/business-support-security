@@ -109,6 +109,8 @@ interface Props {
   initialTab?: string;
   initialPageAction?: "create" | "edit" | null;
   initialEditPageId?: string | null;
+  initialServiceAction?: "create" | "edit" | null;
+  initialEditServiceId?: string | null;
   fbMessengerEnabled?: boolean;
 }
 
@@ -118,6 +120,8 @@ export function AdminDashboardClient({
   initialTab,
   initialPageAction = null,
   initialEditPageId = null,
+  initialServiceAction = null,
+  initialEditServiceId = null,
   fbMessengerEnabled = false,
 }: Props) {
   const router = useRouter();
@@ -131,6 +135,12 @@ export function AdminDashboardClient({
   );
   const [editPageId, setEditPageId] = useState<string | null>(
     initialEditPageId
+  );
+  const [serviceAction, setServiceAction] = useState<"create" | "edit" | null>(
+    initialServiceAction
+  );
+  const [editServiceId, setEditServiceId] = useState<string | null>(
+    initialEditServiceId
   );
   const [toast, setToast] = useState<{
     message: string;
@@ -300,6 +310,8 @@ export function AdminDashboardClient({
     setMobileNavOpen(false);
     setPageAction(null);
     setEditPageId(null);
+    setServiceAction(null);
+    setEditServiceId(null);
     if (typeof window !== "undefined") {
       const targetUrl =
         nextTab === "overview" ? "/admin" : `/admin/${nextTab}`;
@@ -328,6 +340,25 @@ export function AdminDashboardClient({
     []
   );
 
+  const navigateServiceAction = useCallback(
+    (action: "create" | "edit" | null, id?: string) => {
+      setServiceAction(action);
+      setEditServiceId(id || null);
+      if (typeof window !== "undefined") {
+        const targetUrl =
+          action === "create"
+            ? "/admin/services/create"
+            : action === "edit" && id
+            ? `/admin/services/edit/${id}`
+            : "/admin/services";
+        if (window.location.pathname !== targetUrl) {
+          window.history.pushState(null, "", targetUrl);
+        }
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     const onPopState = () => {
       const parts = window.location.pathname
@@ -345,6 +376,16 @@ export function AdminDashboardClient({
       } else {
         setPageAction(null);
         setEditPageId(null);
+      }
+      if (seg === "services" && parts[1] === "create") {
+        setServiceAction("create");
+        setEditServiceId(null);
+      } else if (seg === "services" && parts[1] === "edit" && parts[2]) {
+        setServiceAction("edit");
+        setEditServiceId(parts[2]);
+      } else {
+        setServiceAction(null);
+        setEditServiceId(null);
       }
     };
     window.addEventListener("popstate", onPopState);
@@ -822,7 +863,11 @@ export function AdminDashboardClient({
 
                 {tab === "services" && hasAdminAccess && (
                   <ServicesManager
+                    key={`${serviceAction || "list"}-${editServiceId || ""}`}
                     services={services}
+                    serviceAction={serviceAction}
+                    editServiceId={editServiceId}
+                    onNavigateAction={navigateServiceAction}
                     onRefresh={loadAll}
                     onNotify={notify}
                   />

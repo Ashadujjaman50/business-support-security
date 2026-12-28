@@ -186,6 +186,7 @@ export interface AllSiteSettings {
     blogBannerPosition?: string;
     contactBannerPosition?: string;
     bookBannerPosition?: string;
+    heroBlur?: number;
   };
   marketing: {
     ga4Id: string;
@@ -315,6 +316,7 @@ export async function getSiteSettings(): Promise<AllSiteSettings> {
       blogBannerPosition: "center center",
       contactBannerPosition: "center 25%",
       bookBannerPosition: "center 25%",
+      heroBlur: 1.5,
       ...((map.appearance as AllSiteSettings["appearance"]) ?? {}),
     },
     marketing: (map.marketing as AllSiteSettings["marketing"]) ?? {

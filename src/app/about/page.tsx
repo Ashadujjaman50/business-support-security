@@ -64,7 +64,7 @@ export default function AboutPage() {
 
               <div className="rounded-xl border border-[#E3E8F2] bg-[#F6F8FB] p-5 space-y-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#004894]">
-                  <MapPin className="h-4 w-4 text-[#ed1c28]" />
+                  <MapPin className="h-4 w-4 text-[#C81E3A]" />
                   <span>{COMPANY.address}</span>
                 </div>
                 <p className="text-xs text-slate-600">
@@ -100,7 +100,7 @@ export default function AboutPage() {
                 className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-3 shadow-xs"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
                   <h3 className="text-base font-bold text-[#004894]">
@@ -135,7 +135,7 @@ export default function AboutPage() {
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#ed1c28] px-5 py-3 text-sm font-semibold text-white hover:bg-[#c4141e] transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A6162E] transition-colors"
               >
                 <span>{t.nav.cta}</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />

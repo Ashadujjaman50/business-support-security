@@ -2,18 +2,24 @@ import { z } from "zod";
 
 export const i18nStringSchema = z.object({
   en: z.string().min(1),
+  bn: z.string().optional().default(""),
+  ar: z.string().optional().default(""),
   hi: z.string().optional().default(""),
   ur: z.string().optional().default(""),
 });
 
 export const optionalI18nStringSchema = z.object({
   en: z.string().optional().default(""),
+  bn: z.string().optional().default(""),
+  ar: z.string().optional().default(""),
   hi: z.string().optional().default(""),
   ur: z.string().optional().default(""),
 });
 
 export const i18nStringArraySchema = z.object({
   en: z.array(z.string()).default([]),
+  bn: z.array(z.string()).default([]),
+  ar: z.array(z.string()).default([]),
   hi: z.array(z.string()).default([]),
   ur: z.array(z.string()).default([]),
 });

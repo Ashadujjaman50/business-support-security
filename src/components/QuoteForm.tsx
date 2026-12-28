@@ -258,7 +258,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ed1c28] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#c4141e] disabled:opacity-60 transition-colors cursor-pointer"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E3A] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#A6162E] disabled:opacity-60 transition-colors cursor-pointer"
       >
         <Send className="h-4 w-4" />
         <span>{submitting ? "Submitting..." : t.quoteSection.submitBtn}</span>

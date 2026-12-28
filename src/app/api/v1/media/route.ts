@@ -9,9 +9,16 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const media = await query(
+  const rows = await query<{ url: string; [key: string]: unknown }>(
     "SELECT * FROM media_assets ORDER BY created_at DESC"
   );
+  const media = rows.map((item) => ({
+    ...item,
+    url:
+      typeof item.url === "string" && item.url.startsWith("/uploads/")
+        ? item.url.replace("/uploads/", "/api/v1/media/file/")
+        : item.url,
+  }));
   return NextResponse.json({ media });
 }
 

@@ -37,7 +37,7 @@ export function BrandLogo({ variant = "light", compact = false }: BrandLogoProps
               isDark ? "text-white" : "text-[#004894]"
             }`}
           >
-            <span className="text-[#ed1c28]">BUSINESS</span>{" "}
+            <span className="text-[#C81E3A]">BUSINESS</span>{" "}
             <span>SUPPORT</span>
           </span>
           <span

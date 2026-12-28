@@ -103,7 +103,7 @@ export default function ServicesPage() {
                 onClick={() => setFilter(opt.key)}
                 className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   filter === opt.key
-                    ? "bg-[#ed1c28] text-white"
+                    ? "bg-[#C81E3A] text-white"
                     : "border border-white/20 bg-white/5 text-slate-200 hover:bg-white/15"
                 }`}
               >
@@ -133,7 +133,7 @@ export default function ServicesPage() {
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
                   <div className="lg:col-span-7 space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
                         <Icon className="h-6 w-6" />
                       </div>
                       <div>
@@ -173,7 +173,7 @@ export default function ServicesPage() {
                           key={idx}
                           className="flex items-start gap-2.5 text-sm text-[#231f20]"
                         >
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#ed1c28] mt-0.5" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C81E3A] mt-0.5" />
                           <span>{b}</span>
                         </li>
                       ))}

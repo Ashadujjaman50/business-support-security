@@ -269,7 +269,7 @@ export default function BookAppointmentPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold mb-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-[#ed1c28]" />
+                    <Calendar className="h-3.5 w-3.5 text-[#C81E3A]" />
                     <span>Preferred Date *</span>
                   </label>
                   <input
@@ -285,7 +285,7 @@ export default function BookAppointmentPage() {
                 </div>
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold mb-1.5">
-                    <Video className="h-3.5 w-3.5 text-[#ed1c28]" />
+                    <Video className="h-3.5 w-3.5 text-[#C81E3A]" />
                     <span>Meeting Format</span>
                   </label>
                   <select
@@ -306,7 +306,7 @@ export default function BookAppointmentPage() {
 
               <div>
                 <label className="flex items-center gap-1.5 text-xs font-semibold mb-2">
-                  <Clock className="h-3.5 w-3.5 text-[#ed1c28]" />
+                  <Clock className="h-3.5 w-3.5 text-[#C81E3A]" />
                   <span>Preferred Time Slot (Riyadh AST, UTC+3)</span>
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -343,7 +343,7 @@ export default function BookAppointmentPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ed1c28] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#c4141e] disabled:opacity-60 transition-colors cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E3A] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#A6162E] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 <Calendar className="h-4 w-4" />
                 <span>{submitting ? "Booking..." : c.btn}</span>

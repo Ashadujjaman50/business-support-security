@@ -1,15 +1,29 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X, ArrowLeft } from "lucide-react";
 import type { DbService } from "@/lib/cms";
 import { useConfirm } from "./ConfirmModal";
+import { ADMIN_LANGS, AdminLang, LangTabsBar } from "./LangTabsBar";
 
 interface Props {
   services: DbService[];
+  serviceAction?: "create" | "edit" | null;
+  editServiceId?: string | null;
+  onNavigateAction?: (action: "create" | "edit" | null, id?: string) => void;
   onRefresh: () => Promise<void>;
   onNotify: (msg: string) => void;
 }
+
+type LangMap = Record<AdminLang, string>;
+
+const emptyLangMap = (enDefault = ""): LangMap => ({
+  en: enDefault,
+  bn: "",
+  ar: "",
+  hi: "",
+  ur: "",
+});
 
 const EMPTY_FORM = {
   slug: "",
@@ -18,31 +32,100 @@ const EMPTY_FORM = {
   sortOrder: 7,
   isPublished: true,
   authoritiesText: "MISA, Ministry of Commerce",
-  timelineEn: "3–5 Business Days",
-  timelineHi: "3–5 कार्यदिवस",
-  timelineUr: "3–5 کاروباری دن",
-  titleEn: "",
-  titleHi: "",
-  titleUr: "",
-  shortEn: "",
-  shortHi: "",
-  shortUr: "",
-  bulletsEn: "",
-  bulletsHi: "",
-  bulletsUr: "",
+  timeline: emptyLangMap("3–5 Business Days"),
+  title: emptyLangMap(""),
+  shortDesc: emptyLangMap(""),
+  bullets: emptyLangMap(""),
 };
 
-export function ServicesManager({ services, onRefresh, onNotify }: Props) {
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+function buildFormFromService(svc: DbService) {
+  return {
+    slug: svc.slug,
+    numberLabel: svc.number_label,
+    category: svc.category,
+    sortOrder: svc.sort_order,
+    isPublished: svc.is_published,
+    authoritiesText: (svc.authorities || []).join(", "),
+    timeline: {
+      en: svc.timeline_i18n?.en || "",
+      bn: svc.timeline_i18n?.bn || "",
+      ar: svc.timeline_i18n?.ar || "",
+      hi: svc.timeline_i18n?.hi || "",
+      ur: svc.timeline_i18n?.ur || "",
+    },
+    title: {
+      en: svc.title_i18n?.en || "",
+      bn: svc.title_i18n?.bn || "",
+      ar: svc.title_i18n?.ar || "",
+      hi: svc.title_i18n?.hi || "",
+      ur: svc.title_i18n?.ur || "",
+    },
+    shortDesc: {
+      en: svc.short_desc_i18n?.en || "",
+      bn: svc.short_desc_i18n?.bn || "",
+      ar: svc.short_desc_i18n?.ar || "",
+      hi: svc.short_desc_i18n?.hi || "",
+      ur: svc.short_desc_i18n?.ur || "",
+    },
+    bullets: {
+      en: (svc.bullets_i18n?.en || []).join("\n"),
+      bn: (svc.bullets_i18n?.bn || []).join("\n"),
+      ar: (svc.bullets_i18n?.ar || []).join("\n"),
+      hi: (svc.bullets_i18n?.hi || []).join("\n"),
+      ur: (svc.bullets_i18n?.ur || []).join("\n"),
+    },
+  };
+}
+
+export function ServicesManager({
+  services,
+  serviceAction = null,
+  editServiceId = null,
+  onNavigateAction,
+  onRefresh,
+  onNotify,
+}: Props) {
+  const initialTarget =
+    serviceAction === "edit" && editServiceId
+      ? services.find((s) => s.id === editServiceId) || null
+      : null;
+
+  const [editingId, setEditingId] = useState<string | null>(
+    () => initialTarget?.id || null
+  );
+  const [showForm, setShowForm] = useState<boolean>(
+    () => serviceAction === "create" || Boolean(initialTarget)
+  );
+  const [form, setForm] = useState(() => {
+    if (initialTarget) return buildFormFromService(initialTarget);
+    return {
+      ...EMPTY_FORM,
+      timeline: emptyLangMap("3–5 Business Days"),
+      title: emptyLangMap(""),
+      shortDesc: emptyLangMap(""),
+      bullets: emptyLangMap(""),
+      numberLabel: String(services.length + 1).padStart(2, "0"),
+      sortOrder: services.length + 1,
+    };
+  });
+  const [activeLang, setActiveLang] = useState<AdminLang>("en");
+  const [translating, setTranslating] = useState(false);
   const [saving, setSaving] = useState(false);
   const { askConfirm, confirmModal } = useConfirm();
 
   const openNew = () => {
+    if (onNavigateAction) {
+      onNavigateAction("create");
+      return;
+    }
     setEditingId(null);
+    setActiveLang("en");
     setForm({
       ...EMPTY_FORM,
+      timeline: emptyLangMap("3–5 Business Days"),
+      title: emptyLangMap(""),
+      shortDesc: emptyLangMap(""),
+      bullets: emptyLangMap(""),
       numberLabel: String(services.length + 1).padStart(2, "0"),
       sortOrder: services.length + 1,
     });
@@ -50,33 +133,102 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
   };
 
   const openEdit = (svc: DbService) => {
+    if (onNavigateAction) {
+      onNavigateAction("edit", svc.id);
+      return;
+    }
     setEditingId(svc.id);
-    setForm({
-      slug: svc.slug,
-      numberLabel: svc.number_label,
-      category: svc.category,
-      sortOrder: svc.sort_order,
-      isPublished: svc.is_published,
-      authoritiesText: (svc.authorities || []).join(", "),
-      timelineEn: svc.timeline_i18n?.en || "",
-      timelineHi: svc.timeline_i18n?.hi || "",
-      timelineUr: svc.timeline_i18n?.ur || "",
-      titleEn: svc.title_i18n?.en || "",
-      titleHi: svc.title_i18n?.hi || "",
-      titleUr: svc.title_i18n?.ur || "",
-      shortEn: svc.short_desc_i18n?.en || "",
-      shortHi: svc.short_desc_i18n?.hi || "",
-      shortUr: svc.short_desc_i18n?.ur || "",
-      bulletsEn: (svc.bullets_i18n?.en || []).join("\n"),
-      bulletsHi: (svc.bullets_i18n?.hi || []).join("\n"),
-      bulletsUr: (svc.bullets_i18n?.ur || []).join("\n"),
-    });
+    setActiveLang("en");
+    setForm(buildFormFromService(svc));
     setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    if (onNavigateAction) {
+      onNavigateAction(null);
+    }
+  };
+
+  const handleAutoTranslate = async () => {
+    if (!form.title.en.trim()) {
+      setActiveLang("en");
+      onNotify("Please enter the English Title first before auto-translating.");
+      return;
+    }
+    setTranslating(true);
+    try {
+      const res = await fetch("/api/v1/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            title: form.title.en,
+            timeline: form.timeline.en,
+            shortDesc: form.shortDesc.en,
+            bullets: form.bullets.en,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onNotify(data.error || "Auto-translate failed.");
+        return;
+      }
+      const tr = data.translations || {};
+      setForm((prev) => ({
+        ...prev,
+        title: {
+          ...prev.title,
+          bn: tr.bn?.title || prev.title.bn,
+          ar: tr.ar?.title || prev.title.ar,
+          hi: tr.hi?.title || prev.title.hi,
+          ur: tr.ur?.title || prev.title.ur,
+        },
+        timeline: {
+          ...prev.timeline,
+          bn: tr.bn?.timeline || prev.timeline.bn,
+          ar: tr.ar?.timeline || prev.timeline.ar,
+          hi: tr.hi?.timeline || prev.timeline.hi,
+          ur: tr.ur?.timeline || prev.timeline.ur,
+        },
+        shortDesc: {
+          ...prev.shortDesc,
+          bn: tr.bn?.shortDesc || prev.shortDesc.bn,
+          ar: tr.ar?.shortDesc || prev.shortDesc.ar,
+          hi: tr.hi?.shortDesc || prev.shortDesc.hi,
+          ur: tr.ur?.shortDesc || prev.shortDesc.ur,
+        },
+        bullets: {
+          ...prev.bullets,
+          bn: tr.bn?.bullets || prev.bullets.bn,
+          ar: tr.ar?.bullets || prev.bullets.ar,
+          hi: tr.hi?.bullets || prev.bullets.hi,
+          ur: tr.ur?.bullets || prev.bullets.ur,
+        },
+      }));
+      onNotify("Translated into বাংলা, العربية, हिन्दी, and اردو! Review tabs and click Save.");
+    } catch {
+      onNotify("Auto-translate failed.");
+    } finally {
+      setTranslating(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.title.en.trim() || !form.shortDesc.en.trim()) {
+      setActiveLang("en");
+      onNotify("English Title and Description are required.");
+      return;
+    }
     setSaving(true);
+    const toLines = (val: string) =>
+      val
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
     const payload = {
       slug: form.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
       numberLabel: form.numberLabel,
@@ -88,33 +240,32 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
         .map((s) => s.trim())
         .filter(Boolean),
       timeline: {
-        en: form.timelineEn || "2–5 Business Days",
-        hi: form.timelineHi || form.timelineEn,
-        ur: form.timelineUr || form.timelineEn,
+        en: form.timeline.en || "2–5 Business Days",
+        bn: form.timeline.bn || form.timeline.en,
+        ar: form.timeline.ar || form.timeline.en,
+        hi: form.timeline.hi || form.timeline.en,
+        ur: form.timeline.ur || form.timeline.en,
       },
       title: {
-        en: form.titleEn,
-        hi: form.titleHi || form.titleEn,
-        ur: form.titleUr || form.titleEn,
+        en: form.title.en,
+        bn: form.title.bn || form.title.en,
+        ar: form.title.ar || form.title.en,
+        hi: form.title.hi || form.title.en,
+        ur: form.title.ur || form.title.en,
       },
       shortDesc: {
-        en: form.shortEn,
-        hi: form.shortHi || form.shortEn,
-        ur: form.shortUr || form.shortEn,
+        en: form.shortDesc.en,
+        bn: form.shortDesc.bn || form.shortDesc.en,
+        ar: form.shortDesc.ar || form.shortDesc.en,
+        hi: form.shortDesc.hi || form.shortDesc.en,
+        ur: form.shortDesc.ur || form.shortDesc.en,
       },
       bullets: {
-        en: form.bulletsEn
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        hi: form.bulletsHi
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        ur: form.bulletsUr
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
+        en: toLines(form.bullets.en),
+        bn: toLines(form.bullets.bn),
+        ar: toLines(form.bullets.ar),
+        hi: toLines(form.bullets.hi),
+        ur: toLines(form.bullets.ur),
       },
     };
 
@@ -132,7 +283,7 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
         onNotify(data.error || "Failed to save service");
       } else {
         onNotify(editingId ? "Service updated!" : "New service created!");
-        setShowForm(false);
+        closeForm();
         await onRefresh();
       }
     } finally {
@@ -157,42 +308,45 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
   return (
     <div className="space-y-6">
       {confirmModal}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold text-[#0B1F4D]">
-            Services Manager (EN / HI / UR)
-          </h2>
-          <p className="text-xs text-slate-500">
-            Add, edit, reorder, or remove consultancy services shown on Home &amp; Services pages.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add New Service</span>
-        </button>
-      </div>
-
-      {showForm && (
-        <form
-          onSubmit={handleSave}
-          className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5 shadow-xs"
-        >
-          <div className="flex items-center justify-between border-b border-[#E3E8F2] pb-3">
-            <h3 className="text-base font-bold text-[#0B1F4D]">
-              {editingId ? "Edit Service" : "Create Service"}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
+      {showForm ? (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={closeForm}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E8F2] bg-white px-3 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Services</span>
+              </button>
+              <div>
+                <h2 className="text-xl font-extrabold text-[#0B1F4D]">
+                  {editingId ? "Edit Service" : "Add New Service"}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Manage service details across all 5 languages (EN / BN / AR / HI / UR).
+                </p>
+              </div>
+            </div>
           </div>
+
+          <form
+            onSubmit={handleSave}
+            className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5 shadow-xs"
+          >
+            <div className="flex items-center justify-between border-b border-[#E3E8F2] pb-3">
+              <h3 className="text-base font-bold text-[#0B1F4D]">
+                {editingId ? "Edit Service Details" : "Create Service"}
+              </h3>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <div>
@@ -272,170 +426,108 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
             </div>
           </div>
 
-          {/* Multilingual Title */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Title (English) *
-              </label>
-              <input
-                required
-                value={form.titleEn}
-                onChange={(e) => setForm({ ...form, titleEn: e.target.value })}
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Title (Hindi)
-              </label>
-              <input
-                value={form.titleHi}
-                onChange={(e) => setForm({ ...form, titleHi: e.target.value })}
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Title (Urdu)
-              </label>
-              <input
-                dir="rtl"
-                value={form.titleUr}
-                onChange={(e) => setForm({ ...form, titleUr: e.target.value })}
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
+          {/* 5-Language Tabs & Auto-Translate */}
+          <LangTabsBar
+            activeLang={activeLang}
+            onSelectLang={setActiveLang}
+            onAutoTranslate={handleAutoTranslate}
+            translating={translating}
+          />
 
-          {/* Multilingual Timeline */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Timeline (EN)
-              </label>
-              <input
-                value={form.timelineEn}
-                onChange={(e) =>
-                  setForm({ ...form, timelineEn: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Timeline (HI)
-              </label>
-              <input
-                value={form.timelineHi}
-                onChange={(e) =>
-                  setForm({ ...form, timelineHi: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Timeline (UR)
-              </label>
-              <input
-                dir="rtl"
-                value={form.timelineUr}
-                onChange={(e) =>
-                  setForm({ ...form, timelineUr: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
+          {(() => {
+            const langMeta =
+              ADMIN_LANGS.find((l) => l.code === activeLang) || ADMIN_LANGS[0];
+            const dir = langMeta.rtl ? "rtl" : "ltr";
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">
+                      Title ({langMeta.label}) {activeLang === "en" ? "*" : ""}
+                    </label>
+                    <input
+                      dir={dir}
+                      value={form.title[activeLang]}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          title: { ...form.title, [activeLang]: e.target.value },
+                        })
+                      }
+                      className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">
+                      Timeline ({langMeta.label})
+                    </label>
+                    <input
+                      dir={dir}
+                      value={form.timeline[activeLang]}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          timeline: {
+                            ...form.timeline,
+                            [activeLang]: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
 
-          {/* Multilingual Short Desc */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Description (EN) *
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={form.shortEn}
-                onChange={(e) => setForm({ ...form, shortEn: e.target.value })}
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Description (HI)
-              </label>
-              <textarea
-                rows={3}
-                value={form.shortHi}
-                onChange={(e) => setForm({ ...form, shortHi: e.target.value })}
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Description (UR)
-              </label>
-              <textarea
-                rows={3}
-                dir="rtl"
-                value={form.shortUr}
-                onChange={(e) => setForm({ ...form, shortUr: e.target.value })}
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    Description ({langMeta.label}){" "}
+                    {activeLang === "en" ? "*" : ""}
+                  </label>
+                  <textarea
+                    rows={3}
+                    dir={dir}
+                    value={form.shortDesc[activeLang]}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        shortDesc: {
+                          ...form.shortDesc,
+                          [activeLang]: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+                  />
+                </div>
 
-          {/* Bullets */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Key Points EN (one per line)
-              </label>
-              <textarea
-                rows={3}
-                value={form.bulletsEn}
-                onChange={(e) =>
-                  setForm({ ...form, bulletsEn: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Key Points HI (one per line)
-              </label>
-              <textarea
-                rows={3}
-                value={form.bulletsHi}
-                onChange={(e) =>
-                  setForm({ ...form, bulletsHi: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Key Points UR (one per line)
-              </label>
-              <textarea
-                rows={3}
-                dir="rtl"
-                value={form.bulletsUr}
-                onChange={(e) =>
-                  setForm({ ...form, bulletsUr: e.target.value })
-                }
-                className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    Key Points — {langMeta.label} (one per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    dir={dir}
+                    value={form.bullets[activeLang]}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        bullets: {
+                          ...form.bullets,
+                          [activeLang]: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full rounded-lg border border-[#D8E0EE] px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setShowForm(false)}
+              onClick={closeForm}
               className="rounded-lg border border-[#E3E8F2] px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Cancel
@@ -450,9 +542,29 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
             </button>
           </div>
         </form>
-      )}
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#0B1F4D]">
+                Services Manager ({services.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Add, edit, reorder, or remove consultancy services shown on Home &amp; Services pages.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openNew}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add New Service</span>
+            </button>
+          </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {services.map((svc) => (
           <div
             key={svc.id}
@@ -505,7 +617,9 @@ export function ServicesManager({ services, onRefresh, onNotify }: Props) {
             </div>
           </div>
         ))}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

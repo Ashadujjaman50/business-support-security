@@ -92,7 +92,7 @@ export function TestimonialsSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Title (unchanged position) */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
             {h.eyebrow}
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#004894] sm:text-4xl">
@@ -156,7 +156,7 @@ export function TestimonialsSection() {
                           <Star key={idx} className="h-4 w-4 fill-amber-400" />
                         ))}
                       </div>
-                      <Quote className="h-5 w-5 text-[#ed1c28]/30" />
+                      <Quote className="h-5 w-5 text-[#C81E3A]/30" />
                     </div>
                     <p className="text-sm leading-relaxed text-[#231f20]">
                       “{quoteText}”
@@ -197,7 +197,7 @@ export function TestimonialsSection() {
                   aria-label={`Go to review ${idx + 1}`}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     activeIndex === idx
-                      ? "w-7 bg-[#ed1c28]"
+                      ? "w-7 bg-[#C81E3A]"
                       : "w-2 bg-slate-300 hover:bg-slate-400"
                   }`}
                 />

@@ -98,7 +98,7 @@ export default function ProcessPage() {
                 key={idx}
                 className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-3 shadow-xs"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-[#004894]">
@@ -114,7 +114,7 @@ export default function ProcessPage() {
           <div className="mt-12 flex flex-wrap items-center gap-3">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#ed1c28] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#c4141e] transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#A6162E] transition-colors"
             >
               <span>{t.hero.primaryCta}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />

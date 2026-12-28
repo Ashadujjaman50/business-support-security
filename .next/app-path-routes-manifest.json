@@ -26,6 +26,7 @@
   "/api/v1/leads/[id]/route": "/api/v1/leads/[id]",
   "/api/v1/leads/route": "/api/v1/leads",
   "/api/v1/media/[id]/route": "/api/v1/media/[id]",
+  "/api/v1/media/file/[...path]/route": "/api/v1/media/file/[...path]",
   "/api/v1/media/route": "/api/v1/media",
   "/api/v1/pages/[id]/route": "/api/v1/pages/[id]",
   "/api/v1/pages/route": "/api/v1/pages",
@@ -37,6 +38,7 @@
   "/api/v1/settings/route": "/api/v1/settings",
   "/api/v1/testimonials/[id]/route": "/api/v1/testimonials/[id]",
   "/api/v1/testimonials/route": "/api/v1/testimonials",
+  "/api/v1/translate/route": "/api/v1/translate",
   "/api/v1/users/[id]/route": "/api/v1/users/[id]",
   "/api/v1/users/route": "/api/v1/users",
   "/icon.png/route": "/icon.png",
@@ -52,8 +54,10 @@
   "/page": "/",
   "/process/page": "/process",
   "/services/page": "/services",
-  "/admin/pages/create/page": "/admin/pages/create",
   "/admin/[tab]/page": "/admin/[tab]",
+  "/admin/page": "/admin",
+  "/admin/pages/create/page": "/admin/pages/create",
   "/admin/pages/edit/[id]/page": "/admin/pages/edit/[id]",
-  "/admin/page": "/admin"
+  "/admin/services/create/page": "/admin/services/create",
+  "/admin/services/edit/[id]/page": "/admin/services/edit/[id]"
 }

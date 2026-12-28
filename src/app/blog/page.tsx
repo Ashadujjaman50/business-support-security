@@ -93,7 +93,7 @@ export default function BlogPage() {
                 onClick={() => setSelectedCat(cat)}
                 className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   selectedCat === cat
-                    ? "bg-[#ed1c28] text-white"
+                    ? "bg-[#C81E3A] text-white"
                     : "border border-white/20 bg-white/5 text-slate-200 hover:bg-white/15"
                 }`}
               >
@@ -132,7 +132,7 @@ export default function BlogPage() {
                       </div>
                       <div className="p-6 space-y-3">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="rounded-md bg-[#FDF2F4] px-2.5 py-1 font-bold text-[#ed1c28]">
+                          <span className="rounded-md bg-[#FDF2F4] px-2.5 py-1 font-bold text-[#C81E3A]">
                             {post.category}
                           </span>
                           <span className="inline-flex items-center gap-1 text-slate-400">
@@ -152,7 +152,7 @@ export default function BlogPage() {
                     <div className="border-t border-[#E3E8F2] px-6 py-4">
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#004894] hover:text-[#ed1c28]"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#004894] hover:text-[#C81E3A]"
                       >
                         <span>{c.readMore}</span>
                         <ArrowRight className="h-4 w-4 rtl:rotate-180" />

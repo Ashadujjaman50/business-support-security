@@ -84,7 +84,7 @@ export async function uploadMediaFile(
 
   return {
     filename: file.name,
-    url: `/uploads/${folder}/${safeName}`,
+    url: `/api/v1/media/file/${folder}/${safeName}`,
     mimeType: file.type,
     sizeBytes: file.size,
   };

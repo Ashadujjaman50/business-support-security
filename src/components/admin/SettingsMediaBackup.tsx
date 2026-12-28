@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Upload, Copy, Trash2, Save, Download, RotateCcw, Move, X } from "lucide-react";
+import { Upload, Copy, Trash2, Save, Download, RotateCcw, Move, X, Sparkles } from "lucide-react";
 import type { AllSiteSettings, DbMediaAsset } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
 import { useConfirm } from "./ConfirmModal";
@@ -223,6 +223,150 @@ function BannerPositionModal({
   );
 }
 
+function HeroBlurModal({
+  imageUrl,
+  imagePosition,
+  initialBlur,
+  onApply,
+  onClose,
+}: {
+  imageUrl: string;
+  imagePosition: string;
+  initialBlur: number;
+  onApply: (nextBlur: number) => void;
+  onClose: () => void;
+}) {
+  const [blur, setBlur] = useState(initialBlur);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F4D]/60 p-4 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl rounded-2xl border border-[#E3E8F2] bg-white p-5 shadow-2xl space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-[#E3E8F2] pb-3">
+          <div>
+            <h4 className="text-sm font-extrabold text-[#0B1F4D]">
+              Live Hero Background Blur
+            </h4>
+            <p className="text-[11px] text-slate-500">
+              Adjust the slider or presets to preview the blur live on your hero banner.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Live Hero Blur Preview Frame */}
+        <div className="relative h-56 sm:h-64 w-full overflow-hidden rounded-xl border-2 border-[#0B1F4D]/25 bg-[#003166] select-none">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl}
+            alt="Hero Blur Preview"
+            style={{ objectPosition: imagePosition }}
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div
+            style={{
+              backdropFilter: `blur(${blur}px)`,
+              WebkitBackdropFilter: `blur(${blur}px)`,
+            }}
+            className="absolute inset-0 bg-gradient-to-r from-[#003166]/80 via-[#004894]/55 to-[#231f20]/35"
+          />
+          <div className="relative flex h-full flex-col justify-center px-6 text-white space-y-2">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-[#004894]/40 px-3 py-1 text-[10px] font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D6A]" />
+              Riyadh, Saudi Arabia · Company formation &amp; compliance
+            </span>
+            <p className="text-xl sm:text-2xl font-extrabold leading-tight">
+              Start Your Business in{" "}
+              <span className="text-[#FF5C72] underline decoration-[#C81E3A] decoration-2 underline-offset-4">
+                Saudi Arabia
+              </span>
+            </p>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-semibold text-white/90">
+              <Sparkles className="h-3 w-3" /> Live Blur: {blur}px
+            </span>
+          </div>
+        </div>
+
+        {/* Presets & Live Slider */}
+        <div className="space-y-3 rounded-xl border border-[#E3E8F2] bg-[#F9FBFE] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[#0B1F4D]">
+              Quick Presets:
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: "0px (Clear)", val: 0 },
+                { label: "1.5px (Subtle)", val: 1.5 },
+                { label: "3px (Soft)", val: 3 },
+                { label: "6px (Medium)", val: 6 },
+                { label: "10px (Heavy)", val: 10 },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setBlur(preset.val)}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    blur === preset.val
+                      ? "bg-[#0B1F4D] text-white"
+                      : "border border-[#D8E0EE] bg-white text-[#0B1F4D] hover:bg-slate-50"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+            <span className="w-24 shrink-0">Blur ({blur}px)</span>
+            <input
+              type="range"
+              min={0}
+              max={12}
+              step={0.5}
+              value={blur}
+              onChange={(e) => setBlur(Number(e.target.value))}
+              className="w-full accent-[#C81E3A] cursor-pointer"
+            />
+          </label>
+        </div>
+
+        <div className="flex items-center justify-end gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-[#D8E0EE] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onApply(blur);
+              onClose();
+            }}
+            className="rounded-lg bg-[#0B1F4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#071535] cursor-pointer"
+          >
+            Apply Blur
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MediaManager({
   media,
   onRefresh,
@@ -377,6 +521,7 @@ export function SettingsManager({
     posKey: keyof AllSiteSettings["appearance"];
     initialPosition: string;
   } | null>(null);
+  const [blurModalOpen, setBlurModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const tabs: {
@@ -678,26 +823,37 @@ export function SettingsManager({
                   }
                   onMediaUploaded={onRefresh}
                 />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPositionModal({
-                      title: "Home Page Header Banner",
-                      imageUrl:
-                        settings.appearance.heroImage || "/images/hero-riyadh.jpg",
-                      posKey: "heroImagePosition",
-                      initialPosition:
-                        settings.appearance.heroImagePosition || "center center",
-                    })
-                  }
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3 py-1.5 text-[11px] font-semibold text-[#0B1F4D] hover:bg-slate-100 cursor-pointer"
-                >
-                  <Move className="h-3.5 w-3.5 text-[#C81E3A]" />
-                  <span>
-                    Set Frame Position (
-                    {settings.appearance.heroImagePosition || "center center"})
-                  </span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPositionModal({
+                        title: "Home Page Header Banner",
+                        imageUrl:
+                          settings.appearance.heroImage || "/images/hero-riyadh.jpg",
+                        posKey: "heroImagePosition",
+                        initialPosition:
+                          settings.appearance.heroImagePosition || "center center",
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-2.5 py-2 text-[11px] font-semibold text-[#0B1F4D] hover:bg-slate-100 cursor-pointer truncate"
+                  >
+                    <Move className="h-3.5 w-3.5 shrink-0 text-[#C81E3A]" />
+                    <span className="truncate">
+                      Position ({settings.appearance.heroImagePosition || "center"})
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBlurModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-2.5 py-2 text-[11px] font-semibold text-[#0B1F4D] hover:bg-slate-100 cursor-pointer truncate"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#0B1F4D]" />
+                    <span className="truncate">
+                      Blur ({settings.appearance.heroBlur ?? 1.5}px)
+                    </span>
+                  </button>
+                </div>
               </div>
               <ImagePickerField
                 label="Advisory Office Image"
@@ -835,6 +991,27 @@ export function SettingsManager({
             })
           }
           onClose={() => setPositionModal(null)}
+        />
+      )}
+
+      {blurModalOpen && (
+        <HeroBlurModal
+          key={`hero-blur-${settings.appearance.heroImage}`}
+          imageUrl={settings.appearance.heroImage || "/images/hero-riyadh.jpg"}
+          imagePosition={
+            settings.appearance.heroImagePosition || "center center"
+          }
+          initialBlur={settings.appearance.heroBlur ?? 1.5}
+          onApply={(nextBlur) =>
+            setSettings({
+              ...settings,
+              appearance: {
+                ...settings.appearance,
+                heroBlur: nextBlur,
+              },
+            })
+          }
+          onClose={() => setBlurModalOpen(false)}
         />
       )}
 

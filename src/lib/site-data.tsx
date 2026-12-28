@@ -55,6 +55,7 @@ const DEFAULT_SETTINGS: AllSiteSettings = {
     blogBannerPosition: "center center",
     contactBannerPosition: "center 25%",
     bookBannerPosition: "center 25%",
+    heroBlur: 1.5,
   },
   marketing: {
     ga4Id: "",

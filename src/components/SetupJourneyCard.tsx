@@ -63,7 +63,7 @@ export function SetupJourneyCard() {
   const isAllDone = activeStep >= steps.length;
 
   return (
-    <div className="relative rounded-2xl border border-white/25 bg-[#004894]/45 p-6 shadow-2xl backdrop-blur-lg">
+    <div className="relative rounded-2xl border border-white/25 bg-[#0B1F4D]/45 p-6 shadow-2xl backdrop-blur-lg">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-4">
         <div>
@@ -114,7 +114,7 @@ export function SetupJourneyCard() {
                     isDone
                       ? "bg-emerald-500 text-white scale-100"
                       : isInProgress
-                      ? "bg-[#ed1c28] text-white ring-4 ring-[#ed1c28]/30 animate-pulse"
+                      ? "bg-[#C81E3A] text-white ring-4 ring-[#C81E3A]/30 animate-pulse"
                       : "border border-white/25 bg-white/5 text-slate-300"
                   }`}
                 >
@@ -157,7 +157,7 @@ export function SetupJourneyCard() {
         }`}
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ed1c28] text-white shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C81E3A] text-white shadow-sm">
             <FileCheck2 className="h-5 w-5" />
           </div>
           <div>
