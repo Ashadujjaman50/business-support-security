@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Pencil, Trash2, Check, X, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X, ExternalLink, ArrowLeft } from "lucide-react";
 import type { DbFaq, DbMediaAsset, DbPage, DbPost, DbTestimonial } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
 import { useConfirm } from "./ConfirmModal";
@@ -401,33 +401,85 @@ export function PagesManager({
   );
 }
 
+function buildPostForm(p: DbPost) {
+  return {
+    slug: p.slug,
+    category: p.category,
+    coverImage: p.cover_image || "/images/hero-riyadh.jpg",
+    isPublished: p.is_published,
+    title: {
+      en: p.title_i18n?.en || "",
+      bn: p.title_i18n?.bn || "",
+      ar: p.title_i18n?.ar || "",
+      hi: p.title_i18n?.hi || "",
+      ur: p.title_i18n?.ur || "",
+    },
+    excerpt: {
+      en: p.excerpt_i18n?.en || "",
+      bn: p.excerpt_i18n?.bn || "",
+      ar: p.excerpt_i18n?.ar || "",
+      hi: p.excerpt_i18n?.hi || "",
+      ur: p.excerpt_i18n?.ur || "",
+    },
+    content: {
+      en: p.content_i18n?.en || "",
+      bn: p.content_i18n?.bn || "",
+      ar: p.content_i18n?.ar || "",
+      hi: p.content_i18n?.hi || "",
+      ur: p.content_i18n?.ur || "",
+    },
+  };
+}
+
 export function PostsManager({
   posts,
   media,
+  postAction = null,
+  editPostId = null,
+  onNavigateAction,
   onRefresh,
   onNotify,
 }: {
   posts: DbPost[];
   media: DbMediaAsset[];
+  postAction?: "create" | "edit" | null;
+  editPostId?: string | null;
+  onNavigateAction?: (action: "create" | "edit" | null, id?: string) => void;
   onRefresh: () => Promise<void>;
   onNotify: (msg: string) => void;
 }) {
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const initialTarget =
+    postAction === "edit" && editPostId
+      ? posts.find((p) => p.id === editPostId) || null
+      : null;
+
+  const [showForm, setShowForm] = useState(
+    () => postAction === "create" || Boolean(initialTarget)
+  );
+  const [editingId, setEditingId] = useState<string | null>(
+    () => initialTarget?.id || null
+  );
   const [activeLang, setActiveLang] = useState<AdminLang>("en");
   const [translating, setTranslating] = useState(false);
   const { askConfirm, confirmModal } = useConfirm();
-  const [form, setForm] = useState({
-    slug: "",
-    category: "Licensing",
-    coverImage: "/images/hero-riyadh.jpg",
-    isPublished: true,
-    title: emptyLangMap(),
-    excerpt: emptyLangMap(),
-    content: emptyLangMap(),
+  const [form, setForm] = useState(() => {
+    if (initialTarget) return buildPostForm(initialTarget);
+    return {
+      slug: "",
+      category: "Licensing",
+      coverImage: "/images/hero-riyadh.jpg",
+      isPublished: true,
+      title: emptyLangMap(),
+      excerpt: emptyLangMap(),
+      content: emptyLangMap(),
+    };
   });
 
   const openNew = () => {
+    if (onNavigateAction) {
+      onNavigateAction("create");
+      return;
+    }
     setEditingId(null);
     setActiveLang("en");
     setForm({
@@ -443,36 +495,21 @@ export function PostsManager({
   };
 
   const openEdit = (p: DbPost) => {
+    if (onNavigateAction) {
+      onNavigateAction("edit", p.id);
+      return;
+    }
     setEditingId(p.id);
     setActiveLang("en");
-    setForm({
-      slug: p.slug,
-      category: p.category,
-      coverImage: p.cover_image || "/images/hero-riyadh.jpg",
-      isPublished: p.is_published,
-      title: {
-        en: p.title_i18n?.en || "",
-        bn: p.title_i18n?.bn || "",
-        ar: p.title_i18n?.ar || "",
-        hi: p.title_i18n?.hi || "",
-        ur: p.title_i18n?.ur || "",
-      },
-      excerpt: {
-        en: p.excerpt_i18n?.en || "",
-        bn: p.excerpt_i18n?.bn || "",
-        ar: p.excerpt_i18n?.ar || "",
-        hi: p.excerpt_i18n?.hi || "",
-        ur: p.excerpt_i18n?.ur || "",
-      },
-      content: {
-        en: p.content_i18n?.en || "",
-        bn: p.content_i18n?.bn || "",
-        ar: p.content_i18n?.ar || "",
-        hi: p.content_i18n?.hi || "",
-        ur: p.content_i18n?.ur || "",
-      },
-    });
+    setForm(buildPostForm(p));
     setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    if (onNavigateAction) {
+      onNavigateAction(null);
+    }
   };
 
   const handleAutoTranslate = async () => {
@@ -572,7 +609,7 @@ export function PostsManager({
       onNotify(data.error || "Failed to save article");
     } else {
       onNotify(editingId ? "Article updated!" : "Article published!");
-      setShowForm(false);
+      closeForm();
       await onRefresh();
     }
   };
@@ -594,42 +631,45 @@ export function PostsManager({
   return (
     <div className="space-y-5">
       {confirmModal}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold text-[#0B1F4D]">
-            Blog &amp; News Manager ({posts.length})
-          </h2>
-          <p className="text-xs text-slate-500">
-            Publish multilingual guides, Saudi regulatory updates, and SEO news.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          <span>New Article</span>
-        </button>
-      </div>
-
-      {showForm && (
-        <form
-          onSubmit={handleSave}
-          className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4"
-        >
-          <div className="flex justify-between items-center border-b border-[#E3E8F2] pb-2">
-            <h3 className="text-sm font-bold text-[#0B1F4D]">
-              {editingId ? "Edit Article" : "Publish New Article"}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="cursor-pointer text-slate-400"
-            >
-              <X className="h-4 w-4" />
-            </button>
+      {showForm ? (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={closeForm}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E8F2] bg-white px-3 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Blog &amp; News</span>
+              </button>
+              <div>
+                <h2 className="text-xl font-extrabold text-[#0B1F4D]">
+                  {editingId ? "Edit Article" : "Publish New Article"}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Write or auto-translate articles across all 5 languages (EN / BN / AR / HI / UR).
+                </p>
+              </div>
+            </div>
           </div>
+
+          <form
+            onSubmit={handleSave}
+            className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-4"
+          >
+            <div className="flex justify-between items-center border-b border-[#E3E8F2] pb-2">
+              <h3 className="text-sm font-bold text-[#0B1F4D]">
+                {editingId ? "Edit Article Details" : "Article Details"}
+              </h3>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="cursor-pointer text-slate-400 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold mb-1">Slug *</label>
@@ -746,18 +786,47 @@ export function PostsManager({
               />
               <span>Published</span>
             </label>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F4D] px-5 py-2 text-xs font-semibold text-white cursor-pointer"
-            >
-              <Check className="h-4 w-4" />
-              <span>Save Article</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={closeForm}
+                className="rounded-lg border border-[#E3E8F2] px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F4D] px-5 py-2 text-xs font-semibold text-white cursor-pointer"
+              >
+                <Check className="h-4 w-4" />
+                <span>Save Article</span>
+              </button>
+            </div>
           </div>
         </form>
-      )}
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#0B1F4D]">
+                Blog &amp; News Manager ({posts.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Publish multilingual guides, Saudi regulatory updates, and SEO news.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openNew}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>New Article</span>
+            </button>
+          </div>
 
-      <div className="space-y-3">
+          <div className="space-y-3">
         {posts.map((p) => (
           <div
             key={p.id}
@@ -800,7 +869,9 @@ export function PostsManager({
             </div>
           </div>
         ))}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

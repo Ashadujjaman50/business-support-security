@@ -58,6 +58,8 @@
   "/admin/page": "app/admin/page.js",
   "/admin/pages/create/page": "app/admin/pages/create/page.js",
   "/admin/pages/edit/[id]/page": "app/admin/pages/edit/[id]/page.js",
+  "/admin/posts/create/page": "app/admin/posts/create/page.js",
+  "/admin/posts/edit/[id]/page": "app/admin/posts/edit/[id]/page.js",
   "/admin/services/create/page": "app/admin/services/create/page.js",
   "/admin/services/edit/[id]/page": "app/admin/services/edit/[id]/page.js"
 }

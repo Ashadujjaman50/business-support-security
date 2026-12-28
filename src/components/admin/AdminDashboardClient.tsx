@@ -111,6 +111,8 @@ interface Props {
   initialEditPageId?: string | null;
   initialServiceAction?: "create" | "edit" | null;
   initialEditServiceId?: string | null;
+  initialPostAction?: "create" | "edit" | null;
+  initialEditPostId?: string | null;
   fbMessengerEnabled?: boolean;
 }
 
@@ -122,6 +124,8 @@ export function AdminDashboardClient({
   initialEditPageId = null,
   initialServiceAction = null,
   initialEditServiceId = null,
+  initialPostAction = null,
+  initialEditPostId = null,
   fbMessengerEnabled = false,
 }: Props) {
   const router = useRouter();
@@ -141,6 +145,12 @@ export function AdminDashboardClient({
   );
   const [editServiceId, setEditServiceId] = useState<string | null>(
     initialEditServiceId
+  );
+  const [postAction, setPostAction] = useState<"create" | "edit" | null>(
+    initialPostAction
+  );
+  const [editPostId, setEditPostId] = useState<string | null>(
+    initialEditPostId
   );
   const [toast, setToast] = useState<{
     message: string;
@@ -312,6 +322,8 @@ export function AdminDashboardClient({
     setEditPageId(null);
     setServiceAction(null);
     setEditServiceId(null);
+    setPostAction(null);
+    setEditPostId(null);
     if (typeof window !== "undefined") {
       const targetUrl =
         nextTab === "overview" ? "/admin" : `/admin/${nextTab}`;
@@ -359,6 +371,25 @@ export function AdminDashboardClient({
     []
   );
 
+  const navigatePostAction = useCallback(
+    (action: "create" | "edit" | null, id?: string) => {
+      setPostAction(action);
+      setEditPostId(id || null);
+      if (typeof window !== "undefined") {
+        const targetUrl =
+          action === "create"
+            ? "/admin/posts/create"
+            : action === "edit" && id
+            ? `/admin/posts/edit/${id}`
+            : "/admin/posts";
+        if (window.location.pathname !== targetUrl) {
+          window.history.pushState(null, "", targetUrl);
+        }
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     const onPopState = () => {
       const parts = window.location.pathname
@@ -386,6 +417,16 @@ export function AdminDashboardClient({
       } else {
         setServiceAction(null);
         setEditServiceId(null);
+      }
+      if (seg === "posts" && parts[1] === "create") {
+        setPostAction("create");
+        setEditPostId(null);
+      } else if (seg === "posts" && parts[1] === "edit" && parts[2]) {
+        setPostAction("edit");
+        setEditPostId(parts[2]);
+      } else {
+        setPostAction(null);
+        setEditPostId(null);
       }
     };
     window.addEventListener("popstate", onPopState);
@@ -888,8 +929,12 @@ export function AdminDashboardClient({
 
                 {tab === "posts" && hasAdminAccess && (
                   <PostsManager
+                    key={`${postAction || "list"}-${editPostId || ""}`}
                     posts={posts}
                     media={media}
+                    postAction={postAction}
+                    editPostId={editPostId}
+                    onNavigateAction={navigatePostAction}
                     onRefresh={loadAll}
                     onNotify={notify}
                   />

@@ -54,6 +54,14 @@
       "namedRegex": "^/admin/pages/edit/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/admin/posts/edit/[id]",
+      "regex": "^/admin/posts/edit/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/admin/posts/edit/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/admin/services/edit/[id]",
       "regex": "^/admin/services/edit/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -240,6 +248,12 @@
       "regex": "^/admin/pages/create(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/admin/pages/create(?:/)?$"
+    },
+    {
+      "page": "/admin/posts/create",
+      "regex": "^/admin/posts/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/posts/create(?:/)?$"
     },
     {
       "page": "/admin/services/create",

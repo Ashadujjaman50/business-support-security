@@ -58,6 +58,8 @@
   "/admin/page": "/admin",
   "/admin/pages/create/page": "/admin/pages/create",
   "/admin/pages/edit/[id]/page": "/admin/pages/edit/[id]",
+  "/admin/posts/create/page": "/admin/posts/create",
+  "/admin/posts/edit/[id]/page": "/admin/posts/edit/[id]",
   "/admin/services/create/page": "/admin/services/create",
   "/admin/services/edit/[id]/page": "/admin/services/edit/[id]"
 }
