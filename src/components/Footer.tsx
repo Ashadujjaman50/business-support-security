@@ -70,7 +70,7 @@ export function Footer() {
   ].filter((item) => Boolean(item.href?.trim()));
 
   return (
-    <footer className="bg-[#071535] text-slate-300 border-t border-white/10">
+    <footer className="bg-[#003166] text-slate-300 border-t border-white/10">
       <div className="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12 items-stretch">
           {/* Column 1: Brand, Contact & Social Icons */}
@@ -115,7 +115,7 @@ export function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:border-[#ed1c28] hover:bg-[#ed1c28] hover:text-white transition-colors"
                 >
                   <SocialIcon name={s.key} />
                   <span>{s.label}</span>
@@ -188,14 +188,14 @@ export function Footer() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-white/15 bg-[#0B1F4D] p-4 space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <div className="rounded-2xl border border-white/15 bg-gradient-to-br from-[#0E265E] to-[#091A42] p-3.5 sm:p-4 space-y-2.5 shadow-md text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-500/15 px-3 py-1 text-[10.5px] font-semibold tracking-wide text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 {t.footer.advisoryDesk}
               </div>
               <Link
                 href="/book"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#A6162E] transition-colors"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ed1c28] to-[#E12D4B] px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#ed1c28]/30 hover:brightness-110 transition-all"
               >
                 <span>{t.footer.requestConsult}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -205,17 +205,19 @@ export function Footer() {
 
           {/* Column 4: Full-Height Wider Google Maps */}
           <div className="lg:col-span-4 flex">
-            <div className="flex h-full min-h-[300px] w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0B1F4D]">
-              <div className="relative flex-1 min-h-[250px] w-full bg-[#0A1B42]">
+            <div className="flex w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#004894] lg:h-full">
+              <div className="h-[190px] sm:h-[210px] lg:h-auto lg:min-h-[220px] lg:flex-1 w-full bg-[#0A1B42]">
                 <iframe
                   title="Business Support and Security Riyadh Office Map"
                   src={COMPANY.mapsEmbedUrl}
-                  loading="lazy"
+                  width="100%"
+                  height="100%"
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="absolute inset-0 h-full w-full border-0"
+                  style={{ width: "100%", height: "100%", display: "block", border: 0 }}
+                  className="block h-full w-full border-0"
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-white/10 px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-2 border-t border-white/10 px-4 py-2.5 text-xs">
                 <span className="font-semibold text-white truncate">
                   Al Futah, Riyadh
                 </span>

@@ -138,8 +138,21 @@ export default function BookAppointmentPage() {
 
   return (
     <div className="flex flex-col">
-      <section className="bg-[#071535] text-white py-16 border-b border-white/10">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-3 text-center">
+      <section className="relative overflow-hidden bg-[#003166] text-white py-16 border-b border-white/10">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={settings.appearance.bookBanner || "/images/hero-book.jpg"}
+            alt="Private Executive Consultation"
+            style={{
+              objectPosition:
+                settings.appearance.bookBannerPosition || "center 25%",
+            }}
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#003166]/82 via-[#004894]/62 to-[#231f20]/45 backdrop-blur-[2px] rtl:bg-gradient-to-l" />
+        </div>
+        <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-3 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
             {c.eyebrow}
           </p>
@@ -155,13 +168,13 @@ export default function BookAppointmentPage() {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                 <CheckCircle2 className="h-9 w-9" />
               </div>
-              <h2 className="text-2xl font-extrabold text-[#0B1F4D]">
+              <h2 className="text-2xl font-extrabold text-[#004894]">
                 {c.success}
               </h2>
               <p className="text-sm text-slate-600 max-w-md mx-auto">
                 {c.successSub}
               </p>
-              <div className="rounded-xl bg-[#F6F8FB] p-4 text-xs text-[#0B1F4D] font-semibold space-y-1">
+              <div className="rounded-xl bg-[#F6F8FB] p-4 text-xs text-[#004894] font-semibold space-y-1">
                 <p>
                   {form.preferredDate} · {form.preferredSlot} (Riyadh Time)
                 </p>
@@ -256,7 +269,7 @@ export default function BookAppointmentPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold mb-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-[#C81E3A]" />
+                    <Calendar className="h-3.5 w-3.5 text-[#ed1c28]" />
                     <span>Preferred Date *</span>
                   </label>
                   <input
@@ -272,7 +285,7 @@ export default function BookAppointmentPage() {
                 </div>
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold mb-1.5">
-                    <Video className="h-3.5 w-3.5 text-[#C81E3A]" />
+                    <Video className="h-3.5 w-3.5 text-[#ed1c28]" />
                     <span>Meeting Format</span>
                   </label>
                   <select
@@ -293,7 +306,7 @@ export default function BookAppointmentPage() {
 
               <div>
                 <label className="flex items-center gap-1.5 text-xs font-semibold mb-2">
-                  <Clock className="h-3.5 w-3.5 text-[#C81E3A]" />
+                  <Clock className="h-3.5 w-3.5 text-[#ed1c28]" />
                   <span>Preferred Time Slot (Riyadh AST, UTC+3)</span>
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -304,8 +317,8 @@ export default function BookAppointmentPage() {
                       onClick={() => setForm({ ...form, preferredSlot: slot })}
                       className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                         form.preferredSlot === slot
-                          ? "border-[#0B1F4D] bg-[#0B1F4D] text-white"
-                          : "border-[#D8E0EE] bg-[#F9FBFE] text-[#0D1B36] hover:bg-slate-100"
+                          ? "border-[#004894] bg-[#004894] text-white"
+                          : "border-[#D8E0EE] bg-[#F9FBFE] text-[#231f20] hover:bg-slate-100"
                       }`}
                     >
                       {slot}
@@ -330,7 +343,7 @@ export default function BookAppointmentPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E3A] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#A6162E] disabled:opacity-60 transition-colors cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ed1c28] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#c4141e] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 <Calendar className="h-4 w-4" />
                 <span>{submitting ? "Booking..." : c.btn}</span>

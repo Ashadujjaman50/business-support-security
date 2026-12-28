@@ -281,7 +281,7 @@ export function LiveChatWidget() {
 
       {isBuiltinChat && open && (
         <div className="fixed bottom-20 right-5 z-50 w-[355px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-[#E3E8F2] bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-[#0B1F4D] px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-[#004894] px-4 py-3 text-white">
             <div>
               <p className="text-xs font-bold">BS Security · Riyadh Desk</p>
               <p className="text-[11px] text-emerald-300">
@@ -315,7 +315,7 @@ export function LiveChatWidget() {
             {/* Step 1: Choose Chat Language (only on brand new session before any messages) */}
             {!restarting && needsLanguagePick ? (
               <div className="space-y-2.5">
-                <div className="rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0D1B36]">
+                <div className="rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#231f20]">
                   Welcome to Business Support &amp; Security (Riyadh). Please
                   select your preferred chat language to continue:
                 </div>
@@ -326,7 +326,7 @@ export function LiveChatWidget() {
                       type="button"
                       disabled={sending}
                       onClick={() => handleChooseInitialLanguage(opt.code)}
-                      className="rounded-lg border border-[#0B1F4D]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F4D] transition-colors hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white cursor-pointer disabled:opacity-50"
+                      className="rounded-lg border border-[#004894]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#004894] transition-colors hover:border-[#ed1c28] hover:bg-[#ed1c28] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                       {opt.native}
                     </button>
@@ -338,7 +338,7 @@ export function LiveChatWidget() {
                 {/* Step 2: Official welcome message in chosen language */}
                 {!restarting && (
                   <div className="flex flex-col items-start">
-                    <div className="max-w-[90%] rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0D1B36]">
+                    <div className="max-w-[90%] rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#231f20]">
                       {copy.welcome}
                     </div>
                   </div>
@@ -358,7 +358,7 @@ export function LiveChatWidget() {
                   }`}
                 >
                   {isAgent && (
-                    <span className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#0B1F4D]">
+                    <span className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#004894]">
                       <UserCheck className="h-3 w-3 text-emerald-600" />
                       {m.sender_name || "Riyadh Advisor"}
                     </span>
@@ -366,10 +366,10 @@ export function LiveChatWidget() {
                   <div
                     className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-line ${
                       isVisitor
-                        ? "bg-[#C81E3A] text-white"
+                        ? "bg-[#ed1c28] text-white"
                         : isAgent
-                        ? "border border-emerald-200 bg-emerald-50 text-[#0D1B36]"
-                        : "border border-[#E3E8F2] bg-white text-[#0D1B36]"
+                        ? "border border-emerald-200 bg-emerald-50 text-[#231f20]"
+                        : "border border-[#E3E8F2] bg-white text-[#231f20]"
                     }`}
                   >
                     {m.message}
@@ -381,7 +381,7 @@ export function LiveChatWidget() {
             {/* Restarting after closed chat: show language picker below history */}
             {restarting && (
               <div className="space-y-2.5 pt-2 border-t border-[#E3E8F2]">
-                <div className="rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0D1B36]">
+                <div className="rounded-xl border border-[#E3E8F2] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#231f20]">
                   Please select your preferred chat language to start a new
                   conversation:
                 </div>
@@ -392,7 +392,7 @@ export function LiveChatWidget() {
                       type="button"
                       disabled={sending}
                       onClick={() => handleChooseInitialLanguage(opt.code)}
-                      className="rounded-lg border border-[#0B1F4D]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F4D] transition-colors hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white cursor-pointer disabled:opacity-50"
+                      className="rounded-lg border border-[#004894]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#004894] transition-colors hover:border-[#ed1c28] hover:bg-[#ed1c28] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                       {opt.native}
                     </button>
@@ -414,7 +414,7 @@ export function LiveChatWidget() {
                       type="button"
                       disabled={sending}
                       onClick={() => handleSelectService(srv.key)}
-                      className="rounded-lg border border-[#0B1F4D]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0B1F4D] transition-colors hover:border-[#C81E3A] hover:bg-[#C81E3A] hover:text-white cursor-pointer disabled:opacity-50"
+                      className="rounded-lg border border-[#004894]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#004894] transition-colors hover:border-[#ed1c28] hover:bg-[#ed1c28] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                       {srv.label}
                     </button>
@@ -426,7 +426,7 @@ export function LiveChatWidget() {
             {/* Closed Chat Alert + Star Rating Feedback */}
             {isClosed && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3.5 space-y-2.5 text-center">
-                <p className="text-xs font-bold text-[#0B1F4D]">
+                <p className="text-xs font-bold text-[#004894]">
                   {copy.closedAlert.title}
                 </p>
                 {!session?.rating ? (
@@ -465,7 +465,7 @@ export function LiveChatWidget() {
                     <button
                       type="button"
                       onClick={() => setRestarting(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F4D] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#071535] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#004894] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#003166] cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>{copy.closedAlert.startNewBtn}</span>
@@ -477,10 +477,10 @@ export function LiveChatWidget() {
 
             {/* Mid-chat Language Switch Confirmation Popup */}
             {suggestedLang && (
-              <div className="rounded-xl border border-[#0B1F4D]/25 bg-white p-3 shadow-md space-y-2">
+              <div className="rounded-xl border border-[#004894]/25 bg-white p-3 shadow-md space-y-2">
                 <div className="flex items-start gap-2">
-                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#C81E3A]" />
-                  <p className="text-xs font-semibold text-[#0D1B36] leading-snug">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#ed1c28]" />
+                  <p className="text-xs font-semibold text-[#231f20] leading-snug">
                     {CHAT_COPY[suggestedLang].switchPrompt.question}
                   </p>
                 </div>
@@ -497,7 +497,7 @@ export function LiveChatWidget() {
                     type="button"
                     disabled={sending}
                     onClick={() => handleConfirmSwitch(true)}
-                    className="rounded-lg bg-[#0B1F4D] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#071535] cursor-pointer"
+                    className="rounded-lg bg-[#004894] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#003166] cursor-pointer"
                   >
                     {CHAT_COPY[suggestedLang].switchPrompt.yes}
                   </button>
@@ -520,12 +520,12 @@ export function LiveChatWidget() {
                     ? "Please select a language above first..."
                     : copy.askContactPlaceholder
                 }
-                className="flex-1 rounded-lg border border-[#D8E0EE] px-3 py-2 text-xs focus:border-[#0B1F4D] focus:outline-none disabled:bg-slate-50"
+                className="flex-1 rounded-lg border border-[#D8E0EE] px-3 py-2 text-xs focus:border-[#004894] focus:outline-none disabled:bg-slate-50"
               />
               <button
                 type="submit"
                 disabled={sending || needsLanguagePick || isClosed}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1F4D] text-white hover:bg-[#071535] cursor-pointer disabled:opacity-50"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#004894] text-white hover:bg-[#003166] cursor-pointer disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>
@@ -556,9 +556,9 @@ export function LiveChatWidget() {
               type="button"
               onClick={() => setOpen((prev) => !prev)}
               aria-label="Open Live Chat"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0B1F4D] px-4 py-3 text-xs font-semibold text-white shadow-lg hover:bg-[#071535] transition-transform hover:scale-105 cursor-pointer"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#004894] px-4 text-xs font-semibold text-white shadow-lg hover:bg-[#003166] transition-transform hover:scale-105 cursor-pointer"
             >
-              <MessageSquare className="h-4 w-4 text-[#FF5C72]" />
+              <MessageSquare className="h-4 w-4 shrink-0 text-[#FF5C72]" />
               <span className="hidden sm:inline">Live Chat</span>
             </button>
           )}
@@ -572,9 +572,9 @@ export function LiveChatWidget() {
               onClick={() =>
                 trackConversion("whatsapp_click", { source: "floating_button" })
               }
-              className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(37,211,102,0.35)] hover:bg-[#1ebe5d] transition-transform hover:scale-105"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(37,211,102,0.35)] hover:bg-[#1ebe5d] transition-transform hover:scale-105"
             >
-              <WhatsAppIcon className="h-5 w-5" />
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">WhatsApp</span>
             </a>
           )}

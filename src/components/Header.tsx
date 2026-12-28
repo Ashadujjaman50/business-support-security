@@ -113,10 +113,11 @@ function LanguageDropdown() {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="inline-flex items-center gap-2 rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] px-3 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+        aria-label={`Language: ${current.label}`}
+        className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] px-2 py-1.5 sm:px-3 sm:py-2 text-xs font-semibold text-[#231f20] hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
       >
         <FlagIcon code={current.code} />
-        <span>{current.label}</span>
+        <span className="hidden sm:inline">{current.label}</span>
         <ChevronDown
           className={`h-3.5 w-3.5 text-slate-500 transition-transform ${
             open ? "rotate-180" : ""
@@ -143,15 +144,15 @@ function LanguageDropdown() {
                 }}
                 className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#FDF2F4] text-[#C81E3A]"
-                    : "text-[#0D1B36] hover:bg-[#F6F8FB]"
+                    ? "bg-[#FDF2F4] text-[#ed1c28]"
+                    : "text-[#231f20] hover:bg-[#F6F8FB]"
                 }`}
               >
                 <span className="inline-flex items-center gap-2.5">
                   <FlagIcon code={opt.code} />
                   <span>{opt.label}</span>
                 </span>
-                {active && <Check className="h-3.5 w-3.5 text-[#C81E3A]" />}
+                {active && <Check className="h-3.5 w-3.5 text-[#ed1c28]" />}
               </button>
             );
           })}
@@ -189,9 +190,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 w-full">
       {/* Top Utility Bar */}
-      <div className="bg-[#071535] text-slate-200 border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-2 md:py-0 md:h-9 text-xs leading-none sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <div className="bg-[#003166] text-slate-200 border-b border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 md:py-0 md:h-9 text-[11px] sm:text-xs leading-none sm:px-6 lg:px-8">
+          <div className="flex w-full md:w-auto flex-wrap items-center justify-between md:justify-start gap-x-5 gap-y-1">
             <a
               href={phoneHref}
               className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
@@ -213,15 +214,15 @@ export function Header() {
               target="_blank"
               rel="noopener noreferrer"
               title="Open Riyadh Office in Google Maps"
-              className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white hover:underline underline-offset-4 transition-colors"
+              className="ml-auto md:ml-0 inline-flex items-center gap-1.5 text-slate-200 hover:text-white hover:underline underline-offset-4 transition-colors"
             >
               <MapPin className="h-3.5 w-3.5 text-[#E8475F] shrink-0" />
               <span>{t.topbar.location}</span>
             </a>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden md:inline-flex items-center gap-1.5 text-slate-300">
+          <div className="hidden md:flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
               <Clock className="h-3.5 w-3.5 text-emerald-400" />
               <span>{t.topbar.hours}</span>
             </span>
@@ -235,8 +236,12 @@ export function Header() {
 
       {/* Main Navigation Bar (Fixed Height across all languages) */}
       <div className="bg-white/95 backdrop-blur-md border-b border-[#E3E8F2] shadow-[0_1px_12px_rgba(11,31,77,0.05)]">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
+        <div className="mx-auto flex h-16 sm:h-[72px] max-w-7xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center min-w-0 shrink-0"
+            onClick={() => setMobileOpen(false)}
+          >
             <BrandLogo variant="light" />
           </Link>
 
@@ -253,8 +258,8 @@ export function Header() {
                   href={link.href}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? "bg-[#FDF2F4] text-[#C81E3A]"
-                      : "text-[#0D1B36] hover:bg-slate-100 hover:text-[#0B1F4D]"
+                      ? "bg-[#FDF2F4] text-[#ed1c28]"
+                      : "text-[#231f20] hover:bg-slate-100 hover:text-[#004894]"
                   }`}
                 >
                   {link.label}
@@ -269,15 +274,15 @@ export function Header() {
 
             <Link
               href="/book"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B1F4D]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-50 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#004894]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#231f20] hover:bg-slate-50 transition-colors whitespace-nowrap"
             >
-              <Calendar className="h-3.5 w-3.5 text-[#C81E3A]" />
+              <Calendar className="h-3.5 w-3.5 text-[#ed1c28]" />
               <span>{extra.book}</span>
             </Link>
 
             <Link
               href="/contact"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C81E3A] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#A6162E] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ed1c28] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#c4141e] transition-colors whitespace-nowrap"
             >
               <span>{t.nav.cta}</span>
               <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -291,7 +296,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3E8F2] text-[#0B1F4D] hover:bg-slate-50 cursor-pointer shrink-0"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3E8F2] text-[#004894] hover:bg-slate-50 cursor-pointer shrink-0"
               aria-label="Toggle Menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -312,8 +317,8 @@ export function Header() {
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
                       active
-                        ? "bg-[#FDF2F4] text-[#C81E3A]"
-                        : "text-[#0D1B36] hover:bg-slate-50"
+                        ? "bg-[#FDF2F4] text-[#ed1c28]"
+                        : "text-[#231f20] hover:bg-slate-50"
                     }`}
                   >
                     {link.label}
@@ -325,15 +330,15 @@ export function Header() {
               <Link
                 href="/book"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#0B1F4D]/20 px-4 py-2.5 text-sm font-semibold text-[#0B1F4D]"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#004894]/20 px-4 py-2.5 text-sm font-semibold text-[#231f20]"
               >
-                <Calendar className="h-4 w-4 text-[#C81E3A]" />
+                <Calendar className="h-4 w-4 text-[#ed1c28]" />
                 <span>{extra.book}</span>
               </Link>
               <Link
                 href="/contact"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C81E3A] px-4 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#ed1c28] px-4 py-2.5 text-sm font-semibold text-white"
               >
                 <span>{t.nav.cta}</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />

@@ -10,17 +10,32 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { useSiteData } from "@/lib/site-data";
 import { COMPANY } from "@/lib/translations";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export default function AboutPage() {
   const { t } = useLanguage();
+  const { settings } = useSiteData();
 
   return (
     <div className="flex flex-col">
       {/* Page Hero */}
-      <section className="bg-[#071535] text-white py-16 sm:py-20 border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-[#003166] text-white py-16 sm:py-20 border-b border-white/10">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={settings.appearance.aboutBanner || "/images/hero-about.jpg"}
+            alt="Riyadh Advisory Team"
+            style={{
+              objectPosition:
+                settings.appearance.aboutBannerPosition || "center 22%",
+            }}
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#003166]/82 via-[#004894]/62 to-[#231f20]/45 backdrop-blur-[2px] rtl:bg-gradient-to-l" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
               {t.aboutPage.heroEyebrow}
@@ -40,7 +55,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 items-center">
             <div className="lg:col-span-6 space-y-5">
-              <h2 className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl">
+              <h2 className="text-2xl font-extrabold text-[#004894] sm:text-3xl">
                 {t.aboutPage.missionTitle}
               </h2>
               <p className="text-base leading-relaxed text-slate-600">
@@ -48,8 +63,8 @@ export default function AboutPage() {
               </p>
 
               <div className="rounded-xl border border-[#E3E8F2] bg-[#F6F8FB] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F4D]">
-                  <MapPin className="h-4 w-4 text-[#C81E3A]" />
+                <div className="flex items-center gap-2 text-sm font-bold text-[#004894]">
+                  <MapPin className="h-4 w-4 text-[#ed1c28]" />
                   <span>{COMPANY.address}</span>
                 </div>
                 <p className="text-xs text-slate-600">
@@ -75,7 +90,7 @@ export default function AboutPage() {
       {/* Core Values */}
       <section className="bg-[#F6F8FB] py-16 sm:py-20 border-y border-[#E3E8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl">
+          <h2 className="text-2xl font-extrabold text-[#004894] sm:text-3xl">
             {t.aboutPage.valuesTitle}
           </h2>
           <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -85,10 +100,10 @@ export default function AboutPage() {
                 className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-3 shadow-xs"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
-                  <h3 className="text-base font-bold text-[#0B1F4D]">
+                  <h3 className="text-base font-bold text-[#004894]">
                     {val.title}
                   </h3>
                 </div>
@@ -104,7 +119,7 @@ export default function AboutPage() {
       {/* Multilingual Support Banner */}
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-[#0B1F4D] p-8 sm:p-12 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div className="rounded-2xl bg-[#004894] p-8 sm:p-12 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
             <div className="max-w-2xl space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-300">
                 <Globe className="h-3.5 w-3.5" />
@@ -120,7 +135,7 @@ export default function AboutPage() {
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A6162E] transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#ed1c28] px-5 py-3 text-sm font-semibold text-white hover:bg-[#c4141e] transition-colors"
               >
                 <span>{t.nav.cta}</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />

@@ -103,7 +103,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <div className="space-y-2">
-          <h3 className="text-xl font-bold text-[#0B1F4D]">
+          <h3 className="text-xl font-bold text-[#004894]">
             {t.quoteSection.successTitle}
           </h3>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
@@ -136,7 +136,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
                 message: "",
               });
             }}
-            className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg border border-[#E3E8F2] px-5 py-3 text-sm font-semibold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg border border-[#E3E8F2] px-5 py-3 text-sm font-semibold text-[#004894] hover:bg-slate-50 cursor-pointer"
           >
             {t.quoteSection.resetBtn}
           </button>
@@ -151,7 +151,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
       className="rounded-2xl border border-[#E3E8F2] bg-white p-6 sm:p-8 shadow-sm space-y-5"
     >
       <div className="border-b border-[#E3E8F2] pb-4">
-        <h3 className="text-lg font-bold text-[#0B1F4D]">
+        <h3 className="text-lg font-bold text-[#004894]">
           {t.quoteSection.formTitle}
         </h3>
         <p className="mt-1 text-xs text-slate-500">
@@ -167,7 +167,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold text-[#0D1B36] mb-1.5">
+          <label className="block text-xs font-semibold text-[#231f20] mb-1.5">
             {t.quoteSection.fields.name} *
           </label>
           <input
@@ -176,12 +176,12 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             placeholder={t.quoteSection.fields.namePlaceholder}
-            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#0D1B36] placeholder:text-slate-400 focus:border-[#0B1F4D] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#231f20] placeholder:text-slate-400 focus:border-[#004894] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0D1B36] mb-1.5">
+          <label className="block text-xs font-semibold text-[#231f20] mb-1.5">
             {t.quoteSection.fields.phone} *
           </label>
           <input
@@ -191,12 +191,12 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             placeholder={t.quoteSection.fields.phonePlaceholder}
-            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#0D1B36] placeholder:text-slate-400 focus:border-[#0B1F4D] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#231f20] placeholder:text-slate-400 focus:border-[#004894] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0D1B36] mb-1.5">
+          <label className="block text-xs font-semibold text-[#231f20] mb-1.5">
             {t.quoteSection.fields.email}
           </label>
           <input
@@ -205,12 +205,12 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             placeholder={t.quoteSection.fields.emailPlaceholder}
-            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#0D1B36] placeholder:text-slate-400 focus:border-[#0B1F4D] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#231f20] placeholder:text-slate-400 focus:border-[#004894] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0D1B36] mb-1.5">
+          <label className="block text-xs font-semibold text-[#231f20] mb-1.5">
             {t.quoteSection.fields.nationality}
           </label>
           <input
@@ -220,19 +220,19 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
               setFormData({ ...formData, nationality: e.target.value })
             }
             placeholder={t.quoteSection.fields.nationalityPlaceholder}
-            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#0D1B36] placeholder:text-slate-400 focus:border-[#0B1F4D] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#231f20] placeholder:text-slate-400 focus:border-[#004894] focus:bg-white focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#0D1B36] mb-1.5">
+        <label className="block text-xs font-semibold text-[#231f20] mb-1.5">
           {t.quoteSection.fields.service}
         </label>
         <select
           value={formData.service}
           onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-          className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#0D1B36] focus:border-[#0B1F4D] focus:bg-white focus:outline-none"
+          className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#231f20] focus:border-[#004894] focus:bg-white focus:outline-none"
         >
           {serviceOptions.map((label) => (
             <option key={label} value={label}>
@@ -243,7 +243,7 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#0D1B36] mb-1.5">
+        <label className="block text-xs font-semibold text-[#231f20] mb-1.5">
           {t.quoteSection.fields.message}
         </label>
         <textarea
@@ -251,14 +251,14 @@ export function QuoteForm({ sourcePage = "/" }: { sourcePage?: string }) {
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
           placeholder={t.quoteSection.fields.messagePlaceholder}
-          className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#0D1B36] placeholder:text-slate-400 focus:border-[#0B1F4D] focus:bg-white focus:outline-none resize-none"
+          className="w-full rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3.5 py-2.5 text-sm text-[#231f20] placeholder:text-slate-400 focus:border-[#004894] focus:bg-white focus:outline-none resize-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C81E3A] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#A6162E] disabled:opacity-60 transition-colors cursor-pointer"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ed1c28] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#c4141e] disabled:opacity-60 transition-colors cursor-pointer"
       >
         <Send className="h-4 w-4" />
         <span>{submitting ? "Submitting..." : t.quoteSection.submitBtn}</span>

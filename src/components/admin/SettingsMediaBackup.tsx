@@ -1,11 +1,227 @@
 "use client";
 
-import React, { useState } from "react";
-import { Upload, Copy, Trash2, Save, Download, RotateCcw } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Upload, Copy, Trash2, Save, Download, RotateCcw, Move, X } from "lucide-react";
 import type { AllSiteSettings, DbMediaAsset } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
 import { useConfirm } from "./ConfirmModal";
 import { FacebookIntegrationCard } from "./FacebookIntegrationCard";
+
+function parseObjectPosition(pos?: string): { x: number; y: number } {
+  const parts = (pos || "center center").trim().split(/\s+/);
+  const parseAxis = (token: string | undefined, axis: "x" | "y"): number => {
+    if (!token || token === "center") return 50;
+    if (axis === "x") {
+      if (token === "left") return 0;
+      if (token === "right") return 100;
+    } else {
+      if (token === "top") return 0;
+      if (token === "bottom") return 100;
+    }
+    const num = parseFloat(token);
+    return Number.isFinite(num) ? Math.min(100, Math.max(0, Math.round(num))) : 50;
+  };
+  return {
+    x: parseAxis(parts[0], "x"),
+    y: parseAxis(parts[1] ?? parts[0], "y"),
+  };
+}
+
+function BannerPositionModal({
+  title,
+  imageUrl,
+  initialPosition,
+  onApply,
+  onClose,
+}: {
+  title: string;
+  imageUrl: string;
+  initialPosition: string;
+  onApply: (nextPos: string) => void;
+  onClose: () => void;
+}) {
+  const parsed = parseObjectPosition(initialPosition);
+  const [posX, setPosX] = useState(parsed.x);
+  const [posY, setPosY] = useState(parsed.y);
+  const [dragging, setDragging] = useState(false);
+  const dragStartRef = useRef({ clientX: 0, clientY: 0, x: parsed.x, y: parsed.y });
+
+  const updateFromDelta = (clientX: number, clientY: number) => {
+    const dx = clientX - dragStartRef.current.clientX;
+    const dy = clientY - dragStartRef.current.clientY;
+    const nextX = Math.min(100, Math.max(0, Math.round(dragStartRef.current.x - dx * 0.35)));
+    const nextY = Math.min(100, Math.max(0, Math.round(dragStartRef.current.y - dy * 0.35)));
+    setPosX(nextX);
+    setPosY(nextY);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F4D]/60 p-4 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl rounded-2xl border border-[#E3E8F2] bg-white p-5 shadow-2xl space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-[#E3E8F2] pb-3">
+          <div>
+            <h4 className="text-sm font-extrabold text-[#0B1F4D]">
+              Adjust Banner Position — {title}
+            </h4>
+            <p className="text-[11px] text-slate-500">
+              Drag the image inside the frame or use the sliders to position it.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Interactive Banner Preview Frame */}
+        <div
+          className="relative h-52 sm:h-60 w-full overflow-hidden rounded-xl border-2 border-[#0B1F4D]/25 bg-[#003166] cursor-grab active:cursor-grabbing select-none touch-none"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setDragging(true);
+            dragStartRef.current = {
+              clientX: e.clientX,
+              clientY: e.clientY,
+              x: posX,
+              y: posY,
+            };
+          }}
+          onMouseMove={(e) => {
+            if (!dragging) return;
+            updateFromDelta(e.clientX, e.clientY);
+          }}
+          onMouseUp={() => setDragging(false)}
+          onMouseLeave={() => setDragging(false)}
+          onTouchStart={(e) => {
+            if (e.touches.length !== 1) return;
+            setDragging(true);
+            dragStartRef.current = {
+              clientX: e.touches[0].clientX,
+              clientY: e.touches[0].clientY,
+              x: posX,
+              y: posY,
+            };
+          }}
+          onTouchMove={(e) => {
+            if (!dragging || e.touches.length !== 1) return;
+            updateFromDelta(e.touches[0].clientX, e.touches[0].clientY);
+          }}
+          onTouchEnd={() => setDragging(false)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl}
+            alt={title}
+            draggable={false}
+            style={{ objectPosition: `${posX}% ${posY}%` }}
+            className="h-full w-full object-cover pointer-events-none"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#003166]/75 via-[#004894]/45 to-[#231f20]/30" />
+          <div className="pointer-events-none absolute inset-0 flex flex-col justify-center px-6 text-white">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF5C72]">
+              Preview Frame
+            </span>
+            <p className="mt-1 text-lg sm:text-2xl font-extrabold drop-shadow-xs">
+              {title}
+            </p>
+            <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-semibold text-white/90">
+              <Move className="h-3 w-3" /> Drag to reposition ({posX}% {posY}%)
+            </span>
+          </div>
+        </div>
+
+        {/* Presets & Sliders */}
+        <div className="space-y-3 rounded-xl border border-[#E3E8F2] bg-[#F9FBFE] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[#0B1F4D]">
+              Quick Presets:
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: "Top", x: 50, y: 0 },
+                { label: "Upper (22%)", x: 50, y: 22 },
+                { label: "Center", x: 50, y: 50 },
+                { label: "Lower (75%)", x: 50, y: 75 },
+                { label: "Bottom", x: 50, y: 100 },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    setPosX(preset.x);
+                    setPosY(preset.y);
+                  }}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    posX === preset.x && posY === preset.y
+                      ? "bg-[#0B1F4D] text-white"
+                      : "border border-[#D8E0EE] bg-white text-[#0B1F4D] hover:bg-slate-50"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-600">
+              <span className="w-20 shrink-0">Vertical ({posY}%)</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={posY}
+                onChange={(e) => setPosY(Number(e.target.value))}
+                className="w-full accent-[#C81E3A] cursor-pointer"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-600">
+              <span className="w-20 shrink-0">Horizontal ({posX}%)</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={posX}
+                onChange={(e) => setPosX(Number(e.target.value))}
+                className="w-full accent-[#0B1F4D] cursor-pointer"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-[#D8E0EE] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onApply(`${posX}% ${posY}%`);
+              onClose();
+            }}
+            className="rounded-lg bg-[#0B1F4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#071535] cursor-pointer"
+          >
+            Apply Position
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function MediaManager({
   media,
@@ -155,6 +371,12 @@ export function SettingsManager({
   const [activeTab, setActiveTab] = useState<
     "contact" | "social" | "visuals" | "seo" | "chat" | "facebook"
   >("contact");
+  const [positionModal, setPositionModal] = useState<{
+    title: string;
+    imageUrl: string;
+    posKey: keyof AllSiteSettings["appearance"];
+    initialPosition: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
 
   const tabs: {
@@ -436,53 +658,184 @@ export function SettingsManager({
 
       {/* Tab 3: Banners & Images */}
       {activeTab === "visuals" && (
-        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-5">
-          <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2">
-            Homepage Banners &amp; Visuals
-          </h3>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <ImagePickerField
-              label="Hero Background Image"
-              value={settings.appearance.heroImage}
-              media={media}
-              hideTitle
-              onChange={(url) =>
-                setSettings({
-                  ...settings,
-                  appearance: { ...settings.appearance, heroImage: url },
-                })
-              }
-              onMediaUploaded={onRefresh}
-            />
-            <ImagePickerField
-              label="Advisory Office Image"
-              value={settings.appearance.advisoryImage}
-              media={media}
-              hideTitle
-              onChange={(url) =>
-                setSettings({
-                  ...settings,
-                  appearance: { ...settings.appearance, advisoryImage: url },
-                })
-              }
-              onMediaUploaded={onRefresh}
-            />
-            <ImagePickerField
-              label="Logo Image"
-              value={settings.appearance.logoUrl}
-              media={media}
-              hideTitle
-              onChange={(url) =>
-                setSettings({
-                  ...settings,
-                  appearance: { ...settings.appearance, logoUrl: url },
-                })
-              }
-              onMediaUploaded={onRefresh}
-            />
+        <div className="rounded-2xl border border-[#E3E8F2] bg-white p-6 space-y-6">
+          <div>
+            <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2 mb-4">
+              Core Brand &amp; Homepage Visuals
+            </h3>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div className="space-y-2">
+                <ImagePickerField
+                  label="Home Page Header Banner"
+                  value={settings.appearance.heroImage}
+                  media={media}
+                  hideTitle
+                  onChange={(url) =>
+                    setSettings({
+                      ...settings,
+                      appearance: { ...settings.appearance, heroImage: url },
+                    })
+                  }
+                  onMediaUploaded={onRefresh}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPositionModal({
+                      title: "Home Page Header Banner",
+                      imageUrl:
+                        settings.appearance.heroImage || "/images/hero-riyadh.jpg",
+                      posKey: "heroImagePosition",
+                      initialPosition:
+                        settings.appearance.heroImagePosition || "center center",
+                    })
+                  }
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3 py-1.5 text-[11px] font-semibold text-[#0B1F4D] hover:bg-slate-100 cursor-pointer"
+                >
+                  <Move className="h-3.5 w-3.5 text-[#C81E3A]" />
+                  <span>
+                    Set Frame Position (
+                    {settings.appearance.heroImagePosition || "center center"})
+                  </span>
+                </button>
+              </div>
+              <ImagePickerField
+                label="Advisory Office Image"
+                value={settings.appearance.advisoryImage}
+                media={media}
+                hideTitle
+                onChange={(url) =>
+                  setSettings({
+                    ...settings,
+                    appearance: { ...settings.appearance, advisoryImage: url },
+                  })
+                }
+                onMediaUploaded={onRefresh}
+              />
+              <ImagePickerField
+                label="Logo Image"
+                value={settings.appearance.logoUrl}
+                media={media}
+                hideTitle
+                onChange={(url) =>
+                  setSettings({
+                    ...settings,
+                    appearance: { ...settings.appearance, logoUrl: url },
+                  })
+                }
+                onMediaUploaded={onRefresh}
+              />
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold text-[#0B1F4D] border-b border-[#E3E8F2] pb-2 mb-4">
+              Page Header Banners (Menu Pages)
+            </h3>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  label: "Services Page Banner",
+                  key: "servicesBanner" as const,
+                  posKey: "servicesBannerPosition" as const,
+                  fallbackImg: "/images/hero-services.jpg",
+                  fallbackPos: "center 25%",
+                },
+                {
+                  label: "Process Page Banner",
+                  key: "processBanner" as const,
+                  posKey: "processBannerPosition" as const,
+                  fallbackImg: "/images/hero-process.jpg",
+                  fallbackPos: "center center",
+                },
+                {
+                  label: "About Us Page Banner",
+                  key: "aboutBanner" as const,
+                  posKey: "aboutBannerPosition" as const,
+                  fallbackImg: "/images/hero-about.jpg",
+                  fallbackPos: "center 22%",
+                },
+                {
+                  label: "Insights / Blog Page Banner",
+                  key: "blogBanner" as const,
+                  posKey: "blogBannerPosition" as const,
+                  fallbackImg: "/images/hero-blog.jpg",
+                  fallbackPos: "center center",
+                },
+                {
+                  label: "Contact Page Banner",
+                  key: "contactBanner" as const,
+                  posKey: "contactBannerPosition" as const,
+                  fallbackImg: "/images/hero-contact.jpg",
+                  fallbackPos: "center 25%",
+                },
+                {
+                  label: "Free Consultation Page Banner",
+                  key: "bookBanner" as const,
+                  posKey: "bookBannerPosition" as const,
+                  fallbackImg: "/images/hero-book.jpg",
+                  fallbackPos: "center 25%",
+                },
+              ].map((item) => (
+                <div key={item.key} className="space-y-2">
+                  <ImagePickerField
+                    label={item.label}
+                    value={settings.appearance[item.key] || item.fallbackImg}
+                    media={media}
+                    hideTitle
+                    onChange={(url) =>
+                      setSettings({
+                        ...settings,
+                        appearance: { ...settings.appearance, [item.key]: url },
+                      })
+                    }
+                    onMediaUploaded={onRefresh}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPositionModal({
+                        title: item.label,
+                        imageUrl:
+                          settings.appearance[item.key] || item.fallbackImg,
+                        posKey: item.posKey,
+                        initialPosition:
+                          settings.appearance[item.posKey] || item.fallbackPos,
+                      })
+                    }
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#D8E0EE] bg-[#F9FBFE] px-3 py-1.5 text-[11px] font-semibold text-[#0B1F4D] hover:bg-slate-100 cursor-pointer"
+                  >
+                    <Move className="h-3.5 w-3.5 text-[#C81E3A]" />
+                    <span>
+                      Set Frame Position (
+                      {settings.appearance[item.posKey] || item.fallbackPos})
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
           {tabSaveFooter}
         </div>
+      )}
+
+      {positionModal && (
+        <BannerPositionModal
+          key={`${positionModal.posKey}-${positionModal.imageUrl}`}
+          title={positionModal.title}
+          imageUrl={positionModal.imageUrl}
+          initialPosition={positionModal.initialPosition}
+          onApply={(nextPos) =>
+            setSettings({
+              ...settings,
+              appearance: {
+                ...settings.appearance,
+                [positionModal.posKey]: nextPos,
+              },
+            })
+          }
+          onClose={() => setPositionModal(null)}
+        />
       )}
 
       {/* Tab 3: SEO & Digital Marketing Pixels */}

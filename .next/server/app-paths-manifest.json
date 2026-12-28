@@ -52,8 +52,8 @@
   "/page": "app/page.js",
   "/process/page": "app/process/page.js",
   "/services/page": "app/services/page.js",
-  "/admin/[tab]/page": "app/admin/[tab]/page.js",
-  "/admin/page": "app/admin/page.js",
   "/admin/pages/create/page": "app/admin/pages/create/page.js",
-  "/admin/pages/edit/[id]/page": "app/admin/pages/edit/[id]/page.js"
+  "/admin/[tab]/page": "app/admin/[tab]/page.js",
+  "/admin/pages/edit/[id]/page": "app/admin/pages/edit/[id]/page.js",
+  "/admin/page": "app/admin/page.js"
 }

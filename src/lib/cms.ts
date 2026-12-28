@@ -173,6 +173,19 @@ export interface AllSiteSettings {
     logoUrl: string;
     heroHeadlineEn: string;
     heroSubtitleEn: string;
+    servicesBanner?: string;
+    processBanner?: string;
+    aboutBanner?: string;
+    blogBanner?: string;
+    contactBanner?: string;
+    bookBanner?: string;
+    heroImagePosition?: string;
+    servicesBannerPosition?: string;
+    processBannerPosition?: string;
+    aboutBannerPosition?: string;
+    blogBannerPosition?: string;
+    contactBannerPosition?: string;
+    bookBannerPosition?: string;
   };
   marketing: {
     ga4Id: string;
@@ -282,13 +295,27 @@ export async function getSiteSettings(): Promise<AllSiteSettings> {
         youtube: "https://www.youtube.com/@BusinessSupportandSecurity",
       },
     },
-    appearance: (map.appearance as AllSiteSettings["appearance"]) ?? {
+    appearance: {
       heroImage: "/images/hero-riyadh.jpg",
       advisoryImage: "/images/advisory-office.jpg",
       logoUrl: "/images/logo.jpg",
       heroHeadlineEn: "Start Your Business in Saudi Arabia",
       heroSubtitleEn:
         "Your trusted partner for end-to-end company formation in Saudi Arabia.",
+      servicesBanner: "/images/hero-services.jpg",
+      processBanner: "/images/hero-process.jpg",
+      aboutBanner: "/images/hero-about.jpg",
+      blogBanner: "/images/hero-blog.jpg",
+      contactBanner: "/images/hero-contact.jpg",
+      bookBanner: "/images/hero-book.jpg",
+      heroImagePosition: "center center",
+      servicesBannerPosition: "center 25%",
+      processBannerPosition: "center center",
+      aboutBannerPosition: "center 22%",
+      blogBannerPosition: "center center",
+      contactBannerPosition: "center 25%",
+      bookBannerPosition: "center 25%",
+      ...((map.appearance as AllSiteSettings["appearance"]) ?? {}),
     },
     marketing: (map.marketing as AllSiteSettings["marketing"]) ?? {
       ga4Id: "",

@@ -68,48 +68,52 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#071535] text-white">
+      <section className="relative overflow-hidden bg-[#003166] text-white">
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={heroImage}
             alt="Riyadh Kingdom Centre Skyline"
-            className="h-full w-full object-cover object-center opacity-80"
+            style={{
+              objectPosition:
+                settings.appearance.heroImagePosition || "center center",
+            }}
+            className="h-full w-full object-cover opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071535]/80 via-[#0B1F4D]/55 to-[#071535]/30 rtl:bg-gradient-to-l" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#003166]/80 via-[#004894]/55 to-[#231f20]/35 backdrop-blur-[1.5px] rtl:bg-gradient-to-l" />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8 lg:py-26">
+        <div className="relative mx-auto max-w-7xl px-4 pt-7 pb-12 sm:px-6 sm:py-22 lg:px-8 lg:py-26">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left Copy */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0B1F4D]/40 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-100 backdrop-blur-md shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-[#FF4D6A]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#004894]/40 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10.5px] sm:text-xs font-semibold tracking-wide text-slate-100 backdrop-blur-md shadow-sm">
+                <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 shrink-0 rounded-full bg-[#FF4D6A]" />
                 <span>{t.hero.badge}</span>
               </div>
 
               <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.12] drop-shadow-xs">
                 {t.hero.titleStart}
-                <span className="text-[#FF5C72] underline decoration-[#C81E3A] decoration-4 underline-offset-8">
+                <span className="text-[#FF5C72] underline decoration-[#ed1c28] decoration-4 underline-offset-8">
                   {t.hero.titleHighlight}
                 </span>
               </h1>
 
-              <p className="max-w-2xl text-base leading-relaxed text-slate-100 sm:text-lg drop-shadow-xs">
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-100 sm:text-lg drop-shadow-xs">
                 {t.hero.subtitle}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-row flex-nowrap items-center gap-2.5 sm:gap-3.5 pt-2">
                 <Link
                   href="/book"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#C81E3A]/90 backdrop-blur-md border border-[#FF5C72]/35 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#C81E3A]/25 hover:bg-[#A6162E] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-[#ed1c28]/90 backdrop-blur-md border border-[#FF5C72]/35 px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-[#ed1c28]/25 hover:bg-[#c4141e] transition-colors whitespace-nowrap"
                 >
                   <span>{t.hero.primaryCta}</span>
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 rtl:rotate-180" />
                 </Link>
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-[#0B1F4D]/40 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-[#0B1F4D]/65 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-white/30 bg-[#004894]/40 px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md hover:bg-[#004894]/65 transition-colors whitespace-nowrap"
                 >
                   <span>{t.hero.secondaryCta}</span>
                 </Link>
@@ -145,7 +149,7 @@ export default function HomePage() {
             {t.authorities.items.map((item) => (
               <span
                 key={item}
-                className="rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] px-4 py-2 text-xs font-bold tracking-wide text-[#0B1F4D] sm:text-sm"
+                className="rounded-lg border border-[#E3E8F2] bg-[#F6F8FB] px-4 py-2 text-xs font-bold tracking-wide text-[#004894] sm:text-sm"
               >
                 {item}
               </span>
@@ -163,7 +167,7 @@ export default function HomePage() {
                 key={idx}
                 className="rounded-xl border border-[#E3E8F2] bg-white p-5 text-center shadow-xs"
               >
-                <p className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl">
+                <p className="text-2xl font-extrabold text-[#004894] sm:text-3xl">
                   {m.value}
                 </p>
                 <p className="mt-1 text-xs font-medium text-slate-600 sm:text-sm">
@@ -176,23 +180,23 @@ export default function HomePage() {
       </section>
 
       {/* 4. CORE SERVICES (CMS-DRIVEN) */}
-      <section className="bg-white py-20">
+      <section className="bg-white pt-10 pb-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
                 {t.servicesSection.eyebrow}
               </p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
+              <h2 className="mt-2 text-[22px] leading-snug font-extrabold tracking-tight text-[#004894] sm:text-4xl">
                 {t.servicesSection.title}
               </h2>
-              <p className="mt-3 text-base text-slate-600">
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
                 {t.servicesSection.subtitle}
               </p>
             </div>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 self-start md:self-auto rounded-lg border border-[#0B1F4D]/20 px-4 py-2.5 text-sm font-semibold text-[#0B1F4D] hover:bg-[#0B1F4D] hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 self-start md:self-auto rounded-lg border border-[#004894]/20 px-4 py-2.5 text-sm font-semibold text-[#004894] hover:bg-[#004894] hover:text-white transition-colors"
             >
               <span>{t.servicesSection.viewAll}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -205,22 +209,19 @@ export default function HomePage() {
               return (
                 <div
                   key={svc.id}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E3E8F2] bg-white p-6 shadow-xs transition-all hover:border-[#0B1F4D]/35 hover:shadow-md"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E3E8F2] bg-white p-6 shadow-xs transition-all hover:border-[#004894]/35 hover:shadow-md"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A] group-hover:bg-[#C81E3A] group-hover:text-white transition-colors">
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28] group-hover:bg-[#ed1c28] group-hover:text-white transition-colors">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="text-xs font-extrabold tracking-wider text-slate-300">
-                        {svc.number}
-                      </span>
+                      <h3 className="text-[15.5px] sm:text-base font-bold leading-snug text-[#004894]">
+                        {svc.title}
+                      </h3>
                     </div>
 
-                    <h3 className="mt-5 text-lg font-bold text-[#0B1F4D]">
-                      {svc.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    <p className="mt-3.5 text-sm leading-relaxed text-slate-600">
                       {svc.shortDesc}
                     </p>
 
@@ -230,7 +231,7 @@ export default function HomePage() {
                           key={bIdx}
                           className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed"
                         >
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C81E3A] mt-0.5" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#ed1c28] mt-0.5" />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -243,7 +244,7 @@ export default function HomePage() {
                     </span>
                     <Link
                       href={`/services#${svc.id}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B1F4D] hover:text-[#C81E3A] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004894] hover:text-[#ed1c28] transition-colors"
                     >
                       <span>{t.servicesSection.explore}</span>
                       <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -257,18 +258,18 @@ export default function HomePage() {
       </section>
 
       {/* 5. ABOUT / ADVISORY SPLIT SECTION */}
-      <section className="bg-[#F6F8FB] py-20 border-y border-[#E3E8F2]">
+      <section className="bg-[#F6F8FB] pt-10 pb-14 sm:py-20 border-y border-[#E3E8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-2xl border border-[#E3E8F2] bg-[#0B1F4D] shadow-lg aspect-[4/3]">
+              <div className="relative overflow-hidden rounded-2xl border border-[#E3E8F2] bg-[#004894] shadow-lg aspect-[4/3]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={advisoryImage}
                   alt="Business Support and Security Riyadh Advisory"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-[#071535]/70 p-4 text-white backdrop-blur-md">
+                <div className="absolute inset-x-4 bottom-4 rounded-xl border border-white/20 bg-[#003166]/70 p-4 text-white backdrop-blur-md">
                   <p className="text-sm font-bold">{t.aboutSection.imageBadgeTitle}</p>
                   <p className="text-xs text-slate-300 mt-0.5">
                     {t.aboutSection.imageBadgeSub}
@@ -279,21 +280,21 @@ export default function HomePage() {
 
             <div className="lg:col-span-6 space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
                   {t.aboutSection.eyebrow}
                 </p>
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
+                <h2 className="mt-2 text-[22px] leading-snug font-extrabold tracking-tight text-[#004894] sm:text-4xl">
                   {t.aboutSection.title}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-slate-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
                   {t.aboutSection.subtitle}
                 </p>
               </div>
 
               <ul className="space-y-3">
                 {t.aboutSection.points.map((pt, idx) => (
-                  <li key={idx} className="flex items-start gap-3 text-sm text-[#0D1B36]">
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#C81E3A] mt-0.5" />
+                  <li key={idx} className="flex items-start gap-3 text-sm text-[#231f20]">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#ed1c28] mt-0.5" />
                     <span className="font-medium leading-relaxed">{pt}</span>
                   </li>
                 ))}
@@ -302,14 +303,14 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0B1F4D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#071535] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#004894] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003166] transition-colors"
                 >
                   <span>{t.aboutSection.ctaPrimary}</span>
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
                 <Link
                   href="/process"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#0B1F4D]/20 bg-white px-5 py-3 text-sm font-semibold text-[#0B1F4D] hover:bg-slate-50 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#004894]/20 bg-white px-5 py-3 text-sm font-semibold text-[#004894] hover:bg-slate-50 transition-colors"
                 >
                   <span>{t.aboutSection.ctaSecondary}</span>
                 </Link>
@@ -323,10 +324,10 @@ export default function HomePage() {
       <section className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
               {t.comparison.eyebrow}
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#004894] sm:text-4xl">
               {t.comparison.title}
             </h2>
             <p className="mt-3 text-base text-slate-600">
@@ -338,14 +339,14 @@ export default function HomePage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-start">
                 <thead>
-                  <tr className="bg-[#0B1F4D] text-white">
+                  <tr className="bg-[#004894] text-white">
                     <th className="px-6 py-4 text-start text-xs font-bold uppercase tracking-wider w-1/4">
                       {t.comparison.colFeature}
                     </th>
-                    <th className="px-6 py-4 text-start text-xs font-bold uppercase tracking-wider w-[37.5%] bg-[#071535]/60">
+                    <th className="px-6 py-4 text-start text-xs font-bold uppercase tracking-wider w-[37.5%] bg-[#003166]/60">
                       {t.comparison.colAlone}
                     </th>
-                    <th className="px-6 py-4 text-start text-xs font-bold uppercase tracking-wider w-[37.5%] bg-[#C81E3A]">
+                    <th className="px-6 py-4 text-start text-xs font-bold uppercase tracking-wider w-[37.5%] bg-[#ed1c28]">
                       {t.comparison.colWithUs}
                     </th>
                   </tr>
@@ -353,7 +354,7 @@ export default function HomePage() {
                 <tbody className="divide-y divide-[#E3E8F2] bg-white text-sm">
                   {t.comparison.rows.map((row, idx) => (
                     <tr key={idx} className="hover:bg-[#F9FBFE] transition-colors">
-                      <td className="px-6 py-4 font-bold text-[#0B1F4D]">
+                      <td className="px-6 py-4 font-bold text-[#004894]">
                         {row.label}
                       </td>
                       <td className="px-6 py-4 text-slate-600">
@@ -362,7 +363,7 @@ export default function HomePage() {
                           <span>{row.alone}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-medium text-[#0D1B36] bg-[#FDF2F4]/35">
+                      <td className="px-6 py-4 font-medium text-[#231f20] bg-[#FDF2F4]/35">
                         <div className="flex items-start gap-2.5">
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
                           <span>{row.withUs}</span>
@@ -378,7 +379,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. 5-STEP PROCESS SECTION */}
-      <section className="bg-[#071535] py-20 text-white">
+      <section className="bg-[#003166] py-20 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
@@ -396,10 +397,10 @@ export default function HomePage() {
             {t.processSection.steps.map((step) => (
               <div
                 key={step.number}
-                className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0B1F4D]/80 p-5"
+                className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#004894]/80 p-5"
               >
                 <div>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#C81E3A] text-xs font-extrabold text-white">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#ed1c28] text-xs font-extrabold text-white">
                     {step.number}
                   </span>
                   <h3 className="mt-4 text-base font-bold text-white leading-snug">
@@ -427,10 +428,10 @@ export default function HomePage() {
       <section className="bg-white py-20 border-b border-[#E3E8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
               {t.audience.eyebrow}
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#004894] sm:text-4xl">
               {t.audience.title}
             </h2>
           </div>
@@ -443,10 +444,10 @@ export default function HomePage() {
                   key={idx}
                   className="rounded-2xl border border-[#E3E8F2] bg-[#F6F8FB] p-7 space-y-4"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0B1F4D] text-white">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#004894] text-white">
                     <Icon className="h-6 w-6" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#0B1F4D]">
+                  <h3 className="text-lg font-bold text-[#004894]">
                     {card.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-slate-600">
@@ -468,10 +469,10 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
                   {t.quoteSection.eyebrow}
                 </p>
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D]">
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#004894]">
                   {t.quoteSection.title}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">
@@ -496,7 +497,7 @@ export default function HomePage() {
                     <p className="text-xs font-semibold text-slate-500">
                       {t.quoteSection.whatsappLabel}
                     </p>
-                    <p className="text-sm font-bold text-[#0B1F4D]" dir="ltr">
+                    <p className="text-sm font-bold text-[#004894]" dir="ltr">
                       {contact.whatsappDisplay}
                     </p>
                   </div>
@@ -504,16 +505,16 @@ export default function HomePage() {
 
                 <a
                   href={phoneHref}
-                  className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-4 hover:border-[#0B1F4D] transition-colors"
+                  className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-4 hover:border-[#004894] transition-colors"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#FDF2F4] text-[#C81E3A]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#FDF2F4] text-[#ed1c28]">
                     <Phone className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">
                       {t.quoteSection.callLabel}
                     </p>
-                    <p className="text-sm font-bold text-[#0B1F4D]" dir="ltr">
+                    <p className="text-sm font-bold text-[#004894]" dir="ltr">
                       {contact.phoneDisplay}
                     </p>
                   </div>
@@ -521,30 +522,30 @@ export default function HomePage() {
 
                 <a
                   href={`mailto:${contact.email}`}
-                  className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-4 hover:border-[#0B1F4D] transition-colors"
+                  className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-4 hover:border-[#004894] transition-colors"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0B1F4D]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#004894]">
                     <Mail className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">
                       {t.quoteSection.emailLabel}
                     </p>
-                    <p className="text-sm font-bold text-[#0B1F4D]" dir="ltr">
+                    <p className="text-sm font-bold text-[#004894]" dir="ltr">
                       {contact.email}
                     </p>
                   </div>
                 </a>
 
                 <div className="flex items-start gap-4 rounded-xl border border-[#E3E8F2] bg-white p-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0B1F4D]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#004894]">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">
                       {t.quoteSection.officeLabel}
                     </p>
-                    <p className="text-sm font-bold text-[#0B1F4D]">
+                    <p className="text-sm font-bold text-[#004894]">
                       {contact.address}
                     </p>
                     <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500">

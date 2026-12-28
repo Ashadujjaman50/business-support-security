@@ -52,8 +52,8 @@
   "/page": "/",
   "/process/page": "/process",
   "/services/page": "/services",
-  "/admin/[tab]/page": "/admin/[tab]",
-  "/admin/page": "/admin",
   "/admin/pages/create/page": "/admin/pages/create",
-  "/admin/pages/edit/[id]/page": "/admin/pages/edit/[id]"
+  "/admin/[tab]/page": "/admin/[tab]",
+  "/admin/pages/edit/[id]/page": "/admin/pages/edit/[id]",
+  "/admin/page": "/admin"
 }

@@ -35,8 +35,21 @@ export default function ContactPage() {
   return (
     <div className="flex flex-col">
       {/* Page Hero */}
-      <section className="bg-[#071535] text-white py-16 sm:py-20 border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-[#003166] text-white py-16 sm:py-20 border-b border-white/10">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={settings.appearance.contactBanner || "/images/hero-contact.jpg"}
+            alt="Riyadh Corporate Reception"
+            style={{
+              objectPosition:
+                settings.appearance.contactBannerPosition || "center 25%",
+            }}
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#003166]/82 via-[#004894]/62 to-[#231f20]/45 backdrop-blur-[2px] rtl:bg-gradient-to-l" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
               {t.contactPage.heroEyebrow}
@@ -72,7 +85,7 @@ export default function ContactPage() {
                   <p className="text-xs font-semibold text-slate-500">
                     {t.quoteSection.whatsappLabel}
                   </p>
-                  <p className="text-base font-bold text-[#0B1F4D]" dir="ltr">
+                  <p className="text-base font-bold text-[#231f20]" dir="ltr">
                     {contact.whatsappDisplay}
                   </p>
                 </div>
@@ -80,16 +93,16 @@ export default function ContactPage() {
 
               <a
                 href={phoneHref}
-                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#0B1F4D] transition-colors"
+                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#004894] transition-colors"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
                   <Phone className="h-6 w-6" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-slate-500">
                     {t.quoteSection.callLabel}
                   </p>
-                  <p className="text-base font-bold text-[#0B1F4D]" dir="ltr">
+                  <p className="text-base font-bold text-[#231f20]" dir="ltr">
                     {contact.phoneDisplay}
                   </p>
                 </div>
@@ -97,16 +110,16 @@ export default function ContactPage() {
 
               <a
                 href={`mailto:${contact.email}`}
-                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#0B1F4D] transition-colors"
+                className="flex items-center gap-4 rounded-xl border border-[#E3E8F2] bg-white p-5 hover:border-[#004894] transition-colors"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0B1F4D]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004894]/10 text-[#004894]">
                   <Mail className="h-6 w-6" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-slate-500">
                     {t.quoteSection.emailLabel}
                   </p>
-                  <p className="text-sm font-bold text-[#0B1F4D]" dir="ltr">
+                  <p className="text-sm font-bold text-[#231f20]" dir="ltr">
                     {contact.email}
                   </p>
                 </div>
@@ -119,14 +132,14 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                   className="flex items-start gap-4 p-5 hover:bg-slate-50 transition-colors"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0B1F4D]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#004894]/10 text-[#004894]">
                     <MapPin className="h-6 w-6" />
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">
                       {t.quoteSection.officeLabel}
                     </p>
-                    <p className="text-sm font-bold text-[#0B1F4D] hover:underline">
+                    <p className="text-sm font-bold text-[#231f20] hover:underline">
                       {contact.address}
                     </p>
                     <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
@@ -157,7 +170,7 @@ export default function ContactPage() {
       {/* FAQ Accordion */}
       <section className="bg-white py-16 sm:py-20 border-t border-[#E3E8F2]">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold text-[#0B1F4D] sm:text-3xl text-center">
+          <h2 className="text-2xl font-extrabold text-[#231f20] sm:text-3xl text-center">
             {t.contactPage.faqTitle}
           </h2>
           <div className="mt-8 space-y-3">
@@ -172,11 +185,11 @@ export default function ContactPage() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-sm font-bold text-[#0B1F4D] hover:bg-slate-50 cursor-pointer"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-sm font-bold text-[#231f20] hover:bg-slate-50 cursor-pointer"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#C81E3A] transition-transform ${
+                      className={`h-4 w-4 shrink-0 text-[#ed1c28] transition-transform ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />

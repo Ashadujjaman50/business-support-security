@@ -92,10 +92,10 @@ export function TestimonialsSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Title (unchanged position) */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C81E3A]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#ed1c28]">
             {h.eyebrow}
           </p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#004894] sm:text-4xl">
             {h.title}
           </h2>
           <p className="mt-3 text-base text-slate-600">{h.sub}</p>
@@ -108,9 +108,9 @@ export function TestimonialsSection() {
             onClick={() => scrollRow("prev")}
             disabled={!canPrev}
             aria-label="Previous reviews"
-            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 -start-4 z-20 h-11 w-11 items-center justify-center rounded-full border border-[#E3E8F2] bg-white/95 text-[#0B1F4D] shadow-md backdrop-blur-xs transition-all cursor-pointer ${
+            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 -start-4 z-20 h-11 w-11 items-center justify-center rounded-full border border-[#E3E8F2] bg-white/95 text-[#004894] shadow-md backdrop-blur-xs transition-all cursor-pointer ${
               canPrev
-                ? "opacity-100 hover:bg-[#0B1F4D] hover:text-white hover:border-[#0B1F4D] hover:scale-105"
+                ? "opacity-100 hover:bg-[#004894] hover:text-white hover:border-[#004894] hover:scale-105"
                 : "opacity-0 pointer-events-none"
             }`}
           >
@@ -122,9 +122,9 @@ export function TestimonialsSection() {
             onClick={() => scrollRow("next")}
             disabled={!canNext}
             aria-label="Next reviews"
-            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 -end-4 z-20 h-11 w-11 items-center justify-center rounded-full border border-[#E3E8F2] bg-white/95 text-[#0B1F4D] shadow-md backdrop-blur-xs transition-all cursor-pointer ${
+            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 -end-4 z-20 h-11 w-11 items-center justify-center rounded-full border border-[#E3E8F2] bg-white/95 text-[#004894] shadow-md backdrop-blur-xs transition-all cursor-pointer ${
               canNext
-                ? "opacity-100 hover:bg-[#0B1F4D] hover:text-white hover:border-[#0B1F4D] hover:scale-105"
+                ? "opacity-100 hover:bg-[#004894] hover:text-white hover:border-[#004894] hover:scale-105"
                 : "opacity-0 pointer-events-none"
             }`}
           >
@@ -147,7 +147,7 @@ export function TestimonialsSection() {
               return (
                 <article
                   key={item.id}
-                  className="flex shrink-0 snap-start w-[86%] sm:w-[360px] lg:w-[calc((100%-3rem)/3)] flex-col justify-between rounded-2xl border border-[#E3E8F2] bg-[#F9FBFE] p-6 shadow-xs transition-all duration-200 hover:border-[#0B1F4D]/25 hover:shadow-md"
+                  className="flex shrink-0 snap-start w-[86%] sm:w-[360px] lg:w-[calc((100%-3rem)/3)] flex-col justify-between rounded-2xl border border-[#E3E8F2] bg-[#F9FBFE] p-6 shadow-xs transition-all duration-200 hover:border-[#004894]/25 hover:shadow-md"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
@@ -156,15 +156,15 @@ export function TestimonialsSection() {
                           <Star key={idx} className="h-4 w-4 fill-amber-400" />
                         ))}
                       </div>
-                      <Quote className="h-5 w-5 text-[#C81E3A]/30" />
+                      <Quote className="h-5 w-5 text-[#ed1c28]/30" />
                     </div>
-                    <p className="text-sm leading-relaxed text-[#0D1B36]">
+                    <p className="text-sm leading-relaxed text-[#231f20]">
                       “{quoteText}”
                     </p>
                   </div>
 
                   <div className="mt-6 border-t border-[#E3E8F2] pt-4">
-                    <p className="text-sm font-bold text-[#0B1F4D]">
+                    <p className="text-sm font-bold text-[#004894]">
                       {item.client_name}
                     </p>
                     <p className="text-xs text-slate-500">{cleanMeta}</p>
@@ -183,7 +183,7 @@ export function TestimonialsSection() {
               onClick={() => scrollRow("prev")}
               disabled={!canPrev}
               aria-label="Previous reviews"
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E8F2] bg-white text-[#0B1F4D] disabled:opacity-35 cursor-pointer"
+              className="flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E8F2] bg-white text-[#004894] disabled:opacity-35 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -197,7 +197,7 @@ export function TestimonialsSection() {
                   aria-label={`Go to review ${idx + 1}`}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     activeIndex === idx
-                      ? "w-7 bg-[#C81E3A]"
+                      ? "w-7 bg-[#ed1c28]"
                       : "w-2 bg-slate-300 hover:bg-slate-400"
                   }`}
                 />
@@ -209,7 +209,7 @@ export function TestimonialsSection() {
               onClick={() => scrollRow("next")}
               disabled={!canNext}
               aria-label="Next reviews"
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E8F2] bg-white text-[#0B1F4D] disabled:opacity-35 cursor-pointer"
+              className="flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E8F2] bg-white text-[#004894] disabled:opacity-35 cursor-pointer"
             >
               <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </button>

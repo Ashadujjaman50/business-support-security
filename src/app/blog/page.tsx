@@ -8,7 +8,7 @@ import { useSiteData } from "@/lib/site-data";
 
 export default function BlogPage() {
   const { lang } = useLanguage();
-  const { posts } = useSiteData();
+  const { posts, settings } = useSiteData();
   const [selectedCat, setSelectedCat] = useState("ALL");
 
   const copy: Record<string, { eyebrow: string; title: string; sub: string; readMore: string; all: string }> = {
@@ -58,8 +58,21 @@ export default function BlogPage() {
 
   return (
     <div className="flex flex-col">
-      <section className="bg-[#071535] text-white py-16 sm:py-20 border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-[#003166] text-white py-16 sm:py-20 border-b border-white/10">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={settings.appearance.blogBanner || "/images/hero-blog.jpg"}
+            alt="Saudi Business Insights"
+            style={{
+              objectPosition:
+                settings.appearance.blogBannerPosition || "center center",
+            }}
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#003166]/82 via-[#004894]/62 to-[#231f20]/45 backdrop-blur-[2px] rtl:bg-gradient-to-l" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
               {c.eyebrow}
@@ -80,7 +93,7 @@ export default function BlogPage() {
                 onClick={() => setSelectedCat(cat)}
                 className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   selectedCat === cat
-                    ? "bg-[#C81E3A] text-white"
+                    ? "bg-[#ed1c28] text-white"
                     : "border border-white/20 bg-white/5 text-slate-200 hover:bg-white/15"
                 }`}
               >
@@ -119,7 +132,7 @@ export default function BlogPage() {
                       </div>
                       <div className="p-6 space-y-3">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="rounded-md bg-[#FDF2F4] px-2.5 py-1 font-bold text-[#C81E3A]">
+                          <span className="rounded-md bg-[#FDF2F4] px-2.5 py-1 font-bold text-[#ed1c28]">
                             {post.category}
                           </span>
                           <span className="inline-flex items-center gap-1 text-slate-400">
@@ -127,7 +140,7 @@ export default function BlogPage() {
                             {String(post.published_at || "").slice(0, 10)}
                           </span>
                         </div>
-                        <h2 className="text-lg font-extrabold text-[#0B1F4D] leading-snug">
+                        <h2 className="text-lg font-extrabold text-[#004894] leading-snug">
                           {title}
                         </h2>
                         <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
@@ -139,7 +152,7 @@ export default function BlogPage() {
                     <div className="border-t border-[#E3E8F2] px-6 py-4">
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B1F4D] hover:text-[#C81E3A]"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#004894] hover:text-[#ed1c28]"
                       >
                         <span>{c.readMore}</span>
                         <ArrowRight className="h-4 w-4 rtl:rotate-180" />

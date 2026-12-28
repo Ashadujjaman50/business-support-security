@@ -11,8 +11,7 @@ export const COMPANY = {
   email: "businesssupportsecu@gmail.com",
   address: "JPQ4+R83 Al Futah, Riyadh, Saudi Arabia",
   city: "Riyadh, Saudi Arabia",
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=JPQ4%2BR83+Al+Futah,+Riyadh,+Saudi+Arabia",
+  mapsUrl: "https://maps.app.goo.gl/7ap3RCaeXMmUFmtM8",
   mapsEmbedUrl:
     "https://maps.google.com/maps?q=JPQ4%2BR83%20Al%20Futah,%20Riyadh,%20Saudi%20Arabia&t=&z=15&ie=UTF8&iwloc=&output=embed",
   socials: {
@@ -219,7 +218,7 @@ export const translations: Record<Lang, TranslationContent> = {
       cta: "Get Free Quote",
     },
     hero: {
-      badge: "RIYADH, SAUDI ARABIA · COMPANY FORMATION & COMPLIANCE",
+      badge: "Riyadh, Saudi Arabia · Company formation & compliance",
       titleStart: "Start Your Business in ",
       titleHighlight: "Saudi Arabia",
       subtitle:

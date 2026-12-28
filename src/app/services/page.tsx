@@ -68,8 +68,21 @@ export default function ServicesPage() {
   return (
     <div className="flex flex-col">
       {/* Page Hero */}
-      <section className="bg-[#071535] text-white py-16 sm:py-20 border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-[#003166] text-white py-16 sm:py-20 border-b border-white/10">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={settings.appearance.servicesBanner || "/images/hero-services.jpg"}
+            alt="Riyadh Financial District"
+            style={{
+              objectPosition:
+                settings.appearance.servicesBannerPosition || "center 25%",
+            }}
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#003166]/82 via-[#004894]/62 to-[#231f20]/45 backdrop-blur-[2px] rtl:bg-gradient-to-l" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-bold uppercase tracking-widest text-[#FF5C72]">
               {t.servicesSection.eyebrow}
@@ -90,7 +103,7 @@ export default function ServicesPage() {
                 onClick={() => setFilter(opt.key)}
                 className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   filter === opt.key
-                    ? "bg-[#C81E3A] text-white"
+                    ? "bg-[#ed1c28] text-white"
                     : "border border-white/20 bg-white/5 text-slate-200 hover:bg-white/15"
                 }`}
               >
@@ -120,14 +133,14 @@ export default function ServicesPage() {
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
                   <div className="lg:col-span-7 space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#ed1c28]">
                         <Icon className="h-6 w-6" />
                       </div>
                       <div>
                         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                           {svc.number}
                         </span>
-                        <h2 className="text-xl font-extrabold text-[#0B1F4D] sm:text-2xl">
+                        <h2 className="text-xl font-extrabold text-[#004894] sm:text-2xl">
                           {svc.title}
                         </h2>
                       </div>
@@ -141,7 +154,7 @@ export default function ServicesPage() {
                       {svc.authorities.map((auth) => (
                         <span
                           key={auth}
-                          className="rounded-md border border-[#0B1F4D]/15 bg-[#F6F8FB] px-3 py-1 text-xs font-bold text-[#0B1F4D]"
+                          className="rounded-md border border-[#004894]/15 bg-[#F6F8FB] px-3 py-1 text-xs font-bold text-[#004894]"
                         >
                           {auth}
                         </span>
@@ -158,9 +171,9 @@ export default function ServicesPage() {
                       {svc.bullets.map((b, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 text-sm text-[#0D1B36]"
+                          className="flex items-start gap-2.5 text-sm text-[#231f20]"
                         >
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C81E3A] mt-0.5" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#ed1c28] mt-0.5" />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -181,7 +194,7 @@ export default function ServicesPage() {
                       </a>
                       <Link
                         href="/book"
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#0B1F4D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#071535] transition-colors"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#004894] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#003166] transition-colors"
                       >
                         <span>{t.nav.cta}</span>
                         <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />

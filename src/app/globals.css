@@ -2,11 +2,12 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0d1b36;
-  --navy: #0b1f4d;
-  --navy-deep: #071535;
-  --crimson: #c81e3a;
-  --crimson-dark: #a6162e;
+  --foreground: #231f20;
+  --navy: #004894;
+  --navy-deep: #003166;
+  --crimson: #ed1c28;
+  --crimson-dark: #c4141e;
+  --brand-dark: #231f20;
   --surface: #f6f8fb;
   --border-subtle: #e3e8f2;
 }
@@ -26,12 +27,14 @@
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-jakarta), var(--font-bengali), var(--font-devanagari), var(--font-arabic), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
 }
 
 html[lang="ur"] body,
