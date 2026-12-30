@@ -221,6 +221,13 @@ CREATE TABLE IF NOT EXISTS media_assets (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS media_blobs (
+  storage_key TEXT PRIMARY KEY,
+  mime_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+  data BYTEA NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_services_order ON services(sort_order ASC);
 CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(is_published, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_leads_created ON leads(created_at DESC);

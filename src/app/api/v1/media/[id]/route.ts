@@ -75,6 +75,8 @@ export async function DELETE(
       .map((s) => path.basename(s))
       .filter((s) => s && s !== "." && s !== "..");
     if (segments.length > 0) {
+      const storageKey = segments.join("/");
+      await query("DELETE FROM media_blobs WHERE storage_key = $1", [storageKey]).catch(() => {});
       const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
       const targetFile = path.resolve(uploadsRoot, ...segments);
       if (targetFile.startsWith(uploadsRoot + path.sep)) {

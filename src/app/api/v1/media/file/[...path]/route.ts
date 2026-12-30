@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import path from "path";
 import fs from "fs/promises";
+import { queryOne } from "@/lib/db";
 
 const MIME_MAP: Record<string, string> = {
   ".png": "image/png",
@@ -35,19 +36,41 @@ export async function GET(
     return NextResponse.json({ error: "Invalid path" }, { status: 400 });
   }
 
+  const storageKey = safeSegments.join("/");
+  const ext = path.extname(filePath).toLowerCase();
+  const fallbackContentType = MIME_MAP[ext] || "application/octet-stream";
+
   try {
     const fileBuffer = await fs.readFile(filePath);
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_MAP[ext] || "application/octet-stream";
-
     return new NextResponse(fileBuffer, {
       status: 200,
       headers: {
-        "Content-Type": contentType,
+        "Content-Type": fallbackContentType,
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
   } catch {
+    try {
+      const blob = await queryOne<{
+        mime_type: string;
+        data: Buffer | Uint8Array;
+      }>(
+        "SELECT mime_type, data FROM media_blobs WHERE storage_key = $1 LIMIT 1",
+        [storageKey]
+      );
+      if (blob?.data) {
+        const buf = Buffer.from(blob.data);
+        return new NextResponse(buf, {
+          status: 200,
+          headers: {
+            "Content-Type": blob.mime_type || fallbackContentType,
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      }
+    } catch {
+      // Fall through to 404
+    }
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
 }

@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { query } from "@/lib/db";
 
 export interface StoredFile {
   filename: string;
@@ -76,15 +77,27 @@ export async function uploadMediaFile(
     };
   }
 
-  // Local portable fallback stored in public/uploads/<folder>
-  const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
-  fs.mkdirSync(uploadDir, { recursive: true });
-  const targetPath = path.join(uploadDir, safeName);
-  fs.writeFileSync(targetPath, buffer);
+  // Persist in database (survives GitHub/server redeploys) + write disk cache
+  const storageKey = `${folder}/${safeName}`;
+  await query(
+    `INSERT INTO media_blobs (storage_key, mime_type, data)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (storage_key) DO UPDATE SET mime_type = EXCLUDED.mime_type, data = EXCLUDED.data`,
+    [storageKey, file.type, buffer]
+  );
+
+  try {
+    const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
+    fs.mkdirSync(uploadDir, { recursive: true });
+    const targetPath = path.join(uploadDir, safeName);
+    fs.writeFileSync(targetPath, buffer);
+  } catch {
+    // Disk write is optional cache; DB blob is authoritative
+  }
 
   return {
     filename: file.name,
-    url: `/api/v1/media/file/${folder}/${safeName}`,
+    url: `/api/v1/media/file/${storageKey}`,
     mimeType: file.type,
     sizeBytes: file.size,
   };
