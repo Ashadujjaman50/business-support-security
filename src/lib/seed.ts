@@ -1,29 +1,10 @@
-import crypto from "crypto";
-import bcrypt from "bcryptjs";
 import { rawQuery } from "./db";
 import { COMPANY, translations } from "./translations";
+import { syncEnvSuperAdmin } from "./env-admin";
 
 export async function seedDatabaseIfEmpty(): Promise<void> {
-  // 1. Seed initial Super Admin if no users exist
-  const userCountRows = await rawQuery<{ count: string | number }>(
-    "SELECT COUNT(*) AS count FROM users"
-  );
-  if (Number(userCountRows[0]?.count ?? 0) === 0) {
-    const adminName = process.env.ADMIN_NAME?.trim() || "Super Admin";
-    const adminEmail = (
-      process.env.ADMIN_EMAIL?.trim() || "admin@businesssupport.sa"
-    ).toLowerCase();
-    const adminPassword =
-      process.env.ADMIN_PASSWORD?.trim() || "ChangeMe123!";
-    const passwordHash = await bcrypt.hash(adminPassword, 10);
-
-    await rawQuery(
-      `INSERT INTO users (id, name, email, password_hash, role, is_active)
-       VALUES ($1, $2, $3, $4, 'SUPER_ADMIN', TRUE)
-       ON CONFLICT (email) DO NOTHING`,
-      [crypto.randomUUID(), adminName, adminEmail, passwordHash]
-    );
-  }
+  // 1. Always sync and protect the primary Super Admin defined in .env
+  await syncEnvSuperAdmin();
 
   // 2. Seed & Repair Core Services (all 6 core services in EN, BN, AR, HI, UR)
   {

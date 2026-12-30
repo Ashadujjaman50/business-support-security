@@ -65,6 +65,7 @@ export interface DbTeamUser {
   is_active: boolean;
   last_login_at: string | null;
   created_at: string;
+  is_env_admin?: boolean;
 }
 
 export interface DbPage {

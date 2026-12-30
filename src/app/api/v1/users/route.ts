@@ -5,6 +5,7 @@ import { z } from "zod";
 import { query, queryOne } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
+import { getEnvAdminConfig, getProtectedEnvAdminId } from "@/lib/env-admin";
 
 const createUserSchema = z.object({
   name: z.string().min(2),
@@ -19,9 +20,24 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const users = await query(
+  const rows = await query<{
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    is_active: boolean;
+    last_login_at: string | null;
+    created_at: string;
+  }>(
     "SELECT id, name, email, role, is_active, last_login_at, created_at FROM users ORDER BY created_at ASC"
   );
+  const envAdminId = await getProtectedEnvAdminId();
+  const { email: envEmail } = getEnvAdminConfig();
+  const users = rows.map((u) => ({
+    ...u,
+    is_env_admin:
+      u.id === envAdminId || u.email.toLowerCase() === envEmail,
+  }));
   return NextResponse.json({ users });
 }
 
