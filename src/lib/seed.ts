@@ -473,4 +473,292 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
       );
     }
   }
+
+  const storyCountRows = await rawQuery<{ count: string | number }>(
+    "SELECT COUNT(*) AS count FROM success_stories"
+  );
+  if (Number(storyCountRows[0]?.count ?? 0) === 0) {
+    const initialStories = [
+      {
+        id: "story-misa-14days",
+        slug: "foreign-engineering-firm-misa-setup",
+        clientName: "Tariq Al-Mansoor",
+        companyName: "Al-Mansoor Engineering & Contracting",
+        sector: "Engineering & Construction",
+        location: "Riyadh, Saudi Arabia",
+        coverImage: "/images/hero-riyadh.jpg",
+        timeline: "14 Days",
+        sortOrder: 1,
+        title: {
+          en: "100% Foreign-Owned Engineering Firm Licensed in 14 Days",
+          bn: "১৪ দিনে ১০০% বিদেশি মালিকানাধীন ইঞ্জিনিয়ারিং কোম্পানির লাইসেন্স সম্পন্ন",
+          ar: "ترخيص شركة هندسية مملوكة للأجانب بالكامل خلال 14 يوماً",
+          hi: "14 दिनों में 100% विदेशी स्वामित्व वाली इंजीनियरिंग कंपनी का लाइसेंस",
+          ur: "14 دنوں میں 100% غیر ملکی ملکیت والی انجینئرنگ کمپنی کا لائسنس",
+        },
+        challenge: {
+          en: "The investor needed urgent MISA investment licensing, parent-company attestation, Commercial Registration (CR), and Chamber of Commerce activation before a major Riyadh tender deadline.",
+          bn: "বিনিয়োগকারীর রিয়াদের বড় টেন্ডারের আগে দ্রুত MISA লাইসেন্স, প্যারেন্ট কোম্পানি অ্যাটেস্টেশন, CR এবং চেম্বার অব কমার্স অ্যাক্টিভেশন প্রয়োজন ছিল।",
+          ar: "احتاج المستثمر إلى ترخيص وزارة الاستثمار والسجل التجاري وتفعيل الغرفة التجارية بشكل عاجل قبل موعد مناقصة كبرى في الرياض.",
+          hi: "निवेशक को रियाद टेंडर की समय-सीमा से पहले तत्काल MISA लाइसेंस, CR और चैंबर ऑफ कॉमर्स सक्रियण की आवश्यकता थी।",
+          ur: "سرمایہ کار کو ریاض ٹینڈر کی آخری تاریخ سے پہلے فوری MISA لائسنس، CR اور چیمبر آف کامرس کی ضرورت تھی۔",
+        },
+        solution: {
+          en: "Our Riyadh advisory desk handled document attestation, MISA filing, trade name reservation, CR issuance, and SPL National Address registration in parallel tracks.",
+          bn: "আমাদের রিয়াদ অ্যাডভাইজরি ডেস্ক ডকুমেন্ট অ্যাটেস্টেশন, MISA আবেদন, নাম ক্লিয়ারেন্স, CR ও SPL ন্যাশনাল অ্যাড্রেস সমান্তরালভাবে সম্পন্ন করে।",
+          ar: "تولى فريقنا في الرياض تصديق المستندات وتقديم طلب وزارة الاستثمار وحجز الاسم وإصدار السجل التجاري والعنوان الوطني بالتوازي.",
+          hi: "हमारी रियाद टीम ने दस्तावेज़ सत्यापन, MISA फाइलिंग, CR और SPL नेशनल एड्रेस को समानांतर रूप से पूरा किया।",
+          ur: "ہماری ریاض ٹیم نے دستاویزات کی تصدیق، MISA درخواست، CR اور SPL نیشنل ایڈریس بیک وقت مکمل کیے۔",
+        },
+        outcome: {
+          en: "The company obtained its MISA license, CR, ZATCA VAT certificate, and corporate bank onboarding readiness in just 14 business days.",
+          bn: "মাত্র ১৪ কর্মদিবসে কোম্পানিটি MISA লাইসেন্স, CR, ZATCA ভ্যাট সার্টিফিকেট ও ব্যাংক অ্যাকাউন্ট প্রস্তুতি সম্পন্ন করে।",
+          ar: "حصلت الشركة على ترخيص وزارة الاستثمار والسجل التجاري وشهادة ضريبة القيمة المضافة خلال 14 يوم عمل فقط.",
+          hi: "कंपनी ने केवल 14 कार्य दिवसों में MISA लाइसेंस, CR और ZATCA VAT प्रमाणपत्र प्राप्त किया।",
+          ur: "کمپنی نے صرف 14 کاروباری دنوں میں MISA لائسنس، CR اور ZATCA VAT سرٹیفکیٹ حاصل کر لیا۔",
+        },
+        metrics: [
+          { label: "License & CR Timeline", value: "14 Days" },
+          { label: "Foreign Ownership", value: "100%" },
+          { label: "Compliance Score", value: "100%" },
+        ],
+      },
+      {
+        id: "story-zatca-compliance",
+        slug: "retail-chain-zatca-vat-restructuring",
+        clientName: "Imran Siddiqui",
+        companyName: "Crescent Supply & Logistics",
+        sector: "Logistics & Trading",
+        location: "Jeddah & Riyadh",
+        coverImage: "/images/advisory-office.jpg",
+        timeline: "10 Days",
+        sortOrder: 2,
+        title: {
+          en: "Zero-Penalty ZATCA VAT & E-Invoicing Restructuring",
+          bn: "জরিমানা ছাড়াই ZATCA ভ্যাট ও ই-ইনভয়েসিং কমপ্লায়েন্স সমাধান",
+          ar: "إعادة هيكلة ضريبة القيمة المضافة والفوترة الإلكترونية بدون غرامات",
+          hi: "बिना जुर्माने के ZATCA VAT और ई-इनवॉइसिंग अनुपालन",
+          ur: "بغیر جرمانے کے ZATCA VAT اور ای انوائسنگ کی تکمیل",
+        },
+        challenge: {
+          en: "Rapid expansion across multiple branches caused delayed VAT filings and mismatched ZATCA Phase-2 e-invoicing integration.",
+          bn: "একাধিক শাখায় দ্রুত ব্যবসার ফলে ভ্যাট রিটার্ন ও ZATCA ফেজ-২ ই-ইনভয়েসিংয়ে জটিলতা তৈরি হয়েছিল।",
+          ar: "أدى التوسع السريع إلى تأخر الإقرارات الضريبية وعدم توافق الفوترة الإلكترونية المرحلة الثانية.",
+          hi: "तेजी से विस्तार के कारण VAT फाइलिंग और ZATCA फेज-2 ई-इनवॉइसिंग में देरी हो रही थी।",
+          ur: "تیز توسیع کے باعث VAT فائلنگ اور ZATCA فیز-2 ای انوائسنگ میں تاخیر ہو رہی تھی۔",
+        },
+        solution: {
+          en: "Our Tax & ZATCA specialists audited 12 months of ledgers, reconciled returns, and configured compliant ZATCA Phase-2 invoicing.",
+          bn: "আমাদের ট্যাক্স ও ZATCA বিশেষজ্ঞরা ১২ মাসের হিসাব অডিট করে নির্ভুল রিটার্ন এবং ফেজ-২ ই-ইনভয়েসিং সেটআপ করেন।",
+          ar: "قام خبراء الضرائب لدينا بمراجعة 12 شهراً من السجلات وتوفيق الإقرارات وتفعيل الفوترة الإلكترونية.",
+          hi: "हमारे टैक्स विशेषज्ञों ने 12 महीनों के खातों का ऑडिट कर ZATCA फेज-2 इनवॉइसिंग सेटअप किया।",
+          ur: "ہمارے ٹیکس ماہرین نے 12 ماہ کے کھاتوں کا آڈٹ کر کے ZATCA فیز-2 انوائسنگ سیٹ اپ کی۔",
+        },
+        outcome: {
+          en: "Achieved 100% on-time ZATCA filings and eliminated compliance penalty risks across all branches.",
+          bn: "সব শাখায় শতভাগ সময়মতো ZATCA রিটার্ন দাখিল নিশ্চিত হয়েছে এবং জরিমানার ঝুঁকি দূর হয়েছে।",
+          ar: "تحقيق التزام كامل في مواعيد الإقرارات الضريبية وإزالة مخاطر الغرامات.",
+          hi: "सभी शाखाओं में 100% समय पर ZATCA फाइलिंग सुनिश्चित हुई।",
+          ur: "تمام شاخوں میں 100% بروقت ZATCA فائلنگ یقینی بنائی گئی۔",
+        },
+        metrics: [
+          { label: "Audit & Setup", value: "10 Days" },
+          { label: "Penalties Avoided", value: "100%" },
+          { label: "Branches Covered", value: "4 Cities" },
+        ],
+      },
+      {
+        id: "story-qiwa-pro-scaling",
+        slug: "workforce-qiwa-muqeem-gosi-automation",
+        clientName: "Faisal Al-Harbi",
+        companyName: "Horizon Facility Services",
+        sector: "Facility Management",
+        location: "Al Futah, Riyadh",
+        coverImage: "/images/hero-process.jpg",
+        timeline: "7 Days",
+        sortOrder: 3,
+        title: {
+          en: "Full Qiwa, Muqeem, GOSI & Mudad Workforce Automation",
+          bn: "Qiwa, Muqeem, GOSI ও Mudad ওয়ার্কফোর্স অটোমেশন",
+          ar: "أتمتة شؤون الموظفين عبر قوى ومقيم والتأمينات ومدد",
+          hi: "Qiwa, Muqeem, GOSI और Mudad कार्यबल स्वचालन",
+          ur: "Qiwa، Muqeem، GOSI اور Mudad ورک فورس آٹومیشن",
+        },
+        challenge: {
+          en: "Onboarding 45 technical staff required synchronized Qiwa contracts, Muqeem visa renewals, GOSI registration, and Mudad WPS payroll.",
+          bn: "৪৫ জন টেকনিক্যাল কর্মী অনবোর্ডিংয়ের জন্য Qiwa চুক্তি, Muqeem, GOSI ও Mudad পেরোল সমন্বয় জরুরি ছিল।",
+          ar: "تطلب توظيف 45 فنياً توثيق عقود قوى وتجديدات مقيم والتسجيل في التأمينات ونظام مدد.",
+          hi: "45 कर्मचारियों की ऑनबोर्डिंग के लिए Qiwa, Muqeem, GOSI और Mudad पेरोल का समन्वय आवश्यक था।",
+          ur: "45 ملازمین کی آن بورڈنگ کے لیے Qiwa، Muqeem، GOSI اور Mudad پے رول کی ہم آہنگی درکار تھی۔",
+        },
+        solution: {
+          en: "Our PRO & Labor Compliance unit unified all four government portals and established automated monthly WPS payroll compliance.",
+          bn: "আমাদের PRO ও লেবার কমপ্লায়েন্স টিম চারটি সরকারি পোর্টাল একত্রে সেটআপ করে মাসিক WPS পেরোল সিস্টেম চালু করে।",
+          ar: "قامت وحدة العلاقات الحكومية لدينا بربط البوابات الأربع وتأسيس نظام حماية الأجور الشهري.",
+          hi: "हमारी PRO टीम ने चारों सरकारी पोर्टल एकीकृत कर मासिक WPS पेरोल अनुपालन स्थापित किया।",
+          ur: "ہماری PRO ٹیم نے چاروں سرکاری پورٹلز کو یکجا کر کے ماہانہ WPS پے رول نظام قائم کیا۔",
+        },
+        outcome: {
+          en: "All 45 employees onboarded cleanly with Green Nitaqat status maintained.",
+          bn: "৪৫ জন কর্মীর অনবোর্ডিং সম্পন্ন হয়েছে এবং কোম্পানির গ্রিন নিতাকাত স্ট্যাটাস বজায় রয়েছে।",
+          ar: "تم استقدام وتوظيف 45 موظفاً بنجاح مع الحفاظ على النطاق الأخضر.",
+          hi: "सभी 45 कर्मचारियों की ऑनबोर्डिंग ग्रीन निताकत स्टेटस के साथ पूरी हुई।",
+          ur: "تمام 45 ملازمین کی آن بورڈنگ گرین نطاقات اسٹیٹس کے ساتھ مکمل ہوئی۔",
+        },
+        metrics: [
+          { label: "Staff Onboarded", value: "45+" },
+          { label: "Nitaqat Status", value: "Green" },
+          { label: "Portal Sync", value: "7 Days" },
+        ],
+      },
+    ];
+
+    for (const s of initialStories) {
+      await rawQuery(
+        `INSERT INTO success_stories
+         (id, slug, client_name, company_name, sector, location, cover_image, timeline, sort_order, is_featured, is_published, title_i18n, challenge_i18n, solution_i18n, outcome_i18n, metrics_json)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, TRUE, $10::jsonb, $11::jsonb, $12::jsonb, $13::jsonb, $14::jsonb)`,
+        [
+          s.id,
+          s.slug,
+          s.clientName,
+          s.companyName,
+          s.sector,
+          s.location,
+          s.coverImage,
+          s.timeline,
+          s.sortOrder,
+          JSON.stringify(s.title),
+          JSON.stringify(s.challenge),
+          JSON.stringify(s.solution),
+          JSON.stringify(s.outcome),
+          JSON.stringify(s.metrics),
+        ]
+      );
+    }
+  }
+
+  const teamCountRows = await rawQuery<{ count: string | number }>(
+    "SELECT COUNT(*) AS count FROM team_members"
+  );
+  if (Number(teamCountRows[0]?.count ?? 0) === 0) {
+    const initialTeam = [
+      {
+        id: "team-founder",
+        name: "Md. Ashadujjaman",
+        department: "Leadership",
+        photoUrl: "/images/advisory-office.jpg",
+        email: "businesssupportsecu@gmail.com",
+        phone: "+966 56 721 2193",
+        linkedinUrl: "",
+        sortOrder: 1,
+        role: {
+          en: "Managing Director & Lead Business Consultant",
+          bn: "ম্যানেজিং ডিরেক্টর ও লিড বিজনেস কনসালট্যান্ট",
+          ar: "المدير العام ومستشار تأسيس الأعمال الأول",
+          hi: "प्रबंध निदेशक और प्रमुख व्यवसाय सलाहकार",
+          ur: "منیجنگ ڈائریکٹر اور لیڈ بزنس کنسلٹنٹ",
+        },
+        bio: {
+          en: "Leads foreign investment structuring, MISA licensing, and executive government liaison across Riyadh and major KSA economic hubs.",
+          bn: "রিয়াদ ও সৌদি আরবের প্রধান বাণিজ্যিক অঞ্চলে বিদেশি বিনিয়োগ, MISA লাইসেন্সিং এবং সরকারি লিয়াজোঁ পরিচালনা করেন।",
+          ar: "يقود هيكلة الاستثمار الأجنبي وتراخيص وزارة الاستثمار والتنسيق التنفيذي في الرياض.",
+          hi: "रियाद और प्रमुख केएसए केंद्रों में विदेशी निवेश, MISA लाइसेंसिंग और सरकारी समन्वय का नेतृत्व करते हैं।",
+          ur: "ریاض اور سعودی عرب کے بڑے کاروباری مراکز میں غیر ملکی سرمایہ کاری اور MISA لائسنسنگ کی قیادت کرتے ہیں۔",
+        },
+      },
+      {
+        id: "team-setup",
+        name: "Khalid Al-Otaibi",
+        department: "Business Setup",
+        photoUrl: "/images/hero-about.jpg",
+        email: "businesssupportsecu@gmail.com",
+        phone: "+966 55 036 6874",
+        linkedinUrl: "",
+        sortOrder: 2,
+        role: {
+          en: "Senior Company Formation & CR Specialist",
+          bn: "সিনিয়র কোম্পানি ফরমেশন ও CR বিশেষজ্ঞ",
+          ar: "أخصائي أول تأسيس الشركات والسجل التجاري",
+          hi: "वरिष्ठ कंपनी गठन और CR विशेषज्ञ",
+          ur: "سینئر کمپنی فارمیشن اور CR ماہر",
+        },
+        bio: {
+          en: "Specializes in Trade Name Clearance, Articles of Association, Chamber of Commerce registration, and fast-track CR issuance.",
+          bn: "ট্রেড নেম ক্লিয়ারেন্স, আর্টিকেলস অব অ্যাসোসিয়েশন, চেম্বার রেজিস্ট্রেশন ও দ্রুত CR ইস্যুতে বিশেষজ্ঞ।",
+          ar: "متخصص في حجز الأسماء التجارية وعقود التأسيس والغرفة التجارية وإصدار السجل التجاري السريع.",
+          hi: "ट्रेड नाम मंजूरी, चैंबर ऑफ कॉमर्स पंजीकरण और त्वरित CR जारी करने में विशेषज्ञ।",
+          ur: "ٹریڈ نیم کلیئرنس، چیمبر آف کامرس رجسٹریشن اور فوری CR اجرا کے ماہر ہیں۔",
+        },
+      },
+      {
+        id: "team-tax",
+        name: "Nadia Al-Qahtani",
+        department: "Tax & ZATCA",
+        photoUrl: "/images/hero-services.jpg",
+        email: "businesssupportsecu@gmail.com",
+        phone: "+966 56 721 2193",
+        linkedinUrl: "",
+        sortOrder: 3,
+        role: {
+          en: "Head of VAT, ZATCA & Corporate Compliance",
+          bn: "ভ্যাট, ZATCA ও কর্পোরেট কমপ্লায়েন্স প্রধান",
+          ar: "رئيسة قسم ضريبة القيمة المضافة والزكاة والالتزام",
+          hi: "VAT, ZATCA और कॉर्पोरेट अनुपालन प्रमुख",
+          ur: "VAT، ZATCA اور کارپوریٹ کمپلائنس کی سربراہ",
+        },
+        bio: {
+          en: "Oversees VAT registration, ZATCA Phase-2 e-invoicing readiness, Zakat filings, and ongoing financial compliance audits.",
+          bn: "ভ্যাট রেজিস্ট্রেশন, ZATCA ফেজ-২ ই-ইনভয়েসিং, যাকাত রিটার্ন এবং আর্থিক কমপ্লায়েন্স অডিট তদারকি করেন।",
+          ar: "تشرف على التسجيل الضريبي والفوترة الإلكترونية المرحلة الثانية وإقرارات الزكاة والتدقيق المالي.",
+          hi: "VAT पंजीकरण, ZATCA फेज-2 ई-इनवॉइसिंग और वित्तीय अनुपालन ऑडिट की देखरेख करती हैं।",
+          ur: "VAT رجسٹریشن، ZATCA فیز-2 ای انوائسنگ اور مالیاتی کمپلائنس آڈٹ کی نگرانی کرتی ہیں۔",
+        },
+      },
+      {
+        id: "team-pro",
+        name: "Salman Rahman",
+        department: "PRO & Government Relations",
+        photoUrl: "/images/hero-process.jpg",
+        email: "businesssupportsecu@gmail.com",
+        phone: "+966 55 036 6874",
+        linkedinUrl: "",
+        sortOrder: 4,
+        role: {
+          en: "PRO, Qiwa, Muqeem & Labor Portal Officer",
+          bn: "PRO, Qiwa, Muqeem ও লেবার পোর্টাল অফিসার",
+          ar: "مسؤول العلاقات الحكومية وبوابات قوى ومقيم والعمل",
+          hi: "PRO, Qiwa, Muqeem और श्रम पोर्टल अधिकारी",
+          ur: "PRO، Qiwa، Muqeem اور لیبر پورٹل آفیسر",
+        },
+        bio: {
+          en: "Manages daily Qiwa, Muqeem, GOSI, Mudad WPS payroll, Balady municipality licenses, and SPL National Address filings.",
+          bn: "দৈনন্দিন Qiwa, Muqeem, GOSI, Mudad WPS পেরোল, বালাদি মিউনিসিপ্যাল লাইসেন্স এবং SPL ন্যাশনাল অ্যাড্রেস পরিচালনা করেন।",
+          ar: "يدير يومياً بوابات قوى ومقيم والتأمينات ومدد وتراخيص بلدي والعنوان الوطني سبل.",
+          hi: "दैनिक Qiwa, Muqeem, GOSI, Mudad WPS पेरोल, Balady और SPL राष्ट्रीय पता प्रक्रिया संभालते हैं।",
+          ur: "روزمرہ Qiwa، Muqeem، GOSI، Mudad WPS پے رول، بلدی لائسنس اور SPL نیشنل ایڈریس سنبھالتے ہیں۔",
+        },
+      },
+    ];
+
+    for (const tm of initialTeam) {
+      await rawQuery(
+        `INSERT INTO team_members
+         (id, name, department, photo_url, email, phone, linkedin_url, sort_order, is_featured, is_published, role_i18n, bio_i18n)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE, $9::jsonb, $10::jsonb)`,
+        [
+          tm.id,
+          tm.name,
+          tm.department,
+          tm.photoUrl,
+          tm.email,
+          tm.phone,
+          tm.linkedinUrl,
+          tm.sortOrder,
+          JSON.stringify(tm.role),
+          JSON.stringify(tm.bio),
+        ]
+      );
+    }
+  }
 }

@@ -180,6 +180,8 @@ export interface AllSiteSettings {
     blogBanner?: string;
     contactBanner?: string;
     bookBanner?: string;
+    successStoryBanner?: string;
+    ourTeamBanner?: string;
     heroImagePosition?: string;
     servicesBannerPosition?: string;
     processBannerPosition?: string;
@@ -187,6 +189,8 @@ export interface AllSiteSettings {
     blogBannerPosition?: string;
     contactBannerPosition?: string;
     bookBannerPosition?: string;
+    successStoryBannerPosition?: string;
+    ourTeamBannerPosition?: string;
     heroBlur?: number;
   };
   marketing: {
@@ -272,6 +276,71 @@ export async function getAllTestimonials(): Promise<DbTestimonial[]> {
   );
 }
 
+export interface SuccessStoryMetric {
+  label: string;
+  value: string;
+}
+
+export interface DbSuccessStory {
+  id: string;
+  slug: string;
+  client_name: string;
+  company_name: string;
+  sector: string;
+  location: string;
+  cover_image: string;
+  timeline: string;
+  sort_order: number;
+  is_featured: boolean;
+  is_published: boolean;
+  title_i18n: I18nText;
+  challenge_i18n: I18nText;
+  solution_i18n: I18nText;
+  outcome_i18n: I18nText;
+  metrics_json: SuccessStoryMetric[];
+  created_at?: string;
+}
+
+export interface DbTeamMember {
+  id: string;
+  name: string;
+  department: string;
+  photo_url: string;
+  email: string;
+  phone: string;
+  linkedin_url: string;
+  sort_order: number;
+  is_featured: boolean;
+  is_published: boolean;
+  role_i18n: I18nText;
+  bio_i18n: I18nText;
+  created_at?: string;
+}
+
+export async function getPublishedSuccessStories(): Promise<DbSuccessStory[]> {
+  return query<DbSuccessStory>(
+    "SELECT * FROM success_stories WHERE is_published = TRUE ORDER BY sort_order ASC, is_featured DESC, created_at DESC"
+  );
+}
+
+export async function getAllSuccessStories(): Promise<DbSuccessStory[]> {
+  return query<DbSuccessStory>(
+    "SELECT * FROM success_stories ORDER BY sort_order ASC, created_at DESC"
+  );
+}
+
+export async function getPublishedTeamMembers(): Promise<DbTeamMember[]> {
+  return query<DbTeamMember>(
+    "SELECT * FROM team_members WHERE is_published = TRUE ORDER BY sort_order ASC, is_featured DESC, created_at ASC"
+  );
+}
+
+export async function getAllTeamMembers(): Promise<DbTeamMember[]> {
+  return query<DbTeamMember>(
+    "SELECT * FROM team_members ORDER BY sort_order ASC, created_at ASC"
+  );
+}
+
 export async function getSiteSettings(): Promise<AllSiteSettings> {
   const rows = await query<{ key: string; value: unknown }>(
     "SELECT key, value FROM site_settings"
@@ -310,6 +379,8 @@ export async function getSiteSettings(): Promise<AllSiteSettings> {
       blogBanner: "/images/hero-blog.jpg",
       contactBanner: "/images/hero-contact.jpg",
       bookBanner: "/images/hero-book.jpg",
+      successStoryBanner: "/images/hero-about.jpg",
+      ourTeamBanner: "/images/hero-about.jpg",
       heroImagePosition: "center center",
       servicesBannerPosition: "center 25%",
       processBannerPosition: "center center",
@@ -317,6 +388,8 @@ export async function getSiteSettings(): Promise<AllSiteSettings> {
       blogBannerPosition: "center center",
       contactBannerPosition: "center 25%",
       bookBannerPosition: "center 25%",
+      successStoryBannerPosition: "center 22%",
+      ourTeamBannerPosition: "center 22%",
       heroBlur: 1.5,
       ...((map.appearance as AllSiteSettings["appearance"]) ?? {}),
     },

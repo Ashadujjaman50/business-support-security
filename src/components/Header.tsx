@@ -14,6 +14,8 @@ import {
   Calendar,
   ChevronDown,
   Check,
+  Trophy,
+  Users,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { useLanguage } from "@/lib/i18n";
@@ -80,12 +82,57 @@ const LANG_OPTIONS: { code: Lang; label: string }[] = [
   { code: "ur", label: "اردو" },
 ];
 
-const EXTRA_NAV: Record<Lang, { blog: string; book: string }> = {
-  en: { blog: "Insights", book: "Free Consultation" },
-  bn: { blog: "ব্লগ", book: "ফ্রি কনসালটেশন" },
-  ar: { blog: "المقالات", book: "استشارة مجانية" },
-  hi: { blog: "ब्लॉग", book: "फ्री कंसल्टेशन" },
-  ur: { blog: "بلاگ", book: "مفت مشاورت" },
+const EXTRA_NAV: Record<
+  Lang,
+  {
+    blog: string;
+    book: string;
+    successStory: string;
+    successStorySub: string;
+    ourTeam: string;
+    ourTeamSub: string;
+  }
+> = {
+  en: {
+    blog: "Insights",
+    book: "Free Consultation",
+    successStory: "Success Story",
+    successStorySub: "See how we helped a client",
+    ourTeam: "Our Team",
+    ourTeamSub: "Meet our consultants",
+  },
+  bn: {
+    blog: "ব্লগ",
+    book: "ফ্রি কনসালটেশন",
+    successStory: "সাকসেস স্টোরি",
+    successStorySub: "ক্লায়েন্টদের সফলতার গল্প",
+    ourTeam: "আমাদের টিম",
+    ourTeamSub: "আমাদের কনসালট্যান্টদের জানুন",
+  },
+  ar: {
+    blog: "المقالات",
+    book: "استشارة مجانية",
+    successStory: "قصص النجاح",
+    successStorySub: "كيف ساعدنا عملاءنا",
+    ourTeam: "فريقنا",
+    ourTeamSub: "تعرّف على مستشارينا",
+  },
+  hi: {
+    blog: "ब्लॉग",
+    book: "फ्री कंसल्टेशन",
+    successStory: "सफलता की कहानी",
+    successStorySub: "हमने क्लाइंट्स की कैसे मदद की",
+    ourTeam: "हमारी टीम",
+    ourTeamSub: "हमारे सलाहकारों से मिलें",
+  },
+  ur: {
+    blog: "بلاگ",
+    book: "مفت مشاورت",
+    successStory: "کامیابی کی کہانی",
+    successStorySub: "ہم نے کلائنٹس کی کیسے مدد کی",
+    ourTeam: "ہماری ٹیم",
+    ourTeamSub: "ہمارے کنسلٹنٹس سے ملیں",
+  },
 };
 
 function LanguageDropdown() {
@@ -248,6 +295,75 @@ export function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
             {navLinks.map((link) => {
+              if (link.href === "/about") {
+                const aboutActive =
+                  pathname?.startsWith("/about") ||
+                  pathname?.startsWith("/success-story") ||
+                  pathname?.startsWith("/our-team");
+                return (
+                  <div key={link.href} className="relative group">
+                    <Link
+                      href="/about"
+                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
+                        aboutActive
+                          ? "bg-[#003166] text-white"
+                          : "text-[#231f20] hover:bg-slate-100 hover:text-[#004894]"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180" />
+                    </Link>
+
+                    {/* Dropdown Menu (Moaas-style) */}
+                    <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150 absolute left-0 top-full pt-2 z-50 w-72">
+                      <div className="rounded-2xl border border-[#E3E8F2] bg-white p-2 shadow-xl space-y-1">
+                        <Link
+                          href="/success-story"
+                          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+                            pathname?.startsWith("/success-story")
+                              ? "bg-[#FDF2F4]"
+                              : "hover:bg-[#F6F8FB]"
+                          }`}
+                        >
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F4] text-[#C81E3A]">
+                            <Trophy className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#004894]">
+                              {extra.successStory}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {extra.successStorySub}
+                            </p>
+                          </div>
+                        </Link>
+
+                        <Link
+                          href="/our-team"
+                          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+                            pathname?.startsWith("/our-team")
+                              ? "bg-[#FDF2F4]"
+                              : "hover:bg-[#F6F8FB]"
+                          }`}
+                        >
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF3FA] text-[#004894]">
+                            <Users className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#004894]">
+                              {extra.ourTeam}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {extra.ourTeamSub}
+                            </p>
+                          </div>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               const active =
                 link.href === "/"
                   ? pathname === "/"
@@ -258,7 +374,7 @@ export function Header() {
                   href={link.href}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? "bg-[#FDF2F4] text-[#C81E3A]"
+                      ? "bg-[#003166] text-white"
                       : "text-[#231f20] hover:bg-slate-100 hover:text-[#004894]"
                   }`}
                 >
@@ -310,6 +426,47 @@ export function Header() {
             <nav className="flex flex-col gap-1">
               {navLinks.map((link) => {
                 const active = pathname === link.href;
+                if (link.href === "/about") {
+                  return (
+                    <div key={link.href} className="space-y-1">
+                      <Link
+                        href={link.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={`block rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
+                          active
+                            ? "bg-[#003166] text-white"
+                            : "text-[#231f20] hover:bg-slate-50"
+                        }`}
+                      >
+                        {link.label}
+                      </Link>
+                      <div className="pl-4 flex flex-col gap-1 border-l-2 border-[#E3E8F2] ml-3.5">
+                        <Link
+                          href="/success-story"
+                          onClick={() => setMobileOpen(false)}
+                          className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                            pathname?.startsWith("/success-story")
+                              ? "bg-[#003166] text-white"
+                              : "text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          {extra.successStory}
+                        </Link>
+                        <Link
+                          href="/our-team"
+                          onClick={() => setMobileOpen(false)}
+                          className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                            pathname?.startsWith("/our-team")
+                              ? "bg-[#003166] text-white"
+                              : "text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          {extra.ourTeam}
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <Link
                     key={link.href}
@@ -317,7 +474,7 @@ export function Header() {
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
                       active
-                        ? "bg-[#FDF2F4] text-[#C81E3A]"
+                        ? "bg-[#003166] text-white"
                         : "text-[#231f20] hover:bg-slate-50"
                     }`}
                   >

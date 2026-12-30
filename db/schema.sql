@@ -228,6 +228,44 @@ CREATE TABLE IF NOT EXISTS media_blobs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS success_stories (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  client_name TEXT NOT NULL,
+  company_name TEXT DEFAULT '',
+  sector TEXT DEFAULT 'Business Setup',
+  location TEXT DEFAULT 'Riyadh, KSA',
+  cover_image TEXT DEFAULT '',
+  timeline TEXT DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_featured BOOLEAN NOT NULL DEFAULT TRUE,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  title_i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+  challenge_i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+  solution_i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+  outcome_i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+  metrics_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS team_members (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  department TEXT NOT NULL DEFAULT 'Leadership',
+  photo_url TEXT DEFAULT '',
+  email TEXT DEFAULT '',
+  phone TEXT DEFAULT '',
+  linkedin_url TEXT DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_featured BOOLEAN NOT NULL DEFAULT TRUE,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  role_i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+  bio_i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_services_order ON services(sort_order ASC);
 CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(is_published, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_leads_created ON leads(created_at DESC);

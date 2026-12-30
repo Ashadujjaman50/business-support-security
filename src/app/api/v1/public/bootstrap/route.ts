@@ -5,20 +5,32 @@ import {
   getPublishedFaqs,
   getPublishedTestimonials,
   getPublishedPages,
+  getPublishedSuccessStories,
+  getPublishedTeamMembers,
   getSiteSettings,
 } from "@/lib/cms";
 
 export async function GET() {
   try {
-    const [services, posts, faqs, testimonials, pages, settings] =
-      await Promise.all([
-        getPublishedServices(),
-        getPublishedPosts(),
-        getPublishedFaqs(),
-        getPublishedTestimonials(),
-        getPublishedPages(),
-        getSiteSettings(),
-      ]);
+    const [
+      services,
+      posts,
+      faqs,
+      testimonials,
+      pages,
+      successStories,
+      teamMembers,
+      settings,
+    ] = await Promise.all([
+      getPublishedServices(),
+      getPublishedPosts(),
+      getPublishedFaqs(),
+      getPublishedTestimonials(),
+      getPublishedPages(),
+      getPublishedSuccessStories(),
+      getPublishedTeamMembers(),
+      getSiteSettings(),
+    ]);
 
     return NextResponse.json({
       services,
@@ -26,6 +38,8 @@ export async function GET() {
       faqs,
       testimonials,
       pages,
+      successStories,
+      teamMembers,
       settings,
     });
   } catch (err) {

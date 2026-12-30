@@ -1153,6 +1153,20 @@ export function SettingsManager({
                   fallbackImg: "/images/hero-book.jpg",
                   fallbackPos: "center 25%",
                 },
+                {
+                  label: "Success Story Page Banner",
+                  key: "successStoryBanner" as const,
+                  posKey: "successStoryBannerPosition" as const,
+                  fallbackImg: "/images/hero-about.jpg",
+                  fallbackPos: "center 22%",
+                },
+                {
+                  label: "Our Team Page Banner",
+                  key: "ourTeamBanner" as const,
+                  posKey: "ourTeamBannerPosition" as const,
+                  fallbackImg: "/images/hero-about.jpg",
+                  fallbackPos: "center 22%",
+                },
               ].map((item) => (
                 <div key={item.key} className="space-y-2">
                   <ImagePickerField

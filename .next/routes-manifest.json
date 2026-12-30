@@ -174,6 +174,22 @@
       "namedRegex": "^/api/v1/services/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/v1/success-stories/[id]",
+      "regex": "^/api/v1/success\\-stories/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/v1/success\\-stories/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/v1/team/[id]",
+      "regex": "^/api/v1/team/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/v1/team/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/v1/testimonials/[id]",
       "regex": "^/api/v1/testimonials/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -406,6 +422,18 @@
       "namedRegex": "^/api/v1/settings(?:/)?$"
     },
     {
+      "page": "/api/v1/success-stories",
+      "regex": "^/api/v1/success\\-stories(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/success\\-stories(?:/)?$"
+    },
+    {
+      "page": "/api/v1/team",
+      "regex": "^/api/v1/team(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/team(?:/)?$"
+    },
+    {
       "page": "/api/v1/testimonials",
       "regex": "^/api/v1/testimonials(?:/)?$",
       "routeKeys": {},
@@ -448,6 +476,12 @@
       "namedRegex": "^/icon\\.png(?:/)?$"
     },
     {
+      "page": "/our-team",
+      "regex": "^/our\\-team(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/our\\-team(?:/)?$"
+    },
+    {
       "page": "/process",
       "regex": "^/process(?:/)?$",
       "routeKeys": {},
@@ -470,6 +504,12 @@
       "regex": "^/sitemap\\.xml(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/success-story",
+      "regex": "^/success\\-story(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/success\\-story(?:/)?$"
     }
   ],
   "dataRoutes": [],

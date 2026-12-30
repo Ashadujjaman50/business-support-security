@@ -13,6 +13,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useSiteData } from "@/lib/site-data";
 import { COMPANY } from "@/lib/translations";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { OurTeamSection } from "@/components/OurTeamSection";
 
 export default function AboutPage() {
   const { t } = useLanguage();
@@ -65,10 +66,11 @@ export default function AboutPage() {
               <div className="rounded-xl border border-[#E3E8F2] bg-[#F6F8FB] p-5 space-y-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#004894]">
                   <MapPin className="h-4 w-4 text-[#C81E3A]" />
-                  <span>{COMPANY.address}</span>
+                  <span>{settings.contact.address || COMPANY.address}</span>
                 </div>
                 <p className="text-xs text-slate-600">
-                  {t.topbar.hours} · {COMPANY.whatsappDisplay}
+                  {settings.contact.hours || t.topbar.hours} ·{" "}
+                  {settings.contact.whatsappDisplay || COMPANY.whatsappDisplay}
                 </p>
               </div>
             </div>
@@ -116,8 +118,11 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Our Team Section (Admin-Controlled) */}
+      <OurTeamSection />
+
       {/* Multilingual Support Banner */}
-      <section className="bg-white py-16 sm:py-20">
+      <section className="bg-[#F6F8FB] py-16 sm:py-20 border-t border-[#E3E8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl bg-[#004894] p-8 sm:p-12 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
             <div className="max-w-2xl space-y-3">
@@ -141,7 +146,7 @@ export default function AboutPage() {
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </Link>
               <a
-                href={COMPANY.whatsappHref}
+                href={`https://wa.me/${(settings.contact.whatsappNumber || COMPANY.whatsappNumber).replace(/[^0-9]/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-600 hover:border-emerald-600 transition-colors"

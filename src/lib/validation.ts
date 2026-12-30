@@ -121,6 +121,48 @@ export const testimonialInputSchema = z.object({
   quote: i18nStringSchema,
 });
 
+export const successStoryInputSchema = z.object({
+  slug: z
+    .string()
+    .min(2)
+    .regex(/^[a-z0-9-]+$/, "Slug must use lowercase letters, numbers, and hyphens"),
+  clientName: z.string().min(2),
+  companyName: z.string().default(""),
+  sector: z.string().default("Business Setup"),
+  location: z.string().default("Riyadh, KSA"),
+  coverImage: z.string().default(""),
+  timeline: z.string().default(""),
+  sortOrder: z.number().int().min(0).default(0),
+  isFeatured: z.boolean().default(true),
+  isPublished: z.boolean().default(true),
+  title: i18nStringSchema,
+  challenge: optionalI18nStringSchema.optional().default({ en: "", bn: "", ar: "", hi: "", ur: "" }),
+  solution: optionalI18nStringSchema.optional().default({ en: "", bn: "", ar: "", hi: "", ur: "" }),
+  outcome: optionalI18nStringSchema.optional().default({ en: "", bn: "", ar: "", hi: "", ur: "" }),
+  metrics: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        value: z.string().min(1),
+      })
+    )
+    .default([]),
+});
+
+export const teamMemberInputSchema = z.object({
+  name: z.string().min(2),
+  department: z.string().min(2).default("Leadership"),
+  photoUrl: z.string().default(""),
+  email: z.string().default(""),
+  phone: z.string().default(""),
+  linkedinUrl: z.string().default(""),
+  sortOrder: z.number().int().min(0).default(0),
+  isFeatured: z.boolean().default(true),
+  isPublished: z.boolean().default(true),
+  role: i18nStringSchema,
+  bio: optionalI18nStringSchema.optional().default({ en: "", bn: "", ar: "", hi: "", ur: "" }),
+});
+
 export const leadInputSchema = z.object({
   name: z.string().min(2, "Name is required"),
   phone: z.string().min(6, "Valid phone/WhatsApp number is required"),

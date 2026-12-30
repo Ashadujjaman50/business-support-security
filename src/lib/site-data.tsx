@@ -7,6 +7,8 @@ import type {
   DbPage,
   DbPost,
   DbService,
+  DbSuccessStory,
+  DbTeamMember,
   DbTestimonial,
 } from "./cms";
 
@@ -16,6 +18,8 @@ export interface PublicBootstrapData {
   faqs: DbFaq[];
   testimonials: DbTestimonial[];
   pages: DbPage[];
+  successStories?: DbSuccessStory[];
+  teamMembers?: DbTeamMember[];
   settings: AllSiteSettings;
 }
 
@@ -48,6 +52,8 @@ const DEFAULT_SETTINGS: AllSiteSettings = {
     blogBanner: "/images/hero-blog.jpg",
     contactBanner: "/images/hero-contact.jpg",
     bookBanner: "/images/hero-book.jpg",
+    successStoryBanner: "/images/hero-about.jpg",
+    ourTeamBanner: "/images/hero-about.jpg",
     heroImagePosition: "center center",
     servicesBannerPosition: "center 25%",
     processBannerPosition: "center center",
@@ -55,6 +61,8 @@ const DEFAULT_SETTINGS: AllSiteSettings = {
     blogBannerPosition: "center center",
     contactBannerPosition: "center 25%",
     bookBannerPosition: "center 25%",
+    successStoryBannerPosition: "center 22%",
+    ourTeamBannerPosition: "center 22%",
     heroBlur: 1.5,
   },
   marketing: {
@@ -83,6 +91,8 @@ const SiteDataContext = createContext<PublicBootstrapData>({
   faqs: [],
   testimonials: [],
   pages: [],
+  successStories: [],
+  teamMembers: [],
   settings: DEFAULT_SETTINGS,
 });
 
@@ -100,6 +110,8 @@ export function SiteDataProvider({
       faqs: [],
       testimonials: [],
       pages: [],
+      successStories: [],
+      teamMembers: [],
       settings: DEFAULT_SETTINGS,
     }
   );

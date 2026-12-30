@@ -26,6 +26,8 @@ import {
   AlertTriangle,
   X,
   Menu,
+  Trophy,
+  UserCheck,
 } from "lucide-react";
 import type {
   AllSiteSettings,
@@ -36,6 +38,8 @@ import type {
   DbPage,
   DbPost,
   DbService,
+  DbSuccessStory,
+  DbTeamMember,
   DbTeamUser,
   DbTestimonial,
 } from "@/lib/cms";
@@ -63,6 +67,10 @@ import {
   SettingsManager,
   BackupManager,
 } from "./SettingsMediaBackup";
+import {
+  SuccessStoriesManager,
+  OurTeamManager,
+} from "./SuccessTeamManagers";
 
 type TabId =
   | "overview"
@@ -75,6 +83,8 @@ type TabId =
   | "services"
   | "pages"
   | "posts"
+  | "stories"
+  | "our-team"
   | "faqs"
   | "testimonials"
   | "media"
@@ -92,6 +102,8 @@ const VALID_TABS: TabId[] = [
   "services",
   "pages",
   "posts",
+  "stories",
+  "our-team",
   "faqs",
   "testimonials",
   "media",
@@ -162,6 +174,8 @@ export function AdminDashboardClient({
   const [services, setServices] = useState<DbService[]>([]);
   const [pages, setPages] = useState<DbPage[]>([]);
   const [posts, setPosts] = useState<DbPost[]>([]);
+  const [stories, setStories] = useState<DbSuccessStory[]>([]);
+  const [teamMembers, setTeamMembers] = useState<DbTeamMember[]>([]);
   const [faqs, setFaqs] = useState<DbFaq[]>([]);
   const [testimonials, setTestimonials] = useState<DbTestimonial[]>([]);
   const [leads, setLeads] = useState<DbLead[]>([]);
@@ -198,6 +212,8 @@ export function AdminDashboardClient({
         svcRes,
         pageRes,
         postRes,
+        storiesRes,
+        teamRes,
         faqRes,
         testRes,
         leadRes,
@@ -212,6 +228,8 @@ export function AdminDashboardClient({
         fetch("/api/v1/services?all=1"),
         fetch("/api/v1/pages?all=1"),
         fetch("/api/v1/posts?all=1"),
+        fetch("/api/v1/success-stories?all=1"),
+        fetch("/api/v1/team?all=1"),
         fetch("/api/v1/faqs?all=1"),
         fetch("/api/v1/testimonials?all=1"),
         fetch("/api/v1/leads"),
@@ -230,6 +248,8 @@ export function AdminDashboardClient({
         svcData,
         pageData,
         postData,
+        storiesData,
+        teamData,
         faqData,
         testData,
         leadData,
@@ -244,6 +264,8 @@ export function AdminDashboardClient({
         svcRes.json(),
         pageRes.json(),
         postRes.json(),
+        storiesRes.json(),
+        teamRes.json(),
         faqRes.json(),
         testRes.json(),
         leadRes.json(),
@@ -259,6 +281,8 @@ export function AdminDashboardClient({
       setServices(svcData.services || []);
       setPages(pageData.pages || []);
       setPosts(postData.posts || []);
+      setStories(storiesData.stories || []);
+      setTeamMembers(teamData.members || []);
       setFaqs(faqData.faqs || []);
       setTestimonials(testData.testimonials || []);
       setLeads(leadData.leads || []);
@@ -499,6 +523,8 @@ export function AdminDashboardClient({
         { id: "services", label: "Services", icon: Briefcase, adminOnly: true },
         { id: "pages", label: "Landing Pages", icon: FileText, adminOnly: true },
         { id: "posts", label: "Blog & News", icon: Newspaper, adminOnly: true },
+        { id: "stories", label: "Success Stories", icon: Trophy, adminOnly: true },
+        { id: "our-team", label: "Our Team", icon: UserCheck, adminOnly: true },
         { id: "faqs", label: "FAQs", icon: HelpCircle, adminOnly: true },
         {
           id: "testimonials",
@@ -935,6 +961,24 @@ export function AdminDashboardClient({
                     postAction={postAction}
                     editPostId={editPostId}
                     onNavigateAction={navigatePostAction}
+                    onRefresh={loadAll}
+                    onNotify={notify}
+                  />
+                )}
+
+                {tab === "stories" && hasAdminAccess && (
+                  <SuccessStoriesManager
+                    stories={stories}
+                    media={media}
+                    onRefresh={loadAll}
+                    onNotify={notify}
+                  />
+                )}
+
+                {tab === "our-team" && hasAdminAccess && (
+                  <OurTeamManager
+                    members={teamMembers}
+                    media={media}
                     onRefresh={loadAll}
                     onNotify={notify}
                   />
