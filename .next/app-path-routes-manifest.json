@@ -27,6 +27,7 @@
   "/api/v1/leads/route": "/api/v1/leads",
   "/api/v1/media/[id]/route": "/api/v1/media/[id]",
   "/api/v1/media/file/[...path]/route": "/api/v1/media/file/[...path]",
+  "/api/v1/media/restore/route": "/api/v1/media/restore",
   "/api/v1/media/route": "/api/v1/media",
   "/api/v1/pages/[id]/route": "/api/v1/pages/[id]",
   "/api/v1/pages/route": "/api/v1/pages",

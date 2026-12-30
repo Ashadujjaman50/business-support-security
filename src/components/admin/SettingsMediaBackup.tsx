@@ -6,6 +6,7 @@ import type { AllSiteSettings, DbMediaAsset } from "@/lib/cms";
 import { ImagePickerField } from "./MediaPickerModal";
 import { useConfirm } from "./ConfirmModal";
 import { FacebookIntegrationCard } from "./FacebookIntegrationCard";
+import { ImageCropUploadModal, CROP_PRESETS } from "./ImageCropUploadModal";
 
 function parseObjectPosition(pos?: string): { x: number; y: number } {
   const parts = (pos || "center center").trim().split(/\s+/);
@@ -367,6 +368,17 @@ function HeroBlurModal({
   );
 }
 
+const DEFAULT_MEDIA_IDS = new Set(["media-hero", "media-advisory", "media-logo"]);
+const DEFAULT_MEDIA_URLS = new Set([
+  "/images/hero-riyadh.jpg",
+  "/images/advisory-office.jpg",
+  "/images/logo.jpg",
+]);
+
+function isDefaultMediaAsset(m: { id: string; url: string }): boolean {
+  return DEFAULT_MEDIA_IDS.has(m.id) || DEFAULT_MEDIA_URLS.has(m.url);
+}
+
 export function MediaManager({
   media,
   onRefresh,
@@ -377,8 +389,11 @@ export function MediaManager({
   onNotify: (msg: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [restoringDefaults, setRestoringDefaults] = useState(false);
+  const [defaultWarningName, setDefaultWarningName] = useState<string | null>(null);
   const { askConfirm, confirmModal } = useConfirm();
   const [altText, setAltText] = useState("");
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [savingRename, setSavingRename] = useState(false);
@@ -414,40 +429,79 @@ export function MediaManager({
     }
   };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    setPendingCropFile(file);
+  };
+
+  const handleCroppedUpload = async (
+    optimizedFile: File,
+    finalAltText: string,
+    presetId: string
+  ) => {
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
-      fd.append("altText", altText || file.name);
-      fd.append("folder", "banners");
+      fd.append("file", optimizedFile);
+      fd.append("altText", finalAltText || optimizedFile.name);
+      fd.append("folder", presetId || "banners");
       const res = await fetch("/api/v1/media", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) {
         onNotify(data.error || "Upload failed");
       } else {
         setAltText("");
-        onNotify("Image uploaded! Copy its URL to use in banners or pages.");
+        setPendingCropFile(null);
+        onNotify("Optimized WebP image uploaded!");
         await onRefresh();
       }
     } finally {
       setUploading(false);
-      e.target.value = "";
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (m: DbMediaAsset) => {
+    if (isDefaultMediaAsset(m)) {
+      setDefaultWarningName(m.filename);
+      onNotify("Warning: Default image cannot be deleted.");
+      return;
+    }
     const ok = await askConfirm({
       title: "Remove Media",
       message: "Are you sure you want to remove this media entry?",
       confirmLabel: "Remove",
     });
     if (!ok) return;
-    await fetch(`/api/v1/media/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/v1/media/${m.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      onNotify(data.error || "Failed to delete media.");
+      return;
+    }
     onNotify("Media deleted.");
     await onRefresh();
+  };
+
+  const handleRestoreDefaults = async () => {
+    setRestoringDefaults(true);
+    try {
+      const res = await fetch("/api/v1/media/restore", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        onNotify(data.error || "Failed to restore default images.");
+      } else {
+        onNotify(
+          data.restored > 0
+            ? `Restored ${data.restored} default image${data.restored > 1 ? "s" : ""}.`
+            : "All default images are already in the library."
+        );
+        await onRefresh();
+      }
+    } finally {
+      setRestoringDefaults(false);
+    }
   };
 
   return (
@@ -476,11 +530,20 @@ export function MediaManager({
           <input
             type="file"
             accept="image/*"
-            onChange={handleUpload}
+            onChange={handleFileSelect}
             className="hidden"
             disabled={uploading}
           />
         </label>
+        <button
+          type="button"
+          onClick={handleRestoreDefaults}
+          disabled={restoringDefaults}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#D8E0EE] bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#0B1F4D] hover:bg-slate-100 disabled:opacity-60 shrink-0 cursor-pointer"
+        >
+          <RotateCcw className="h-4 w-4" />
+          <span>{restoringDefaults ? "Restoring..." : "Restore Defaults"}</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -548,33 +611,107 @@ export function MediaManager({
                   </button>
                 </div>
               )}
-              <p className="text-[11px] text-slate-500 truncate" dir="ltr">
-                {m.url}
-              </p>
+              <div className="pt-0.5">
+                <span className="inline-flex items-center rounded-md border border-[#E3E8F2] bg-[#F6F8FB] px-2 py-0.5 text-[11px] font-semibold text-[#0B1F4D]">
+                  {(() => {
+                    const preset = CROP_PRESETS.find((p) => p.id === m.folder);
+                    if (preset) return `${preset.label} (${preset.width}×${preset.height})`;
+                    if (m.filename.toLowerCase().includes("logo")) return "Logo / Square Icon";
+                    if (m.filename.toLowerCase().includes("advisory")) return "Advisory Office (4:3)";
+                    if (m.filename.toLowerCase().includes("hero")) return "Home Page Banner";
+                    return m.folder ? `Category: ${m.folder}` : "Banner / General";
+                  })()}
+                </span>
+              </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#E3E8F2]">
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard.writeText(m.url);
-                    onNotify(`Copied URL: ${m.url}`);
+                    const fullUrl = m.url.startsWith("http")
+                      ? m.url
+                      : `${window.location.origin}${
+                          m.url.startsWith("/") ? "" : "/"
+                        }${m.url}`;
+                    navigator.clipboard.writeText(fullUrl);
+                    onNotify(`Copied URL: ${fullUrl}`);
                   }}
                   className="inline-flex items-center gap-1 rounded-md border border-[#E3E8F2] px-2.5 py-1 text-xs font-semibold text-[#0B1F4D] cursor-pointer"
                 >
                   <Copy className="h-3 w-3" />
                   <span>Copy URL</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(m.id)}
-                  className="rounded-md border border-rose-200 p-1.5 text-rose-600 cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex items-center gap-2">
+                  {m.size_bytes > 0 && (
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                      {m.size_bytes >= 1024
+                        ? `${Math.round(m.size_bytes / 1024)} KB`
+                        : `${m.size_bytes} B`}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(m)}
+                    title={
+                      isDefaultMediaAsset(m)
+                        ? "Default image (cannot be deleted)"
+                        : "Delete image"
+                    }
+                    className="rounded-md border border-rose-200 p-1.5 text-rose-600 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         ))}
       </div>
+
+      {defaultWarningName && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setDefaultWarningName(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 font-extrabold text-base">
+                !
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-extrabold text-[#0B1F4D]">
+                  Default Image — Cannot Delete
+                </h3>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  <span className="font-semibold text-[#0B1F4D]">{defaultWarningName}</span> is a
+                  protected default website image and cannot be deleted.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDefaultWarningName(null)}
+                className="rounded-lg bg-[#0B1F4D] px-5 py-2 text-xs font-semibold text-white hover:bg-[#071535] cursor-pointer"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingCropFile && (
+        <ImageCropUploadModal
+          key={`${pendingCropFile.name}-${pendingCropFile.size}-${pendingCropFile.lastModified}`}
+          file={pendingCropFile}
+          altText={altText}
+          onCancel={() => setPendingCropFile(null)}
+          onConfirmUpload={handleCroppedUpload}
+        />
+      )}
     </div>
   );
 }
@@ -610,8 +747,8 @@ export function SettingsManager({
     label: string;
   }[] = [
     { id: "contact", label: "Contact & Office" },
-    { id: "social", label: "Social & Footer" },
     { id: "visuals", label: "Banners & Visuals" },
+    { id: "social", label: "Social & Footer" },
     { id: "seo", label: "SEO & Pixels" },
     { id: "chat", label: "Live Chat & WhatsApp" },
     ...(fbMessengerEnabled

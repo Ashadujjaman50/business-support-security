@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { ImageIcon, Upload, X, Check } from "lucide-react";
 import type { DbMediaAsset } from "@/lib/cms";
+import { ImageCropUploadModal, CROP_PRESETS } from "./ImageCropUploadModal";
 
 interface MediaPickerModalProps {
   open: boolean;
@@ -23,24 +24,37 @@ export function MediaPickerModal({
 }: MediaPickerModalProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
+  const [dimensions, setDimensions] = useState<Record<string, { w: number; h: number }>>({});
 
   if (!open) return null;
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    setUploadError("");
+    setPendingCropFile(file);
+  };
+
+  const handleCroppedUpload = async (
+    optimizedFile: File,
+    finalAltText: string,
+    presetId: string
+  ) => {
     setUploading(true);
     setUploadError("");
     try {
       const fd = new FormData();
-      fd.append("file", file);
-      fd.append("altText", file.name);
-      fd.append("folder", "banners");
+      fd.append("file", optimizedFile);
+      fd.append("altText", finalAltText || optimizedFile.name);
+      fd.append("folder", presetId || "banners");
       const res = await fetch("/api/v1/media", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) {
         setUploadError(data.error || "Upload failed");
       } else {
+        setPendingCropFile(null);
         if (onMediaUploaded) await onMediaUploaded();
         if (data.asset?.url) {
           onSelect(data.asset.url);
@@ -49,7 +63,6 @@ export function MediaPickerModal({
       }
     } finally {
       setUploading(false);
-      e.target.value = "";
     }
   };
 
@@ -73,7 +86,7 @@ export function MediaPickerModal({
               <input
                 type="file"
                 accept="image/*"
-                onChange={handleUpload}
+                onChange={handleFileSelect}
                 className="hidden"
                 disabled={uploading}
               />
@@ -104,6 +117,13 @@ export function MediaPickerModal({
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {media.map((m) => {
                 const isSelected = selectedUrl === m.url;
+                const preset = CROP_PRESETS.find((p) => p.id === m.folder);
+                const dim = dimensions[m.id];
+                const resolutionText = dim
+                  ? `${dim.w}×${dim.h}`
+                  : preset
+                    ? `${preset.width}×${preset.height}`
+                    : "";
                 return (
                   <button
                     key={m.id}
@@ -123,6 +143,16 @@ export function MediaPickerModal({
                       <img
                         src={m.url}
                         alt={m.alt_text || m.filename}
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          if (img.naturalWidth && img.naturalHeight) {
+                            setDimensions((prev) =>
+                              prev[m.id]
+                                ? prev
+                                : { ...prev, [m.id]: { w: img.naturalWidth, h: img.naturalHeight } }
+                            );
+                          }
+                        }}
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform"
                       />
                       {isSelected && (
@@ -135,9 +165,16 @@ export function MediaPickerModal({
                       <p className="truncate text-xs font-bold text-[#0B1F4D]">
                         {m.filename}
                       </p>
-                      <p className="truncate text-[10.5px] text-slate-400">
-                        {m.folder}
-                      </p>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <p className="truncate text-[10.5px] text-slate-400">
+                          {preset ? preset.label : m.folder}
+                        </p>
+                        {resolutionText && (
+                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-[#0B1F4D]">
+                            {resolutionText}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 );
@@ -146,6 +183,15 @@ export function MediaPickerModal({
           )}
         </div>
       </div>
+
+      {pendingCropFile && (
+        <ImageCropUploadModal
+          key={`${pendingCropFile.name}-${pendingCropFile.size}-${pendingCropFile.lastModified}`}
+          file={pendingCropFile}
+          onCancel={() => setPendingCropFile(null)}
+          onConfirmUpload={handleCroppedUpload}
+        />
+      )}
     </div>
   );
 }

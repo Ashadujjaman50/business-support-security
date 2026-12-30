@@ -405,7 +405,7 @@ function buildPostForm(p: DbPost) {
   return {
     slug: p.slug,
     category: p.category,
-    coverImage: p.cover_image || "/images/hero-riyadh.jpg",
+    coverImage: p.cover_image || "",
     isPublished: p.is_published,
     title: {
       en: p.title_i18n?.en || "",
@@ -467,7 +467,7 @@ export function PostsManager({
     return {
       slug: "",
       category: "Licensing",
-      coverImage: "/images/hero-riyadh.jpg",
+      coverImage: "",
       isPublished: true,
       title: emptyLangMap(),
       excerpt: emptyLangMap(),
@@ -485,7 +485,7 @@ export function PostsManager({
     setForm({
       slug: "",
       category: "Licensing",
-      coverImage: "/images/hero-riyadh.jpg",
+      coverImage: "",
       isPublished: true,
       title: emptyLangMap(),
       excerpt: emptyLangMap(),

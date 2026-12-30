@@ -370,6 +370,12 @@
       "namedRegex": "^/api/v1/media(?:/)?$"
     },
     {
+      "page": "/api/v1/media/restore",
+      "regex": "^/api/v1/media/restore(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/v1/media/restore(?:/)?$"
+    },
+    {
       "page": "/api/v1/pages",
       "regex": "^/api/v1/pages(?:/)?$",
       "routeKeys": {},

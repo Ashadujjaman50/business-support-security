@@ -97,7 +97,7 @@ export const postInputSchema = z.object({
     .min(2)
     .regex(/^[a-z0-9-]+$/, "Slug must use lowercase letters, numbers, and hyphens"),
   category: z.string().min(2).default("Company Setup"),
-  coverImage: z.string().default("/images/hero-riyadh.jpg"),
+  coverImage: z.string().default(""),
   isPublished: z.boolean().default(true),
   title: i18nStringSchema,
   excerpt: i18nStringSchema,
