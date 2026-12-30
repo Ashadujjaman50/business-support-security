@@ -11,9 +11,9 @@ export const COMPANY = {
   email: "businesssupportsecu@gmail.com",
   address: "JPQ4+R83 Al Futah, Riyadh, Saudi Arabia",
   city: "Riyadh, Saudi Arabia",
-  mapsUrl: "https://maps.app.goo.gl/7ap3RCaeXMmUFmtM8",
+  mapsUrl: "https://maps.app.goo.gl/Mfkgn7rxFw1xPjcr5",
   mapsEmbedUrl:
-    "https://maps.google.com/maps?q=JPQ4%2BR83%20Al%20Futah,%20Riyadh,%20Saudi%20Arabia&t=&z=15&ie=UTF8&iwloc=&output=embed",
+    "https://maps.google.com/maps?q=24.6393219,46.7059305%20(Business%20Support%20And%20Security)&t=&z=16&ie=UTF8&iwloc=&output=embed",
   socials: {
     facebook: "https://www.facebook.com/BusinessSupportsecu",
     instagram: "https://www.instagram.com/businesssupportsecu",
